@@ -11,3 +11,5 @@ playwright-report/
 *.tsbuildinfo
 next-env.d.ts
 ai-kit.zip
+# Pro blocks: local only until the private repo exists (never commit to this public repo)
+/pro/

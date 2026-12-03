@@ -22,7 +22,7 @@
 | Testing/previews | Playwright (tests); Fumadocs preview pages (demos). No Storybook. |
 | Analytics | PostHog |
 | i18n / RTL | next-intl, Tailwind logical properties |
-| Version control | GitHub org named after the brand (public free repo, private Pro repo) |
+| Version control | GitHub org named after the brand (public free repo, private Pro repo). Until the private repo exists, Pro code lives in the gitignored `pro/` folder: local only, so back it up. |
 
 ## Repo Structure (draft)
 ```
