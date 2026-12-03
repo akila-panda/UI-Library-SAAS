@@ -2,3 +2,11 @@
 node_modules/
 .env*
 !.env.example
+.next/
+.source/
+.turbo/
+apps/www/public/r/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts

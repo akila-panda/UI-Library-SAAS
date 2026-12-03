@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - '@fumadocs/base-ui@16.19.9'
+  - fumadocs-core@16.19.9
+  - fumadocs-mdx@15.6.5

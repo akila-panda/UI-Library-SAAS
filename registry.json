@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ui-library",
+  "homepage": "https://example.com",
+  "items": [
+    {
+      "name": "motion-tokens",
+      "type": "registry:lib",
+      "title": "Motion Tokens",
+      "description": "Shared durations, easings, springs and reduced-motion values used by every component.",
+      "files": [{ "path": "packages/shared/src/motion.ts", "type": "registry:lib", "target": "lib/motion.ts" }],
+      "cssVars": {
+        "theme": {
+          "duration-instant": "100ms",
+          "duration-fast": "150ms",
+          "duration-base": "250ms",
+          "duration-slow": "400ms",
+          "duration-hero": "700ms",
+          "ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
+          "ease-enter": "cubic-bezier(0, 0, 0.2, 1)",
+          "ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
+          "stagger-base": "40ms",
+          "distance-reveal": "14px"
+        }
+      },
+      "css": {
+        "@media (prefers-reduced-motion: reduce)": {
+          ":root": {
+            "--duration-instant": "0ms",
+            "--duration-base": "150ms",
+            "--duration-slow": "150ms",
+            "--duration-hero": "150ms",
+            "--stagger-base": "0ms",
+            "--distance-reveal": "0px"
+          }
+        }
+      }
+    },
+    {
+      "name": "magnetic-button",
+      "type": "registry:ui",
+      "title": "Magnetic Button",
+      "description": "Button that springs toward the cursor. Disabled on touch and reduced motion.",
+      "dependencies": ["motion", "@radix-ui/react-slot", "clsx", "tailwind-merge"],
+      "registryDependencies": ["utils", "@ui-library/motion-tokens"],
+      "files": [{ "path": "packages/react/src/landing/magnetic-button/index.tsx", "type": "registry:ui", "target": "components/ui/magnetic-button.tsx" }],
+      "categories": ["landing"]
+    }
+  ]
+}

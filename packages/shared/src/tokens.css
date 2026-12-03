@@ -1,0 +1,24 @@
+/* Motion + colour tokens. Source of truth: docs/DEV.md. Mirror changes in motion.ts. */
+@theme {
+  --duration-instant: 100ms;
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-hero: 700ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --stagger-base: 40ms;
+  --distance-reveal: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 0ms;
+    --duration-base: 150ms;
+    --duration-slow: 150ms;
+    --duration-hero: 150ms;
+    --stagger-base: 0ms;
+    --distance-reveal: 0px;
+  }
+}

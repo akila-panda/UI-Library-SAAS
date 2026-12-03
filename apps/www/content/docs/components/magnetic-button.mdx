@@ -1,0 +1,26 @@
+---
+title: Magnetic Button
+description: Button that springs toward the cursor. Disabled on touch and reduced motion.
+---
+
+<ComponentPreview name="magnetic-button" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3000/r/magnetic-button.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| strength | number (0–1) | 0.3 |
+| radius | number (px) | 120 |
+| asChild | boolean | false |
+| variant | "solid" \| "outline" \| "ghost" | "solid" |
+| size | "sm" \| "md" \| "lg" | "md" |
+
+## Accessibility
+
+Native `<button>`. Effect is off on touch devices and with `prefers-reduced-motion`.
