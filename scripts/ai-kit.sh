@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 out=$(mktemp -d)/ai-kit
 mkdir -p "$out"/{design,docs,reference/magnetic-button}
-cp docs/ai-kit/{PROMPT.md,CATALOG.md} "$out/"
+cp docs/ai-kit/{START.md,PROMPT.md,CATALOG.md,PROGRESS.md} "$out/"
 cp packages/shared/src/{tokens.css,theme.css,motion.ts} packages/react/src/lib/utils.ts "$out/design/"
 cp docs/{DEV.md,SPECS.md,COMPONENTS.md} "$out/docs/"
 r=reference/magnetic-button
