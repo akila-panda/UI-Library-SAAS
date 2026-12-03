@@ -17,7 +17,7 @@ Dev starts Wed 10 Dec 2026. Full scope at launch (no cuts). Launch target: **Thu
 ## Launch Scope (full)
 - 30 components (15 Landing + 15 Dashboard, incl. Empty State)
 - 20 free sections × 2 variants
-- Pro: 50+ blocks (block = one extra section variant or premium section) + 3 templates (SaaS landing, analytics dashboard app, fintech app)
+- Pro: 50+ blocks (block = one extra section variant or premium section; proposed list of 58 in `docs/ai-kit/CATALOG.md`) + 3 templates (SaaS landing, analytics dashboard app, fintech app)
 - MCP wrapper + agent-ready registry
 - Any new items get added on top; nothing is removed.
 

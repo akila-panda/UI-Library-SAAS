@@ -1,0 +1,55 @@
+/* Brand theme (proposed, 3 Dec 2026) in shadcn variable names.
+   Components use ONLY these semantic names (bg-primary, text-muted-foreground, ring-ring...),
+   so an installed component inherits the user's own shadcn theme. These values style our site/demos. */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.17 0.005 285);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.55 0.23 293); /* violet accent */
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.96 0.003 285);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.96 0.003 285);
+  --muted-foreground: oklch(0.5 0.01 285);
+  --accent: oklch(0.95 0.02 293);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.58 0.22 27);
+  --border: oklch(0.91 0.004 285);
+  --input: oklch(0.91 0.004 285);
+  --ring: oklch(0.58 0.2 250); /* electric blue: focus + links */
+  --chart-1: oklch(0.55 0.23 293);
+  --chart-2: oklch(0.58 0.2 250);
+  --chart-3: oklch(0.7 0.15 180);
+  --chart-4: oklch(0.75 0.16 75);
+  --chart-5: oklch(0.62 0.2 350);
+}
+
+.dark {
+  --background: oklch(0.16 0.005 285); /* off-black, never #000 */
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.19 0.006 285);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.19 0.006 285);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.65 0.21 293);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.24 0.006 285);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.24 0.006 285);
+  --muted-foreground: oklch(0.71 0.01 285);
+  --accent: oklch(0.27 0.04 293);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.65 0.2 25);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.7 0.18 250);
+  --chart-1: oklch(0.65 0.21 293);
+  --chart-2: oklch(0.7 0.18 250);
+  --chart-3: oklch(0.75 0.14 180);
+  --chart-4: oklch(0.8 0.15 75);
+  --chart-5: oklch(0.7 0.19 350);
+}
