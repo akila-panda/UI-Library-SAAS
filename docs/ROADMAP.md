@@ -24,11 +24,13 @@ Dev starts Wed 10 Dec 2026. Full scope at launch (no cuts). Launch target: **Thu
 ## Hours
 ~20 hrs/week; ~12 hrs/week from 24 Dec to 1 Jan (weeks 3–4). Week 12 is the buffer that absorbs the gap.
 
+Numbering follows SPECS.md / CATALOG.md. Everything is built here too; other AIs' versions get compared against ours.
+
 ## Weeks 1–12
 | Week | Dates | Build | Pro blocks | Marketing |
 |---|---|---|---|---|
 | 1 | 10–16 Dec | ✅ Monorepo, docs shell, motion tokens, registry (done 3 Dec; deploy waits on name/domain) | — | X account, first clip |
-| 2 | 17–23 Dec | Landing 1–5 | 5 | Waitlist page, 2 clips |
+| 2 | 17–23 Dec | Landing 1–5 (SPECS.md order: Bento, Aurora, Flip Words, Number Ticker; Magnetic ✅) | 5: Hero E waitlist, Hero D mesh + dashboard mock, Stats C metric bento, Bento showcase, CTA C split + image | Waitlist page, 2 clips |
 | 3 | 24–30 Dec (~12 h) | Landing 6–10 | 3 | 1 clip |
 | 4 | 31 Dec–6 Jan (~12 h to 1 Jan) | Landing 11–15 | 3 | 2 clips |
 | 5 | 7–13 Jan | Dashboard: Shell, Data Table, Pagination | 6 | 2 clips |
