@@ -10,8 +10,6 @@ Dev starts Wed 10 Dec 2026. Full scope at launch (no cuts). Launch target: **Thu
 - [x] Specs → SPECS.md
 - [x] Docs consistency pass (specs use motion tokens; Storybook, auth and DB dropped)
 - [x] Polar license keys confirmed in docs (validate API, activation limits)
-- [ ] Apply to Polar this week (rejected → Creem)
-- [ ] Confirm license keys in the Polar dashboard
 - [ ] Polar payout: Sri Lankan USD bank account
 - [ ] IRD registration / accountant call
 - [ ] Name + domain + GitHub org (decided last; check Kinly → Orvo → Nila); transfer this repo
@@ -36,7 +34,7 @@ Dev starts Wed 10 Dec 2026. Full scope at launch (no cuts). Launch target: **Thu
 | 5 | 7–13 Jan | Dashboard: Shell, Data Table, Pagination | 6 | 2 clips |
 | 6 | 14–20 Jan | Dashboard: Charts, Stat Card, Stepper, Progress, Tooltip | 6 | 2 clips |
 | 7 | 21–27 Jan | Dashboard: Calendar, Date Picker, Dialog, Toast, File Upload, Combobox, Empty State | 6 | 2 clips |
-| 8 | 28 Jan–3 Feb | Sections 31–40; Template 1 (SaaS landing) | 6 | llms.txt, agent docs |
+| 8 | 28 Jan–3 Feb | Sections 31–40; Template 1 (SaaS landing); apply to Polar (rejected → Creem), confirm license keys in dashboard | 6 | llms.txt, agent docs |
 | 9 | 4–10 Feb | Sections 41–50 | 6 | 10 beta users (recruit from week 6) |
 | 10 | 11–17 Feb | Templates 2–3 (analytics dashboard, fintech); MCP wrapper | 6 | Beta feedback |
 | 11 | 18–24 Feb | Polar license-key registry auth; legal pages; a11y + mobile/Safari pass | 6 | README GIF, Show HN + PH drafts |
