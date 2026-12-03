@@ -15,12 +15,12 @@
 1. **No Vue/Svelte/Angular** at any of them.
 2. **No regional/RTL modules**.
 3. **Dashboard/app UI** — only React Bits covers it.
-4. **Price**: Aceternity's lifetime plan is $199–299, so ours at $79–129 undercuts it.
+4. **Price**: Aceternity's lifetime plan is $199–299, so ours at $99 launch / $149 undercuts it.
 
-## Recommended Plan Changes (need your OK)
-- **Make MCP free**: Aceternity already includes it in its free tier, so ours won't sell as a Pro feature. Keep the AI generator as Pro.
-- **Team price $299 → $499**: still far below Aceternity's $1,590.
-- **Pro catalog target at launch: 50+ blocks + 3 templates**, so we match Magic UI on day one.
+## Plan Changes (adopted 3 Dec 2026)
+- [x] **Make MCP free**: Aceternity already includes it in its free tier, so ours won't sell as a Pro feature. Keep the AI generator as Pro.
+- [x] **Team price $299 → $499**: still far below Aceternity's $1,590.
+- [x] **Pro catalog target at launch: 50+ blocks + 3 templates**, so we match Magic UI on day one.
 
 ## Not Checked
 GitHub stars (GitHub access not enabled here) and React Bits pricing (page didn't load).

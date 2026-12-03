@@ -20,7 +20,7 @@ Responsive grid of feature cards with mixed sizes.
 | colSpan | 1 \| 2 \| 3 | 1 |
 | rowSpan | 1 \| 2 | 1 |
 
-**Animation:** cards fade/slide in on scroll (stagger 0.08s); on hover the card lifts, the background scales 1.03, and the CTA slides in.
+**Animation:** cards fade/slide in on scroll (`stagger.base`, `distance.reveal`, `spring.gentle`); on hover the card lifts, the background scales 1.03, and the CTA slides in.
 **Layout:** 1 column on mobile, 2 on tablet, 3 on desktop.
 **A11y:** a card with `href` renders as a link; focus ring visible.
 **Variants:** `default`, `glass`, `outline`.
@@ -38,7 +38,7 @@ Button that pulls toward the cursor.
 | variant | "solid" \| "outline" \| "ghost" | "solid" |
 | size | "sm" \| "md" \| "lg" | "md" |
 
-**Animation:** spring toward the pointer offset × strength; snaps back on leave (stiffness 150, damping 15). Inner label moves at 0.5× for depth.
+**Animation:** spring toward the pointer offset × strength; snaps back on leave (`spring.gentle`). Inner label moves at 0.5× for depth.
 **Touch / reduced motion:** effect disabled, behaves as a normal button.
 **A11y:** native `<button>`; keyboard behaves normally.
 
@@ -51,11 +51,11 @@ Animated, soft gradient light behind content.
 |---|---|---|
 | colors | string[] | brand palette (3–5) |
 | speed | number (s per loop) | 20 |
-| blur | number (px) | 60 |
+| softness | number (0–1, gradient falloff) | 0.6 |
 | intensity | number (0–1) | 0.5 |
 | children | ReactNode | — |
 
-**Implementation:** CSS only (keyframes on `background-position` + blur); no JS loop, for performance.
+**Implementation:** CSS only: soft radial-gradient layers (no `filter: blur`) moved with `transform` keyframes; no JS loop. Pauses when off-screen/hidden.
 **Reduced motion:** static gradient.
 **Dark/light:** opacity tuned per theme.
 
@@ -91,7 +91,7 @@ Counts up to a value when scrolled into view.
 | locale | string | browser |
 | once | boolean | true |
 
-**Animation:** spring-eased count, triggered by IntersectionObserver.
+**Animation:** count eased with `ease.enter`, triggered by IntersectionObserver.
 **Formatting:** `Intl.NumberFormat(locale)` (handles regional digits and separators).
 **A11y:** final value in `aria-label`; tabular-nums so the width stays stable.
 **Reduced motion:** shows the final value immediately.
@@ -109,7 +109,7 @@ Layered animated waves behind content.
 | waveCount | number | 5 |
 | speed | "slow" \| "fast" | "slow" |
 | amplitude | number | 1 |
-| blur | number (px) | 10 |
+| blur | number (px, max 8) | 8 |
 | children | ReactNode | — |
 
 **Implementation:** canvas + simplex noise; pauses when off-screen or the tab is hidden; DPR capped at 2.
@@ -145,7 +145,7 @@ Animated gradient fill on text.
 | speed | number (s) | 8 |
 | as | "span" \| "h1"–"h6" \| "p" | "span" |
 
-**Implementation:** `background-clip: text`, with a solid-color fallback where unsupported.
+**Implementation:** `background-clip: text` + `background-position` keyframes (allowed exception: text-sized area, see DEV.md), with a solid-color fallback where unsupported.
 **A11y:** check contrast against the darkest gradient stop.
 
 ---
@@ -462,4 +462,4 @@ Sections are composed from components 1–30. Each section ships in **2 variants
 - React + TSX source
 - Docs page: preview, install, props, 2+ examples
 - Registry JSON entry
-- Storybook story
+- Playwright smoke test (reduced motion + mobile viewport)

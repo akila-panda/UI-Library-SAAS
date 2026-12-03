@@ -10,7 +10,7 @@ Score (1–5) = demand + low KD + low build effort.
 | 2 | Magnetic Button | 480 | 9 | Low | 5 |
 | 3 | Wavy Background | 480 | 23 | Med | 5 |
 | 4 | Aurora Background | 390 | 25 | Low | 5 |
-| 5 | Carousel / Marquee | 390 / 50 | 21 | Med | 4 |
+| 5 | Marquee (Carousel's 390 not counted; we don't build a carousel) | 50 | 21 | Med | 3 |
 | 6 | Flip Words | 320 | 23 | Low | 5 |
 | 7 | Number Ticker | 260 | 26 | Low | 5 |
 | 8 | Gradient Text | 260 | 36 | Low | 4 |
@@ -36,12 +36,12 @@ Score (1–5) = demand + low KD + low build effort.
 | 9 | File Upload / Dropzone | 320 / 210 | 25–40 | Med | 4 |
 | 10 | Date Picker | 260 | 36 | Med | 4 |
 | 11 | Toast | 260 | 25 | Low | 4 |
-| 12 | Chat UI | 210 | 33 | Med | 4 |
+| 12 | Empty State (replaces Chat UI: shadcn AI Elements covers chat) | 70 | — | Low | 3 |
 | 13 | Stat / KPI Card | 140 | 16 | Low | 4 |
 | 14 | Progress Bar | 140 | 25 | Low | 3 |
 | 15 | Combobox / Multi-select | 90 / 70 | 33 | Med | 3 |
 
-Reserve: Kanban (70), Empty State (70), Skeleton Loader (70), Command Palette, Particles (90), Orbiting Circles (50).
+Reserve: Kanban (70), Chat UI (210, dropped), Skeleton Loader (70), Command Palette, Particles (90), Orbiting Circles (50).
 
 ## 20 Free "Pro-level" Items
 Full sections and pages that Magic UI Pro, Aceternity Pro and React Bits Pro sell as paid blocks. Search volume is low, but buyers value them highly, so they make a strong free hook.
