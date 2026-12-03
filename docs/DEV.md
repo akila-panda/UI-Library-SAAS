@@ -9,21 +9,20 @@
 | Animation | Motion (React), motion-v (Vue) |
 | Language | TypeScript |
 | Distribution | shadcn registry, shadcn-vue registry |
-| Auth | Better Auth or Clerk |
-| DB | Postgres (Neon) + Drizzle |
+| Pro access | Polar license keys, validated against Polar's API by the Pro registry (no auth, no DB at launch) |
 | Payments | Polar (primary), Creem (backup) |
 | Email | Resend |
-| Hosting | Vercel |
+| Hosting | Vercel (Pro plan, $20/mo, once selling: Hobby is non-commercial) |
 | AI | Vercel AI SDK + Claude/OpenAI |
 | MCP | MCP TypeScript SDK |
 | UI primitives | Radix UI, cmdk |
 | Tables / charts / dates | TanStack Table, Recharts, date-fns |
 | Forms | react-hook-form + zod |
 | Wrapped libs | Sonner (toast), canvas-confetti |
-| Testing/previews | Storybook, Playwright |
+| Testing/previews | Playwright (tests); Fumadocs preview pages (demos). No Storybook. |
 | Analytics | PostHog |
 | i18n / RTL | next-intl, Tailwind logical properties |
-| Version control | GitHub (public free repo, private Pro repo) |
+| Version control | GitHub org named after the brand (public free repo, private Pro repo) |
 
 ## Repo Structure (draft)
 ```
@@ -31,7 +30,7 @@ apps/
   www/            # site + docs
 packages/
   react/          # React components
-  vue/            # Vue components
+  vue/            # Vue components (Month 4+, don't create yet)
   shared/         # tokens, tailwind preset, utils
   registry/       # registry build output
   mcp/            # MCP server (free)
@@ -52,7 +51,7 @@ Shared source across frameworks: design tokens, Tailwind classes, animation conf
 - No copied competitor code or designs
 
 - Mobile + Safari tested; performance budget published
-- Animate only transform / opacity / filter / clip-path; blur ≤ 8 px
+- Animate only transform / opacity / filter / clip-path; blur ≤ 8 px (one exception: `background-position` on text-sized areas, e.g. Gradient Text)
 - Pause loops when off-screen or the tab is hidden
 - Auto-scrolling content (>5 s) gets a pause control (WCAG 2.2.2)
 - No scroll-jacking; content visible without animation
@@ -84,7 +83,7 @@ Use CSS scroll-driven animations first for reveals/progress, with a Motion fallb
 - shadcn registry best practices: clear descriptions, accurate `dependencies` / `registryDependencies`, kebab-case names, unique `@namespace`
 - llms.txt + per-component `.md` docs
 - Rich JSON install errors
-- Pro: authenticated registry (token)
+- Pro: authenticated registry. The user's Polar license key is sent as a header; the registry route validates it with Polar's API (Team: one key per seat, 10 seats)
 - Ship an AGENTS.md / rules file users can drop into Cursor or Claude Code
 
 ## Docs Per Component

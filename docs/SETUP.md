@@ -4,7 +4,7 @@ Verify versions on the day; commands may change.
 
 ## 0. Prerequisites
 - [ ] Node 22 LTS, pnpm (`corepack enable`), Git, VS Code
-- [ ] GitHub org created (name decided)
+- [ ] GitHub org created (named after the brand); transfer `UI-Library-SAAS` into it
 - [ ] Vercel account linked to GitHub
 
 ## 1. Monorepo
@@ -49,9 +49,8 @@ pnpm add motion @radix-ui/react-slot
 
 ## 6. Quality tooling
 ```bash
-pnpm add -D -w eslint prettier @storybook/react-vite playwright
+pnpm add -D -w eslint prettier @playwright/test
 ```
-- [ ] Storybook in `packages/react`
 - [ ] Playwright: reduced-motion + mobile viewport smoke tests
 - [ ] GitHub Actions: lint, typecheck, registry build on every PR
 

@@ -14,7 +14,8 @@ Animated UI component library + Pro templates, competing with Magic UI, Aceterni
 **Not edges (keep, but don't headline):** Vue ports, MCP, registry, free component count, basic AI chat, heavy 3D/WebGL.
 
 ## Name & Brand
-- Name: TBD. Research pick: **Kinly** (backups: Orvo, Nila) — availability and trademarks unchecked.
+- Name: TBD (decided last). Order to check: **Kinly**, then Orvo, then Nila.
+- GitHub: an org named after the brand (not a personal account); transfer this repo into it once it exists.
 - Look: near-black (off-black) background, violet accent, electric blue for focus/links, Geist font (check licence). Motion carries the identity.
 
 ## Target Users
@@ -37,6 +38,8 @@ React first. Vue later (not a headline — React Bits already has ports).
 ## Free vs Pro
 - Free (MIT): single components + free Pro-level sections as a hook
 - Pro: templates, full page sets, vertical kits
+- **Block** = one ready-made section variant (e.g. Pricing variant B). Free: 20 sections × 2 variants. Pro: 50+ extra variants + premium sections.
+- **Templates (launch):** (1) SaaS landing page, (2) analytics dashboard app, (3) fintech app.
 - Rule: rebuild everything from scratch. Never copy competitor code or designs.
 
 ## Pricing
@@ -58,7 +61,7 @@ React first. Vue later (not a headline — React Bits already has ports).
 3. Prompt-to-component generator: after launch only, credit packs
 
 ## Payments
-- **Primary: Polar** (Sri Lanka payouts supported; 5% + 50¢, +1.5% for non-US cards)
+- **Primary: Polar** (apply week of 3 Dec; if rejected, switch to Creem). Pro access via Polar license keys (supported; validate via API). (Sri Lanka payouts supported; 5% + 50¢, +1.5% for non-US cards)
 - **Backup: Creem** (3.9% + 40¢)
 - Not usable: Lemon Squeezy (shuts down 31 Mar 2027), Stripe (Sri Lanka unsupported)
 - Payout to a Sri Lankan USD/foreign-currency bank account (Payoneer/Wise payouts unconfirmed)
