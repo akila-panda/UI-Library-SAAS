@@ -1,0 +1,8 @@
+{
+  "name": "flip-words",
+  "title": "Flip Words",
+  "description": "Rotates words inside a heading with flip, fade, blur or slide transitions.",
+  "category": "landing",
+  "tags": ["text", "heading", "rotate", "hero"],
+  "dependencies": ["motion"]
+}

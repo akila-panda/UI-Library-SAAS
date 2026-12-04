@@ -1,0 +1,15 @@
+{
+  "name": "animated-beam",
+  "title": "Animated Beam",
+  "description": "Light beam that connects two elements. Includes an integrations hub preset.",
+  "category": "landing",
+  "tags": [
+    "beam",
+    "svg",
+    "integrations",
+    "diagram"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

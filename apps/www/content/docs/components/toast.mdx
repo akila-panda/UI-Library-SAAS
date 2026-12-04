@@ -1,0 +1,90 @@
+---
+title: Toast
+description: Stacked, swipe-to-dismiss notifications with success, error, loading and promise states. Wraps Sonner with theme tokens.
+---
+
+<ComponentPreview name="toast" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/toast.json
+```
+
+Mount `<Toaster />` once near the root, then call `toast()` from anywhere.
+
+## Props
+
+### `<Toaster />`
+
+| Prop | Type | Default |
+|---|---|---|
+| position | "top-start" \| "top-center" \| "top-end" \| "bottom-start" \| "bottom-center" \| "bottom-end" | "bottom-end" |
+| duration | number (ms, `Infinity` keeps it open) | 4000 |
+| visibleToasts | number | 3 |
+| closeButton | boolean | true |
+| toastOptions | Sonner `toastOptions` (class names are merged) | — |
+| className | string | — |
+
+All other [Sonner `Toaster` props](https://sonner.emilkowal.ski/toaster) are passed through.
+
+### `toast()`
+
+| Call | Result |
+|---|---|
+| `toast(message, options?)` | Neutral toast |
+| `toast.success / error / info / warning(message, options?)` | Typed toast with an animated icon |
+| `toast.loading(message, options?)` | Persistent toast; update it with the returned `id` |
+| `toast.promise(promise, { loading, success, error })` | Loading, then success or error |
+| `toast.dismiss(id?)` | Dismiss one or all |
+
+Options: `description`, `action: { label, onClick }`, `duration`, `position`, `id`, `onDismiss`.
+
+## Examples
+
+```tsx
+import { Toaster, toast } from "@/components/ui/toast";
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      {children}
+      <Toaster />
+    </>
+  );
+}
+
+toast.success("Changes saved", { description: "Your dashboard is up to date." });
+```
+
+With an action and a per-toast position:
+
+```tsx
+toast("Project archived", {
+  action: { label: "Undo", onClick: () => restore() },
+  duration: 8000,
+  position: "top-center",
+});
+```
+
+Promise:
+
+```tsx
+toast.promise(saveReport(), {
+  loading: "Saving report…",
+  success: (r) => `${r.name} saved`,
+  error: "Could not save",
+});
+```
+
+## Accessibility
+
+Toasts are live regions (`role="status"`, polite). Press `Alt + T` to focus the stack; each toast, its action and its close button are keyboard-reachable with visible focus. Auto-dismiss pauses on hover, focus and while the tab is hidden. Swipe a toast sideways to dismiss it. Keep important content out of toasts that disappear: use `duration: Infinity` for anything the user must act on.
+
+## Reduced motion
+
+With `prefers-reduced-motion` toasts do not slide or stack-animate: they fade in and out (150 ms), icons fade instead of springing, and the loading spinner stops.
+
+## RTL
+
+`start` / `end` positions flip with `document.dir`, and swipe direction follows the stack side.

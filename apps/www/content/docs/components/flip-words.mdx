@@ -1,0 +1,39 @@
+---
+title: Flip Words
+description: Rotates words inside a heading with flip, fade, blur or slide transitions.
+---
+
+<ComponentPreview name="flip-words" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/flip-words.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| words | string[] | — |
+| interval | number (ms) | 2500 |
+| animation | "flip" \| "fade" \| "blur" \| "slide" | "flip" |
+| highlightClassName | string | — |
+
+## Examples
+
+```tsx
+<h1>Build <FlipWords words={["fast", "accessible"]} highlightClassName="text-primary" /> UI</h1>
+```
+
+```tsx
+<FlipWords words={["landing pages", "dashboards"]} animation="blur" interval={3000} />
+```
+
+## Accessibility
+
+The root has `aria-live="polite"` and a visually hidden list of all words, read once. The animated word is `aria-hidden`, so rotations are not announced. Rotation pauses while the pointer is over it, when off-screen and when the tab is hidden. In RTL and for CJK/Arabic text the word animates as a whole, not letter by letter.
+
+## Reduced motion
+
+Words swap instantly with no movement or blur.

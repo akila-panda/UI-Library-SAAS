@@ -1,0 +1,18 @@
+{
+  "name": "combobox",
+  "title": "Combobox / Multi-select",
+  "description": "Searchable single or multi-select with chips, groups, async loading and creatable options.",
+  "category": "dashboard",
+  "tags": [
+    "combobox",
+    "select",
+    "multi-select",
+    "search",
+    "form"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-popover",
+    "cmdk"
+  ]
+}

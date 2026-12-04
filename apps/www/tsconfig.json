@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ESNext",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -15,9 +19,21 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "@/lib/utils": ["../../packages/react/src/lib/utils.ts"],
-      "@/lib/motion": ["../../packages/shared/src/motion.ts"],
-      "@/*": ["./*"]
+      "@/lib/utils": [
+        "../../packages/react/src/lib/utils.ts"
+      ],
+      "@/lib/motion": [
+        "../../packages/shared/src/motion.ts"
+      ],
+      "@/components/ui/*": [
+        "../../packages/react/src/landing/*/index.tsx",
+        "../../packages/react/src/dashboard/*/index.tsx",
+        "../../packages/react/src/sections/*/index.tsx",
+        "../../packages/react/src/pages/*/index.tsx"
+      ],
+      "@/*": [
+        "./*"
+      ]
     },
     "plugins": [
       {
@@ -32,5 +48,7 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }

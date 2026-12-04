@@ -1,0 +1,49 @@
+---
+title: Dialog
+description: Radix dialog as a centered modal, side sheet or bottom drawer. Turns into a drawer on mobile.
+---
+
+<ComponentPreview name="dialog" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/dialog.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant (DialogContent) | "center" \| "sheet" \| "drawer" | "center" |
+| size (DialogContent) | "sm" \| "md" \| "lg" \| "xl" \| "full" | "md" |
+| showClose | boolean | true |
+| open / defaultOpen / onOpenChange (Dialog) | controlled state | — |
+
+## Examples
+
+### Center, sheet and drawer
+
+```tsx
+<Dialog>
+  <DialogTrigger>Open</DialogTrigger>
+  <DialogContent variant="sheet" size="lg">
+    <DialogHeader>
+      <DialogTitle>Project settings</DialogTitle>
+      <DialogDescription>Rename or move the project.</DialogDescription>
+    </DialogHeader>
+    <DialogBody>…</DialogBody>
+    <DialogFooter><DialogClose>Cancel</DialogClose></DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+Below `sm`, `center` renders as a bottom drawer. `sheet` opens from the inline-end edge and mirrors in RTL.
+
+## Accessibility
+
+Built on Radix Dialog: focus is trapped, Esc and overlay click close it, focus returns to the trigger, and background content is inert. Always render a `DialogTitle`.
+
+## Reduced motion
+
+Movement is removed; the panel and overlay fade in 150 ms.

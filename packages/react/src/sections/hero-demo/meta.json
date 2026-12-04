@@ -1,0 +1,8 @@
+{
+  "name": "hero-demo",
+  "title": "Hero C: Product Demo",
+  "description": "Hero with a looping product video or a pointer-tilting screenshot, a sparkles background and a customer-logo marquee.",
+  "category": "sections",
+  "tags": ["hero", "landing", "video", "tilt", "logos"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

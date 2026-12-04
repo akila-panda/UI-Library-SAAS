@@ -1,0 +1,8 @@
+{
+  "name": "file-upload",
+  "title": "File Upload",
+  "description": "Dropzone, button and avatar uploaders with validation, drag-over glow, per-file progress and a success check.",
+  "category": "dashboard",
+  "tags": ["upload", "dropzone", "file", "form", "progress"],
+  "dependencies": ["motion"]
+}

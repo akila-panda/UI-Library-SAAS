@@ -1,0 +1,42 @@
+---
+title: Aurora Background
+description: Soft animated gradient light behind content. CSS only, pauses off-screen.
+---
+
+<ComponentPreview name="aurora-background" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/aurora-background.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| colors | string[] | `var(--primary)`, `var(--ring)`, `var(--chart-1)`, `var(--chart-2)` |
+| speed | number (s per loop) | 20 |
+| softness | number (0–1) | 0.6 |
+| intensity | number (0–1) | 0.5 |
+| children | ReactNode | — |
+
+## Examples
+
+```tsx
+<AuroraBackground>
+  <h1>Hello</h1>
+</AuroraBackground>
+```
+
+```tsx
+<AuroraBackground colors={["var(--chart-1)", "var(--chart-3)", "var(--chart-5)"]} speed={30} intensity={0.7} softness={0.9} />
+```
+
+## Accessibility
+
+The gradient layers are `aria-hidden` and `pointer-events-none`. Content sits above them; check text contrast at your chosen `intensity`.
+
+## Reduced motion
+
+The gradient is static. Animation also pauses when the element is off-screen or the tab is hidden. Intensity is reduced in light mode.

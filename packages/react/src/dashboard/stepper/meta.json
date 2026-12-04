@@ -1,0 +1,15 @@
+{
+  "name": "stepper",
+  "title": "Stepper",
+  "description": "Horizontal or vertical stepper with filling connectors and a check that draws in.",
+  "category": "dashboard",
+  "tags": [
+    "stepper",
+    "wizard",
+    "progress",
+    "dashboard"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

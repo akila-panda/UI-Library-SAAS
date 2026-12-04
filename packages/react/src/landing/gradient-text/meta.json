@@ -1,0 +1,8 @@
+{
+  "name": "gradient-text",
+  "title": "Gradient Text",
+  "description": "Animated gradient fill on text with a solid fallback. Static under reduced motion; pauses off-screen.",
+  "category": "landing",
+  "tags": ["text", "gradient", "heading", "animation"],
+  "dependencies": ["motion"]
+}

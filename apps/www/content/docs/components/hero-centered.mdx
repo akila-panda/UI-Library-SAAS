@@ -1,0 +1,57 @@
+---
+title: "Hero A: Centered"
+description: Centered hero with eyebrow, rotating headline word, supporting copy and two actions over an aurora or dot-pattern background.
+---
+
+<ComponentPreview name="hero-centered" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/hero-centered.json
+```
+
+## Components used
+
+[Aurora Background](/docs/components/aurora-background) · [Dot Pattern](/docs/components/dot-pattern) · [Flip Words](/docs/components/flip-words) · [Magnetic Button](/docs/components/magnetic-button)
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "aurora" \| "dots" | "aurora" |
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| words | string[] | — |
+| titleEnd | ReactNode | — |
+| description | ReactNode | — |
+| primaryAction / secondaryAction | \{ label, href?, target?, rel?, onClick? \} | — |
+| auroraProps | AuroraBackground props (no children) | — |
+| dotPatternProps | DotPattern props | pattern "dots", fade "radial" |
+| flipWordsProps | FlipWords props | highlightClassName "text-primary" |
+| children | ReactNode (slot below the actions) | — |
+
+All copy comes from props; nothing is hard-coded.
+
+## Examples
+
+```tsx
+<HeroCentered
+  title="Build interfaces that feel"
+  words={["calm", "precise", "instant"]}
+  titleEnd="from the first click."
+  description="Animated React components for apps and landing pages."
+  primaryAction={{ label: "Get started", href: "/docs" }}
+  secondaryAction={{ label: "Browse components", href: "/components" }}
+/>
+
+<HeroCentered variant="dots" title="One kit for the whole product" primaryAction={{ label: "Start free", onClick: signUp }} />
+```
+
+## Accessibility
+
+A `<section>` with a single `<h1>`. Rotating words are announced politely, and screen readers get the full list once (Flip Words). Actions are real links or buttons. Both backgrounds are decorative and `aria-hidden`. Content is visible with JavaScript animation off.
+
+## Reduced motion
+
+Entrance travel and stagger collapse to zero via the motion tokens, leaving a 150 ms fade. Aurora becomes static, Flip Words swaps instantly and the Magnetic Button does not move.

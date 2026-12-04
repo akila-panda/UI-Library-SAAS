@@ -1,0 +1,8 @@
+{
+  "name": "testimonials",
+  "title": "Testimonials",
+  "description": "Testimonials wall as a staggered masonry or a looping marquee, with avatar and star rating. Static and scrollable under reduced motion.",
+  "category": "sections",
+  "tags": ["testimonials", "reviews", "social-proof", "marquee", "masonry"],
+  "dependencies": ["motion"]
+}

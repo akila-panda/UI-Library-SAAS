@@ -1,0 +1,58 @@
+---
+title: Dashboard Shell + Sidebar
+description: App layout with a sidebar that collapses to icons, nested nav, badges and an off-canvas menu on mobile.
+---
+
+<ComponentPreview name="shell" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/shell.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| nav | `{ label, href, icon?, badge?, children? }[]` | — |
+| collapsible | boolean | true |
+| collapsed / defaultCollapsed | boolean | false |
+| onCollapsedChange | (collapsed: boolean) => void | — |
+| logo / header / user | ReactNode | — |
+| currentHref | string | first item |
+| onNavigate | (item, e) => void | — |
+| className | string | — |
+
+Other `div` props are spread on the root. The root is `h-dvh` by default; pass a height in `className` to embed it.
+
+## Examples
+
+Route with your own router. Call `preventDefault()` and pass the active path back:
+
+```tsx
+<DashboardShell
+  nav={nav}
+  currentHref={pathname}
+  onNavigate={(item, e) => {
+    e.preventDefault();
+    router.push(item.href);
+  }}
+>
+  {children}
+</DashboardShell>
+```
+
+Style your own `logo` or `user` block for the collapsed state with `group-data-[collapsed=true]/side:sr-only`.
+
+## Accessibility
+
+`<nav aria-label="Main">` with `aria-current="page"` on the active link. Groups are buttons with `aria-expanded` and `aria-controls`. Collapsed items keep their accessible name and a `title`. Below `lg` the menu is a Radix Dialog: focus trap, Esc to close, focus returns to the menu button.
+
+## Reduced motion
+
+The content no longer slides when the sidebar collapses, the active indicator does not travel between items, and the mobile menu fades instead of sliding. Each change is at most a 150 ms opacity fade.
+
+## RTL
+
+The sidebar sits at the inline start, so it is on the right in RTL. The mobile menu slides in from the same side.

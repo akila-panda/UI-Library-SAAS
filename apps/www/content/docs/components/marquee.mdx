@@ -1,0 +1,43 @@
+---
+title: Marquee
+description: Infinite horizontal or vertical scroll for logos and testimonials.
+---
+
+<ComponentPreview name="marquee" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/marquee.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| direction | "left" \| "right" \| "up" \| "down" | "left" |
+| speed | number (s per loop) | 40 |
+| pauseOnHover | boolean | true |
+| repeat | number | 4 |
+| fade | boolean (edge mask) | true |
+| gap | string (CSS length) | "1rem" |
+| showPauseButton | boolean | auto (interactive content) |
+
+## Examples
+
+```tsx
+<Marquee>{logos}</Marquee>
+<Marquee direction="up" className="h-64">{cards}</Marquee>
+```
+
+## Accessibility
+
+Duplicated copies are `aria-hidden` and `inert`. A pause button (`aria-pressed`) appears when the content contains links or buttons. Hover pause is fine-pointer only; focus also pauses.
+
+## RTL
+
+Horizontal directions flip automatically.
+
+## Reduced motion
+
+Renders one static, keyboard-scrollable row (no duplicates, no animation). The loop also pauses off-screen and when the tab is hidden.

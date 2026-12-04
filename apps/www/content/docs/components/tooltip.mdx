@@ -1,0 +1,46 @@
+---
+title: Tooltip
+description: Radix tooltip that scales and fades from the trigger side. Default and inverse variants.
+---
+
+<ComponentPreview name="tooltip" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/tooltip.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| content | ReactNode | — |
+| side | "top" \| "right" \| "bottom" \| "left" | "top" |
+| align | "start" \| "center" \| "end" | "center" |
+| delay | number (ms) | 300 |
+| variant | "default" \| "inverse" | "default" |
+| arrow | boolean | true |
+| sideOffset | number (px) | 8 |
+| open / defaultOpen / onOpenChange | controlled state | — |
+| disabled | boolean | false |
+
+## Examples
+
+### Sides and variants
+
+```tsx
+<Tooltip content="Copy link" side="bottom" variant="inverse">
+  <button>Share</button>
+</Tooltip>
+```
+
+Wrap a section in `TooltipProvider` to share one delay group.
+
+## Accessibility
+
+Opens on hover and keyboard focus, closes on Esc and blur, and is linked to the trigger with `aria-describedby`. Tooltips hold plain text only; put actions in a popover or dialog.
+
+## Reduced motion
+
+Scale and slide are removed, leaving a 150 ms opacity fade. Hover-open also works on touch via focus.

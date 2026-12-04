@@ -1,0 +1,8 @@
+{
+  "name": "features",
+  "title": "Features",
+  "description": "Features section as a bento grid with mixed card sizes or a plain icon grid. Cards can link and reveal on scroll.",
+  "category": "sections",
+  "tags": ["features", "bento", "grid", "landing", "icons"],
+  "dependencies": []
+}

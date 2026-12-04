@@ -1,0 +1,42 @@
+---
+title: Border Beam
+description: A light beam that travels around a card's border.
+---
+
+<ComponentPreview name="border-beam" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/border-beam.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| size | number (px) | 200 |
+| duration | number (s) | 8 |
+| colorFrom / colorTo | string | var(--primary) / var(--ring) |
+| borderWidth | number (px) | 1.5 |
+| delay | number (s) | 0 |
+| reverse | boolean | false |
+
+## Examples
+
+```tsx
+<div className="relative overflow-hidden rounded-[var(--radius)] border border-border p-6">
+  Content
+  <BorderBeam />
+</div>
+```
+
+The parent needs `relative` and a border radius; the beam inherits it.
+
+## Accessibility
+
+Decorative: `aria-hidden` and `pointer-events-none`. It adds no focusable content.
+
+## Reduced motion
+
+A static gradient border. The beam also pauses off-screen and when the tab is hidden. It animates `transform` only, so `size` is converted to an angle from the card's perimeter. Travel speed varies slightly on very wide cards.

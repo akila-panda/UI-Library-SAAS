@@ -1,0 +1,53 @@
+---
+title: Pricing
+description: Monthly/yearly switch, ticking prices, a Border Beam on the featured plan and an optional comparison table.
+---
+
+<ComponentPreview name="pricing" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pricing.json
+```
+
+Components used: [Border Beam](/docs/components/border-beam), [Number Ticker](/docs/components/number-ticker).
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "three" \| "two" | "three" |
+| title / description | ReactNode | — |
+| plans | PricingPlan[] | — (required) |
+| billing / defaultBilling | "monthly" \| "yearly" | — / "monthly" |
+| onBillingChange | (billing) => void | — |
+| yearlySaving | ReactNode | — |
+| currency | string | "$" |
+| locale | string | browser |
+| comparison | \{ caption?, rows: \{ label, values \}[] \} | — |
+| note | ReactNode | — |
+| beamProps | BorderBeam props | — |
+| labels | \{ monthly, yearly, billing, billedYearly, announce, feature, included, notIncluded \} | English |
+
+`PricingPlan`: `{ id, name, description?, price: { monthly, yearly } | string, priceSuffix?, features, cta, featured?, badge? }`. Prices are per month for both periods. A string price (for example "Custom") hides the switch effect for that plan.
+
+## Examples
+
+```tsx
+<Pricing title="Simple pricing" plans={plans} yearlySaving="Save 17%" />
+
+<Pricing
+  variant="two"
+  plans={plans.slice(1)}
+  comparison={{ rows: [{ label: "Seats", values: ["1", "10"] }, { label: "Shared keys", values: [false, true] }] }}
+/>
+```
+
+## Accessibility
+
+The billing switch is a native radio group in a `fieldset` with a legend, so arrow keys work and focus is visible. Changes are announced through a polite status message. Each plan is a list item with a heading; call-to-action links are described by their plan name. Prices expose the final value (Number Ticker). The comparison table is a real `table` with a caption, `scope` headers, and "Included" / "Not included" text for the icons, inside a keyboard-scrollable region. Content is visible with JavaScript animation off.
+
+## Reduced motion
+
+Prices show their final value with no counting, the switch indicator jumps without sliding, the Border Beam becomes a static gradient border, and entrance is a 150 ms fade with no travel.

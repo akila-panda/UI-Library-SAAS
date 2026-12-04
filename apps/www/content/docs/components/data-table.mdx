@@ -1,0 +1,45 @@
+---
+title: Data Table
+description: TanStack-powered table with sorting, search, pagination, selection, column visibility and CSV export.
+---
+
+<ComponentPreview name="data-table" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/data-table.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| columns / data | `ColumnDef<T>[]` / `T[]` | — |
+| sorting / filtering / pagination | `boolean` | `true` |
+| rowSelection | `boolean` | `false` |
+| columnVisibility | `boolean` | `true` |
+| density | `"compact" \| "default"` | `"default"` |
+| emptyState | `ReactNode` | "No results." |
+| loading | `boolean` | `false` |
+| pageSize | `number` | `10` |
+| stickyHeader / maxHeight | `boolean` / `string` | `true` / `"32rem"` |
+| exportCsv / csvFilename | `boolean` / `string` | `true` / `"export.csv"` |
+| serverSide / rowCount | `boolean` / `number` | `false` / — |
+| onQueryChange | `(q: { sorting, globalFilter, pageIndex, pageSize }) => void` | — |
+| onSelectionChange | `(rows: T[]) => void` | — |
+
+## Examples
+
+```tsx
+<DataTable columns={columns} data={rows} rowSelection />
+<DataTable columns={columns} data={page} serverSide rowCount={total} onQueryChange={fetchPage} />
+```
+
+## Accessibility
+
+`role="grid"` with `aria-sort` on sortable headers and `aria-selected` on rows. Rows use a roving tab stop: ↑ ↓ Home End move between rows, Space toggles selection. Checkboxes and the sort buttons are native controls. Selection count is announced via `aria-live`.
+
+## Reduced motion
+
+Rows fade in without moving, the sort arrow switches instantly and the skeleton stops pulsing. CSV export neutralises cells starting with `= + - @`.

@@ -1,0 +1,36 @@
+---
+title: Gradient Text
+description: Animated gradient fill on text.
+---
+
+<ComponentPreview name="gradient-text" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/gradient-text.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| colors | string[] | brand palette |
+| animate | boolean | true |
+| speed | number (s) | 8 |
+| as | "span" \| "h1"–"h6" \| "p" | "span" |
+
+## Examples
+
+```tsx
+<GradientText as="h1">Build faster</GradientText>
+<GradientText animate={false} colors={["var(--chart-2)", "var(--chart-3)"]}>Static</GradientText>
+```
+
+## Accessibility
+
+Renders real text in the element you choose. Check contrast against the darkest gradient stop in both themes. Browsers without `background-clip: text` show a solid `primary` colour.
+
+## Reduced motion
+
+The gradient is static. Animation also pauses off-screen and when the tab is hidden. It uses `background-position`, the one allowed exception for text-sized areas.

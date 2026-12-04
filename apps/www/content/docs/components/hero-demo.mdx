@@ -1,0 +1,53 @@
+---
+title: "Hero C: Product Demo"
+description: Hero with a muted looping video or a pointer-tilting screenshot, sparkles and a logo marquee.
+---
+
+<ComponentPreview name="hero-demo" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/hero-demo.json
+```
+
+Components used: [Sparkles](/docs/components/sparkles), [Marquee](/docs/components/marquee), [Magnetic Button](/docs/components/magnetic-button).
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "video" \| "tilt" | "video" |
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| primaryAction / secondaryAction | \{ label, href?, target?, rel?, onClick? \} | — |
+| video | \{ src, poster?, label, tracks? \} | — |
+| media | ReactNode (tilt variant) | — |
+| maxTilt | number (deg) | 8 |
+| logos | \{ name, node?, href? \}[] | — |
+| logosLabel | ReactNode | — |
+| sparklesProps | Sparkles props | density 60, color var(--primary) |
+| marqueeProps | Marquee props | speed 40, repeat 4, fade, pauseOnHover |
+| labels | \{ play, pause, pauseLogos, resumeLogos \} | English |
+| children | ReactNode (slot below the actions) | — |
+
+## Examples
+
+```tsx
+<HeroDemo
+  title="See the whole product in one minute"
+  video={{ src: "/media/tour.mp4", poster: "/media/tour.jpg", label: "Product tour" }}
+  logos={[{ name: "Northwind" }, { name: "Acme" }]}
+/>
+
+<HeroDemo variant="tilt" title="A workspace that responds" media={<Screenshot />} />
+```
+
+## Accessibility
+
+One `h1`. The video is muted, has an accessible name and optional caption tracks, and always has a Play / Pause button (it loops for more than 5 s). It pauses off-screen and when the tab is hidden. The logo marquee has its own Pause logos button; logos that are links get visible focus. Sparkles are decorative and `aria-hidden`. The tilt is visual only: nothing in the media needs the pointer.
+
+## Reduced motion
+
+The video does not autoplay (poster shown; the Play button still works). Tilt is off, Sparkles are static dots, the Marquee becomes a static scrollable row and the entrance is a 150 ms fade. Tilt is also off on touch and coarse pointers.

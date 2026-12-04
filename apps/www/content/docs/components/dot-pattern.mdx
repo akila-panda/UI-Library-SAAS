@@ -1,0 +1,40 @@
+---
+title: Dot Pattern
+description: SVG dot, grid or cross pattern background with edge fade and optional glowing cells.
+---
+
+<ComponentPreview name="dot-pattern" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/dot-pattern.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| pattern | `"dots" \| "grid" \| "cross"` | `"dots"` |
+| gap | `number` (px) | `16` |
+| size | `number` (px, dot radius / line width) | `1` |
+| fade | `"none" \| "radial" \| "top" \| "bottom"` | `"radial"` |
+| glow | `boolean` | `false` |
+
+Colour comes from `className` (default `text-muted-foreground/40`). The parent needs `relative` and `overflow-hidden`.
+
+## Examples
+
+```tsx
+<div className="relative overflow-hidden"><DotPattern /></div>
+<DotPattern pattern="grid" gap={24} fade="top" />
+<DotPattern glow className="text-border" />
+```
+
+## Accessibility
+
+Decorative: `aria-hidden` and `pointer-events-none`. Static unless `glow` is on.
+
+## Reduced motion
+
+Glow is not rendered; the pattern is static. While `glow` runs it pauses off-screen and when the tab is hidden.

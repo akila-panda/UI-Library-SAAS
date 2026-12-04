@@ -1,0 +1,8 @@
+{
+  "name": "wavy-background",
+  "title": "Wavy Background",
+  "description": "Layered animated canvas waves behind content. Pauses off-screen; static frame under reduced motion.",
+  "category": "landing",
+  "tags": ["background", "canvas", "waves", "hero"],
+  "dependencies": ["motion"]
+}

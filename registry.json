@@ -8,7 +8,13 @@
       "type": "registry:lib",
       "title": "Motion Tokens",
       "description": "Shared durations, easings, springs and reduced-motion values used by every component.",
-      "files": [{ "path": "packages/shared/src/motion.ts", "type": "registry:lib", "target": "lib/motion.ts" }],
+      "files": [
+        {
+          "path": "packages/shared/src/motion.ts",
+          "type": "registry:lib",
+          "target": "lib/motion.ts"
+        }
+      ],
       "cssVars": {
         "theme": {
           "duration-instant": "100ms",
@@ -41,10 +47,954 @@
       "type": "registry:ui",
       "title": "Magnetic Button",
       "description": "Button that springs toward the cursor. Disabled on touch and reduced motion.",
-      "dependencies": ["motion", "@radix-ui/react-slot", "clsx", "tailwind-merge"],
-      "registryDependencies": ["utils", "@ui-library/motion-tokens"],
-      "files": [{ "path": "packages/react/src/landing/magnetic-button/index.tsx", "type": "registry:ui", "target": "components/ui/magnetic-button.tsx" }],
-      "categories": ["landing"]
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/magnetic-button/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/magnetic-button.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "flip-words",
+      "type": "registry:ui",
+      "title": "Flip Words",
+      "description": "Rotates words inside a heading with flip, fade, blur or slide transitions.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/flip-words/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/flip-words.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "aurora-background",
+      "type": "registry:ui",
+      "title": "Aurora Background",
+      "description": "Soft animated gradient light behind content. CSS only, pauses off-screen.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/aurora-background/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/aurora-background.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "bento-grid",
+      "type": "registry:ui",
+      "title": "Bento Grid",
+      "description": "Responsive grid of feature cards with mixed sizes, scroll reveal and hover lift.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/bento-grid/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/bento-grid.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "number-ticker",
+      "type": "registry:ui",
+      "title": "Number Ticker",
+      "description": "Counts up to a value when scrolled into view. Shows the final value under reduced motion.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/number-ticker/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/number-ticker.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "marquee",
+      "type": "registry:ui",
+      "title": "Marquee",
+      "description": "Infinite horizontal or vertical scroll for logos and testimonials. RTL-aware, pausable, static under reduced motion.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/marquee/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/marquee.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "wavy-background",
+      "type": "registry:ui",
+      "title": "Wavy Background",
+      "description": "Layered animated canvas waves behind content. Pauses off-screen; static frame under reduced motion.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/wavy-background/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/wavy-background.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "confetti",
+      "type": "registry:ui",
+      "title": "Confetti",
+      "description": "Celebration burst: confetti() function, a Confetti wrapper with a ref, and a ConfettiButton preset. Disabled under reduced motion.",
+      "dependencies": [
+        "canvas-confetti",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/canvas-confetti"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/confetti/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/confetti.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "gradient-text",
+      "type": "registry:ui",
+      "title": "Gradient Text",
+      "description": "Animated gradient fill on text with a solid fallback. Static under reduced motion; pauses off-screen.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/gradient-text/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/gradient-text.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "border-beam",
+      "type": "registry:ui",
+      "title": "Border Beam",
+      "description": "A light beam that travels around a card border. Static gradient border under reduced motion.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/border-beam/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/border-beam.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "floating-navbar",
+      "type": "registry:ui",
+      "title": "Floating Navbar",
+      "description": "Pill navbar that hides on scroll down and returns on scroll up, with an animated mobile sheet.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-dialog",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/floating-navbar/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/floating-navbar.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "sparkles",
+      "type": "registry:ui",
+      "title": "Sparkles",
+      "description": "Lightweight canvas twinkle around text or behind any element. Pauses off-screen.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/sparkles/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/sparkles.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "Vertical timeline whose progress line fills as you scroll. Left or alternating layout with sticky dates.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/timeline/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/timeline.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "Data Table",
+      "description": "TanStack-powered table with sorting, search, pagination, selection, column visibility and CSV export.",
+      "dependencies": [
+        "motion",
+        "@tanstack/react-table@8",
+        "@radix-ui/react-dropdown-menu",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/data-table/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/data-table.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "animated-beam",
+      "type": "registry:ui",
+      "title": "Animated Beam",
+      "description": "Light beam that connects two elements. Includes an integrations hub preset.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/animated-beam/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/animated-beam.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "dot-pattern",
+      "type": "registry:ui",
+      "title": "Dot Pattern",
+      "description": "SVG dot, grid or cross pattern background with edge fade and optional glowing cells.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/landing/dot-pattern/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/dot-pattern.tsx"
+        }
+      ],
+      "categories": [
+        "landing"
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "Page numbers with a sliding active indicator, plus simple and load-more variants.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/pagination/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/pagination.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "charts",
+      "type": "registry:ui",
+      "title": "Charts",
+      "description": "Area, bar, line, donut and sparkline charts on Recharts, themed with tokens and drawn in on view.",
+      "dependencies": [
+        "motion",
+        "recharts",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/charts/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/charts.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "stepper",
+      "type": "registry:ui",
+      "title": "Stepper",
+      "description": "Horizontal or vertical stepper with filling connectors and a check that draws in.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/stepper/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/stepper.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Radix tooltip that scales and fades from the trigger side. Default and inverse variants.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-tooltip",
+        "tw-animate-css",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/tooltip/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/tooltip.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Radix dialog as a centered modal, side sheet or bottom drawer. Turns into a drawer on mobile.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-dialog",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/dialog/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/dialog.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "title": "Calendar",
+      "description": "Month, week and day calendar with events, keyboard navigation and a locale-aware week.",
+      "dependencies": [
+        "motion",
+        "date-fns",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/calendar/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/calendar.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "file-upload",
+      "type": "registry:ui",
+      "title": "File Upload",
+      "description": "Dropzone, button and avatar uploaders with validation, progress bars and a success check.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/file-upload/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/file-upload.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "Date Picker",
+      "description": "Single, range and multiple date selection in a popover with presets and locale-aware names.",
+      "dependencies": [
+        "motion",
+        "date-fns",
+        "@radix-ui/react-popover",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/date-picker/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/date-picker.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "shell",
+      "type": "registry:ui",
+      "title": "Dashboard Shell + Sidebar",
+      "description": "App layout with a collapsible sidebar, nested nav, badges and an off-canvas mobile menu.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-dialog",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/shell/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/shell.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "registry:ui",
+      "title": "Empty State",
+      "description": "Placeholder for empty lists, searches, errors and first runs. Artwork blooms once on mount; no loops.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/empty-state/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/empty-state.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "toast",
+      "type": "registry:ui",
+      "title": "Toast",
+      "description": "Stacked, swipe-to-dismiss notifications with success, error, loading and promise states. Wraps Sonner with theme tokens.",
+      "dependencies": [
+        "sonner",
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/toast/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/toast.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "stat-card",
+      "type": "registry:ui",
+      "title": "Stat / KPI Card",
+      "description": "KPI tile with a counting value, change pill and a sparkline that draws in. Trend colour never carries meaning alone.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/stat-card/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/stat-card.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Bar, circle and step progress with a spring fill and an indeterminate loop that pauses off-screen.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/progress/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/progress.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox / Multi-select",
+      "description": "Searchable single or multi-select with chips, groups, async loading and creatable options.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-popover",
+        "cmdk",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/dashboard/combobox/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/combobox.tsx"
+        }
+      ],
+      "categories": [
+        "dashboard"
+      ]
+    },
+    {
+      "name": "hero-centered",
+      "type": "registry:block",
+      "title": "Hero A: Centered",
+      "description": "Centered hero with eyebrow, rotating headline word, supporting copy and two actions over an aurora or dot-pattern background.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/aurora-background",
+        "@ui-library/dot-pattern",
+        "@ui-library/flip-words",
+        "@ui-library/magnetic-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/hero-centered/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/hero-centered.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "hero-demo",
+      "type": "registry:block",
+      "title": "Hero C: Product Demo",
+      "description": "Hero with a looping product video or pointer-tilting screenshot, a sparkles background and a customer-logo marquee.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/sparkles",
+        "@ui-library/marquee",
+        "@ui-library/magnetic-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/hero-demo/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/hero-demo.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "hero-split",
+      "type": "registry:block",
+      "title": "Hero B: Split",
+      "description": "Two-column hero: copy with a gradient highlight, plus a photo or dashboard mock framed by a Border Beam.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/border-beam",
+        "@ui-library/gradient-text",
+        "@ui-library/magnetic-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/hero-split/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/hero-split.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "pricing",
+      "type": "registry:block",
+      "title": "Pricing",
+      "description": "Pricing section with a monthly/yearly switch, ticking prices, a Border Beam on the featured plan and an optional comparison table.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/border-beam",
+        "@ui-library/number-ticker"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/pricing/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/pricing.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "faq",
+      "type": "registry:ui",
+      "title": "FAQ",
+      "description": "FAQ section as a centred accordion or a two-column layout. Answers reveal with clip-path while rows below slide, so height is never animated.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-accordion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/faq/index.tsx",
+          "type": "registry:ui",
+          "target": "components/sections/faq.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "features",
+      "type": "registry:ui",
+      "title": "Features",
+      "description": "Features section as a bento grid with mixed card sizes or a plain icon grid. Cards can link and reveal on scroll.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/features/index.tsx",
+          "type": "registry:ui",
+          "target": "components/sections/features.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "testimonials",
+      "type": "registry:ui",
+      "title": "Testimonials",
+      "description": "Testimonials wall as a staggered masonry or a looping marquee, with avatar and star rating. Static and scrollable under reduced motion.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/testimonials/index.tsx",
+          "type": "registry:ui",
+          "target": "components/sections/testimonials.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
     }
   ]
 }

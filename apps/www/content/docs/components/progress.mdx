@@ -1,0 +1,41 @@
+---
+title: Progress
+description: Bar, circle and step progress with a spring fill and an indeterminate loop that pauses off-screen.
+---
+
+<ComponentPreview name="progress" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/progress.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "bar" \| "circle" \| "steps" | "bar" |
+| value | number | 0 |
+| max | number (segments for `steps`) | 100 |
+| showLabel | boolean | false |
+| indeterminate | boolean | false |
+| color | string (CSS colour) | "var(--primary)" |
+| label | ReactNode | — |
+
+## Examples
+
+```tsx
+<Progress label="Uploading" value={64} showLabel />
+<Progress variant="circle" value={38} showLabel aria-label="Quota used" />
+<Progress variant="steps" value={3} max={5} showLabel aria-label="Onboarding" />
+<Progress indeterminate aria-label="Syncing" />
+```
+
+## Accessibility
+
+`role="progressbar"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` ("64%" or "3 of 5"). While `indeterminate`, `aria-valuenow` is removed and `aria-busy` is set. Give every instance a name with `label` or `aria-label`. Visual labels and fills are `aria-hidden`.
+
+## Reduced motion
+
+Fills jump to their final value with no spring. Indeterminate bars, rings and steps stop looping and show a static 40% tint. Loops also pause while off-screen or when the tab is hidden.

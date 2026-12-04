@@ -1,0 +1,8 @@
+{
+  "name": "faq",
+  "title": "FAQ",
+  "description": "FAQ section as a centred accordion or a two-column layout. Answers reveal with clip-path while rows below slide, so height is never animated.",
+  "category": "sections",
+  "tags": ["faq", "accordion", "questions", "landing"],
+  "dependencies": ["motion", "@radix-ui/react-accordion"]
+}

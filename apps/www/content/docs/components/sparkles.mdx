@@ -1,0 +1,38 @@
+---
+title: Sparkles
+description: Lightweight canvas twinkle around text or behind any element. Pauses off-screen.
+---
+
+<ComponentPreview name="sparkles" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/sparkles.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| density | `number` (particles per 600×300 px) | `80` |
+| color | `string` (any CSS colour, `var()` allowed) | `"var(--primary)"` |
+| minSize | `number` (px radius) | `0.4` |
+| maxSize | `number` (px radius) | `1.4` |
+| speed | `number` | `1` |
+| mode | `"text" \| "background"` | `"background"` |
+
+## Examples
+
+```tsx
+<Sparkles className="h-56 rounded-xl border">Content</Sparkles>
+<Sparkles mode="text" color="var(--ring)" density={140}>finished</Sparkles>
+```
+
+## Accessibility
+
+The canvas is `aria-hidden` and `pointer-events-none`; children are untouched and remain the accessible content. No dependency on tsParticles. The canvas is capped at 2× DPR and stops when off-screen or the tab is hidden.
+
+## Reduced motion
+
+Static dots: one frame is painted and nothing twinkles.

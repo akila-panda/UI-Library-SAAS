@@ -1,0 +1,15 @@
+{
+  "name": "sparkles",
+  "title": "Sparkles",
+  "description": "Lightweight canvas twinkle around text or behind any element. Pauses off-screen.",
+  "category": "landing",
+  "tags": [
+    "particles",
+    "canvas",
+    "background",
+    "text"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

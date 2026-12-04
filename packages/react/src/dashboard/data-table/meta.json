@@ -1,0 +1,18 @@
+{
+  "name": "data-table",
+  "title": "Data Table",
+  "description": "TanStack-powered table with sorting, search, pagination, selection, column visibility and CSV export.",
+  "category": "dashboard",
+  "tags": [
+    "table",
+    "tanstack",
+    "sorting",
+    "csv",
+    "dashboard"
+  ],
+  "dependencies": [
+    "motion",
+    "@tanstack/react-table@8",
+    "@radix-ui/react-dropdown-menu"
+  ]
+}

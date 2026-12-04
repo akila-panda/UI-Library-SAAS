@@ -1,0 +1,22 @@
+{
+  "name": "hero-centered",
+  "title": "Hero A: Centered",
+  "description": "Centered hero with eyebrow, rotating headline word, supporting copy and two actions over an aurora or dot-pattern background.",
+  "category": "sections",
+  "tags": [
+    "hero",
+    "landing",
+    "section",
+    "aurora",
+    "dots"
+  ],
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "aurora-background",
+    "dot-pattern",
+    "flip-words",
+    "magnetic-button"
+  ]
+}

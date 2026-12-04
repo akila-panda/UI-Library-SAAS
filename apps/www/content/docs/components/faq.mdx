@@ -1,0 +1,64 @@
+---
+title: FAQ
+description: FAQ section as a centred accordion or a two-column layout. Answers reveal with clip-path while rows below slide, so height is never animated.
+---
+
+<ComponentPreview name="faq" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/faq.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "accordion" \| "two-column" | "accordion" |
+| title | ReactNode | — |
+| description | ReactNode | — |
+| aside (two-column) | ReactNode | — |
+| items | FaqItem[] | — (required) |
+| type | "single" \| "multiple" | "single" |
+| defaultOpen | string[] | first item |
+| value | string[] | — |
+| onValueChange | (value: string[]) => void | — |
+
+`FaqItem`: `{ id?, question, answer }`. Without `id`, items are `faq-0`, `faq-1`, and so on. All other `<section>` props are spread onto the root.
+
+## Examples
+
+```tsx
+import { Faq } from "@/components/sections/faq";
+
+<Faq
+  title="Frequently asked questions"
+  items={[
+    { question: "How do I install a component?", answer: "Run the shadcn CLI." },
+    { question: "Is motion accessible?", answer: "Yes, it respects reduced motion." },
+  ]}
+/>
+```
+
+Two columns with several answers open:
+
+```tsx
+<Faq variant="two-column" type="multiple" defaultOpen={["faq-0", "faq-1"]} aside={<a href="/contact">Contact us</a>} items={items} />
+```
+
+## Accessibility
+
+Built on Radix Accordion: each question is a button inside an `h3`, with `aria-expanded` and `aria-controls`; the answer is a labelled region. Arrow Up/Down, Home and End move between questions; Enter and Space toggle. Focus is always visible.
+
+## Animation
+
+Height is never animated. The answer is revealed with `clip-path` and a short fade while the rows below slide by transform on `spring.snappy`, so it reads as an animated height. The chevron rotates over `duration.base`.
+
+## Reduced motion
+
+Rows do not slide, the chevron does not rotate and the answer appears with a 150 ms fade.
+
+## RTL
+
+Logical properties only. The chevron is symmetric and the two-column layout mirrors.

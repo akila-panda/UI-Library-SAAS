@@ -1,0 +1,8 @@
+{
+  "name": "border-beam",
+  "title": "Border Beam",
+  "description": "A light beam that travels around a card's border. Static gradient border under reduced motion.",
+  "category": "landing",
+  "tags": ["border", "card", "beam", "glow"],
+  "dependencies": ["motion"]
+}

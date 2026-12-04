@@ -1,0 +1,8 @@
+{
+  "name": "stat-card",
+  "title": "Stat / KPI Card",
+  "description": "KPI tile with a counting value, change pill and a sparkline that draws in. Trend colour never carries meaning alone.",
+  "category": "dashboard",
+  "tags": ["stat", "kpi", "metric", "sparkline", "trend", "number"],
+  "dependencies": ["motion"]
+}

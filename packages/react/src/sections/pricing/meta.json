@@ -1,0 +1,8 @@
+{
+  "name": "pricing",
+  "title": "Pricing",
+  "description": "Pricing section with a monthly/yearly switch, ticking prices, a Border Beam on the featured plan and an optional comparison table.",
+  "category": "sections",
+  "tags": ["pricing", "plans", "billing", "comparison"],
+  "dependencies": ["motion"]
+}

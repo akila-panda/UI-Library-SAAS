@@ -1,0 +1,16 @@
+{
+  "name": "progress",
+  "title": "Progress",
+  "description": "Bar, circle and step progress with a spring fill and an indeterminate loop that pauses off-screen.",
+  "category": "dashboard",
+  "tags": [
+    "progress",
+    "bar",
+    "circle",
+    "steps",
+    "loading"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

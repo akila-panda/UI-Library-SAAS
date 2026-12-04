@@ -1,0 +1,43 @@
+---
+title: Combobox / Multi-select
+description: Searchable single or multi-select with chips, groups, async loading and creatable options.
+---
+
+<ComponentPreview name="combobox" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/combobox.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| options | \{ label, value, group?, icon? \}[] | [] |
+| multiple | boolean | false |
+| searchable | boolean | true |
+| creatable | boolean | false |
+| async | (query) => Promise&lt;ComboboxOption[]> | — |
+| maxDisplay | number (chips) | 3 |
+| value / defaultValue | string[] | — / [] |
+| onValueChange | (value: string[]) => void | — |
+| onCreate | (label) => ComboboxOption \| void | — |
+| placeholder / searchPlaceholder / emptyText | string | "Select…" / "Search…" / "No results." |
+
+## Examples
+
+```tsx
+<Combobox options={frameworks} defaultValue={["next"]} />
+<Combobox multiple creatable options={tags} onValueChange={setTags} />
+<Combobox async={(q) => fetchCities(q)} />
+```
+
+## Accessibility
+
+ARIA combobox pattern: the field is `role="combobox"` with `aria-expanded`, `aria-controls` and `aria-haspopup="listbox"`; the list is a cmdk listbox inside a Radix Popover (`aria-multiselectable` in multiple mode). Arrow keys move, Enter selects, Escape closes, Backspace removes the last chip. Chip remove buttons are labelled "Remove &lt;name>". Name the field with `aria-label` or a wrapping `<label>`.
+
+## Reduced motion
+
+Chips and list items fade (150 ms) with no scale, travel or stagger. The popover fades only.

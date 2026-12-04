@@ -1,0 +1,15 @@
+{
+  "name": "pagination",
+  "title": "Pagination",
+  "description": "Page numbers with a sliding active indicator, plus simple and load-more variants.",
+  "category": "dashboard",
+  "tags": [
+    "pagination",
+    "navigation",
+    "dashboard",
+    "table"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

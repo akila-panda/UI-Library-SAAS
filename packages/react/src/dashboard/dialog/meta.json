@@ -1,0 +1,17 @@
+{
+  "name": "dialog",
+  "title": "Dialog",
+  "description": "Radix dialog as a centered modal, side sheet or bottom drawer. Turns into a drawer on mobile.",
+  "category": "dashboard",
+  "tags": [
+    "dialog",
+    "modal",
+    "sheet",
+    "drawer",
+    "overlay"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-dialog"
+  ]
+}

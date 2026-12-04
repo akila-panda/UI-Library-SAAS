@@ -1,0 +1,67 @@
+---
+title: Features
+description: Features section as a bento grid with mixed card sizes or a plain icon grid. Cards can link and reveal on scroll.
+---
+
+<ComponentPreview name="features" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/features.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "bento" \| "icon-grid" | "bento" |
+| title | ReactNode | — |
+| description | ReactNode | — |
+| features | Feature[] | — (required) |
+| columns (icon grid) | 2 \| 3 \| 4 | 3 |
+
+`Feature`: `{ id?, title, description, icon?, href?, cta?, colSpan?, rowSpan?, visual? }`.
+
+| Feature prop | Type | Default |
+|---|---|---|
+| colSpan (bento) | 1 \| 2 \| 3 | 1 |
+| rowSpan (bento) | 1 \| 2 | 1 |
+| visual (bento) | ReactNode | — |
+| cta | string | "Learn more" |
+
+All other `<section>` props are spread onto the root.
+
+## Examples
+
+```tsx
+import { Features } from "@/components/sections/features";
+
+<Features
+  title="Everything you need to ship"
+  features={[
+    { title: "Ship in minutes", description: "Finished sections.", colSpan: 2, href: "/docs" },
+    { title: "Typed props", description: "Strict TypeScript." },
+  ]}
+/>
+```
+
+Icon grid, four columns:
+
+```tsx
+<Features variant="icon-grid" columns={4} features={items} />
+```
+
+## Accessibility
+
+- The section is labelled by its heading. Features are list items with an `h3` each.
+- A feature with `href` is one link named by its title and described by its text; focus is visible.
+- Icons and visuals are `aria-hidden`.
+
+## Reduced motion
+
+The reveal is a short fade with no travel. Hover lift, background scale and arrow movement are removed; hover keeps only a border colour change.
+
+## RTL
+
+Logical properties only. The link arrow mirrors and moves the other way.

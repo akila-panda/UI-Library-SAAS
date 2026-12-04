@@ -1,0 +1,15 @@
+{
+  "name": "timeline",
+  "title": "Timeline",
+  "description": "Vertical timeline whose progress line fills as you scroll. Left or alternating layout with sticky dates.",
+  "category": "landing",
+  "tags": [
+    "timeline",
+    "scroll",
+    "changelog",
+    "steps"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

@@ -1,0 +1,35 @@
+---
+title: Timeline
+description: Vertical timeline whose progress line fills as you scroll. Left or alternating layout with sticky dates.
+---
+
+<ComponentPreview name="timeline" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/timeline.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| items | `{ date: string; title: string; content: ReactNode }[]` | — |
+| align | `"left" \| "alternate"` | `"left"` |
+| sticky | `boolean` | `true` |
+
+## Examples
+
+```tsx
+<Timeline items={items} />
+<Timeline items={items} align="alternate" sticky={false} />
+```
+
+## Accessibility
+
+A semantic `<ol>` of `<li>` entries with an `<h3>` each. The line and dots are `aria-hidden`. Content is plain markup and stays readable without animation.
+
+## Reduced motion
+
+The progress line is drawn fully and entries only fade in; nothing moves. `alternate` always collapses to one column below `md`.

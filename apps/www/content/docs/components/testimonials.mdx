@@ -1,0 +1,62 @@
+---
+title: Testimonials
+description: Testimonials wall as a staggered masonry or a looping marquee, with avatar and star rating. Static and scrollable under reduced motion.
+---
+
+<ComponentPreview name="testimonials" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/testimonials.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "masonry" \| "marquee" | "masonry" |
+| title | ReactNode | — |
+| description | ReactNode | — |
+| testimonials | Testimonial[] | — (required) |
+| speed | number (s per loop) | 60 |
+| rows | 1 \| 2 | 2 |
+| pauseOnHover | boolean | true |
+| labels | \{ pause, play, rating, scroller \} | English |
+
+`Testimonial`: `{ id?, quote, name, role?, avatar?, rating? }`. Without `avatar`, initials are shown. All other `<section>` props are spread onto the root.
+
+## Examples
+
+```tsx
+import { Testimonials } from "@/components/sections/testimonials";
+
+<Testimonials
+  title="Loved by teams that ship"
+  testimonials={[
+    { name: "Amara Okafor", role: "Design lead, Northwind", rating: 5, quote: "Nothing fights our theme." },
+    // …
+  ]}
+/>
+```
+
+Marquee, one row, slower:
+
+```tsx
+<Testimonials variant="marquee" rows={1} speed={90} testimonials={items} />
+```
+
+## Accessibility
+
+- The section is labelled by its heading. Masonry is a list of `<figure>` and `<blockquote>` elements.
+- Star ratings are one image with a text label (`labels.rating`); the stars themselves are hidden from assistive tech.
+- Marquee: the duplicated copies are `aria-hidden` and `inert`. A Pause/Play button (`aria-pressed`) is always shown, because the content moves for more than 5 seconds. Rows also pause off-screen, in a hidden tab and on mouse hover.
+- Avatars are decorative; the name is always in the text.
+
+## Reduced motion
+
+The reveal becomes a short fade with no travel. The marquee does not render: each row becomes a static, keyboard-scrollable region and the Pause button is removed.
+
+## RTL
+
+Logical properties only. The marquee loop runs in the reading direction and flips in RTL.

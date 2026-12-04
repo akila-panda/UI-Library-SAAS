@@ -1,0 +1,55 @@
+---
+title: "Hero B: Split"
+description: Two-column hero with a gradient highlight and a photo or dashboard mock framed by a Border Beam.
+---
+
+<ComponentPreview name="hero-split" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/hero-split.json
+```
+
+Components used: [Border Beam](/docs/components/border-beam), [Gradient Text](/docs/components/gradient-text), [Magnetic Button](/docs/components/magnetic-button).
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "image" \| "dashboard" | "image" |
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| highlight | string | — |
+| titleEnd | ReactNode | — |
+| description | ReactNode | — |
+| primaryAction / secondaryAction | \{ label, href?, target?, rel?, onClick? \} | — |
+| image | \{ src, alt, width?, height? \} | — |
+| dashboard | \{ label?, title?, stats, bars, barsLabel?, rows? \} | built-in sample |
+| reverse | boolean | false |
+| beamProps | BorderBeam props | — |
+| gradientProps | GradientText props | — |
+| children | ReactNode (slot below the actions) | — |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<HeroSplit
+  title="Ship the interface your users"
+  highlight="actually enjoy"
+  primaryAction={{ label: "Get started", href: "/docs" }}
+  image={{ src: "/hero.jpg", alt: "The workspace" }}
+/>
+
+<HeroSplit variant="dashboard" reverse title="See what changed," highlight="the moment it does" />
+```
+
+## Accessibility
+
+One `h1`. Actions are real links or buttons with visible focus. The photo needs real `alt` text; the dashboard mock is a single `role="img"` with a label (override with `dashboard.label`). The Border Beam is decorative. Content is visible with JavaScript animation off.
+
+## Reduced motion
+
+Entrance travel and stagger tokens collapse to zero, leaving a 150 ms fade. The Border Beam becomes a static gradient border, Gradient Text stops, and the Magnetic Button does not move.

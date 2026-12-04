@@ -1,0 +1,72 @@
+---
+title: Stat / KPI Card
+description: KPI tile with a counting value, change pill and a sparkline that draws in. Trend colour never carries meaning alone.
+---
+
+<ComponentPreview name="stat-card" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/stat-card.json
+```
+
+The count-up and the sparkline are built in, so the card installs on its own.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| label | string | — |
+| value | string \| number | — |
+| change | number (%) | — |
+| trend | "up" \| "down" \| "auto" | "auto" |
+| sparkline | number[] | — |
+| icon | ReactNode | — |
+| prefix / suffix | string | "" |
+| decimals | number | 0 |
+| locale | string | browser |
+| changeLabel | string | — |
+| invertTone | boolean | false |
+| className | string | — |
+
+`prefix`, `suffix`, `decimals` and `locale` format numeric values (`Intl.NumberFormat`). `invertTone` is for metrics where lower is better.
+
+## Examples
+
+```tsx
+import { StatCard } from "@/components/ui/stat-card";
+
+<StatCard
+  label="Revenue"
+  value={48290}
+  prefix="$"
+  change={12.4}
+  changeLabel="vs last month"
+  sparkline={[12, 14, 13, 17, 16, 21, 20, 26, 24, 31]}
+/>
+```
+
+Lower is better:
+
+```tsx
+<StatCard label="Churn rate" value={1.8} decimals={1} suffix="%" change={-0.4} invertTone />
+```
+
+A text value does not count:
+
+```tsx
+<StatCard label="Plan" value="Pro" />
+```
+
+## Accessibility
+
+The label and final value are announced once as text (`Revenue: $48,290`); the counting digits are hidden from assistive technology, so screen readers never hear intermediate numbers. The change reads as "Up 12.4%" / "Down 3.1%": colour and the arrow are never the only signal. The sparkline is decorative.
+
+## Reduced motion
+
+The final value shows immediately and the sparkline appears with a 150 ms opacity fade instead of drawing in.
+
+## RTL
+
+Layout uses logical properties. The sparkline mirrors so time runs right to left, and the draw-in starts from the reading-start side.

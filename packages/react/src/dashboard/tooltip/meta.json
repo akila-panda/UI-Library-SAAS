@@ -1,0 +1,17 @@
+{
+  "name": "tooltip",
+  "title": "Tooltip",
+  "description": "Radix tooltip that scales and fades from the trigger side. Default and inverse variants.",
+  "category": "dashboard",
+  "tags": [
+    "tooltip",
+    "overlay",
+    "hint",
+    "radix"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-tooltip",
+    "tw-animate-css"
+  ]
+}

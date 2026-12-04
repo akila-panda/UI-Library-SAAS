@@ -1,0 +1,55 @@
+---
+title: Bento Grid
+description: Responsive grid of feature cards with mixed sizes, scroll reveal and hover lift.
+---
+
+<ComponentPreview name="bento-grid" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/bento-grid.json
+```
+
+## Props
+
+`BentoGrid`
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "default" \| "glass" \| "outline" | "default" |
+
+`BentoCard`
+
+| Prop | Type | Default |
+|---|---|---|
+| title | string | — |
+| description | string | — |
+| icon | ReactNode | — |
+| background | ReactNode | — |
+| href | string | — |
+| cta | string | "Learn more" |
+| colSpan | 1 \| 2 \| 3 | 1 |
+| rowSpan | 1 \| 2 | 1 |
+| variant | "default" \| "glass" \| "outline" | grid value |
+
+## Examples
+
+```tsx
+<BentoGrid variant="glass">
+  <BentoCard colSpan={2} href="/speed" title="Fast" description="Ship sooner." />
+  <BentoCard rowSpan={2} title="Accessible" description="Built in." />
+</BentoGrid>
+```
+
+```tsx
+<BentoCard variant="outline" title="Outline" description="Single card override." />
+```
+
+## Accessibility
+
+A card with `href` renders as one `<a>`; the focus ring is visible and the CTA shows on focus. Backgrounds are `aria-hidden`.
+
+## Reduced motion
+
+Cards fade in (opacity only). No lift and no background scale. The CTA is always visible on touch devices.

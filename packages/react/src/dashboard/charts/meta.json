@@ -1,0 +1,16 @@
+{
+  "name": "charts",
+  "title": "Charts",
+  "description": "Area, bar, line, donut and sparkline charts on Recharts, themed with tokens and drawn in on view.",
+  "category": "dashboard",
+  "tags": [
+    "charts",
+    "recharts",
+    "dashboard",
+    "data-viz"
+  ],
+  "dependencies": [
+    "motion",
+    "recharts"
+  ]
+}

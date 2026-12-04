@@ -1,0 +1,16 @@
+{
+  "name": "calendar",
+  "title": "Calendar",
+  "description": "Month, week and day calendar with events, keyboard navigation and a locale-aware week.",
+  "category": "dashboard",
+  "tags": [
+    "calendar",
+    "events",
+    "date",
+    "schedule"
+  ],
+  "dependencies": [
+    "motion",
+    "date-fns"
+  ]
+}

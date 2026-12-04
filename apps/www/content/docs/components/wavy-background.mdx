@@ -1,0 +1,38 @@
+---
+title: Wavy Background
+description: Layered animated waves behind content.
+---
+
+<ComponentPreview name="wavy-background" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/wavy-background.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| colors | string[] | brand palette |
+| waveCount | number | 5 |
+| speed | "slow" \| "fast" | "slow" |
+| amplitude | number | 1 |
+| blur | number (px, max 8) | 8 |
+| children | ReactNode | — |
+
+## Examples
+
+```tsx
+<WavyBackground className="min-h-80">Content</WavyBackground>
+<WavyBackground waveCount={3} speed="fast" colors={["var(--chart-2)", "var(--chart-3)"]} />
+```
+
+## Accessibility
+
+The canvas is `aria-hidden` and decorative. Children stay in normal DOM order above it.
+
+## Reduced motion
+
+Draws a single static frame. The loop also pauses when off-screen or when the tab is hidden; canvas DPR is capped at 2.

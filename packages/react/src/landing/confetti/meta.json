@@ -1,0 +1,8 @@
+{
+  "name": "confetti",
+  "title": "Confetti",
+  "description": "Celebration burst: confetti() function, a Confetti wrapper with a ref, and a ConfettiButton preset. Disabled under reduced motion.",
+  "category": "landing",
+  "tags": ["confetti", "celebration", "button", "canvas"],
+  "dependencies": ["canvas-confetti"]
+}

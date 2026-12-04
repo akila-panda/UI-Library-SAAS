@@ -1,0 +1,15 @@
+{
+  "name": "dot-pattern",
+  "title": "Dot Pattern",
+  "description": "SVG dot, grid or cross pattern background with edge fade and optional glowing cells.",
+  "category": "landing",
+  "tags": [
+    "background",
+    "svg",
+    "pattern",
+    "grid"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

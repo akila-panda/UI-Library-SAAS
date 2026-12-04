@@ -1,0 +1,52 @@
+---
+title: Calendar
+description: Month, week and day calendar with events, keyboard navigation and a locale-aware week.
+---
+
+<ComponentPreview name="calendar" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/calendar.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| events | \{ id, title, start, end, color? \}[] | [] |
+| view | "month" \| "week" \| "day" | "month" |
+| onViewChange | (view) => void | — |
+| date | Date | today |
+| onDateChange | (date) => void | — |
+| onEventClick | (event, e) => void | — |
+| onDateClick | (date) => void | — |
+| locale | string (BCP 47) | browser |
+| weekStartsOn | 0–6 | locale |
+| maxEventsPerDay | number | 3 |
+
+## Examples
+
+### Month, week and day
+
+```tsx
+<Calendar events={events} onEventClick={(e) => open(e.id)} onDateClick={(d) => create(d)} />
+<Calendar events={events} view="week" />
+```
+
+### Locale and RTL
+
+```tsx
+<div dir="rtl">
+  <Calendar events={events} locale="ar-EG" weekStartsOn={6} />
+</div>
+```
+
+## Accessibility
+
+Month view is an ARIA `grid` with a roving tabindex: arrow keys move by day (flipped in RTL), Up/Down by week, Home/End to the row edges, PageUp/PageDown by month, Enter or Space activates the day. Events are buttons labelled with title and time. Week and day views list events per day. The title is a polite live region.
+
+## Reduced motion
+
+The month slide becomes an opacity fade. Direction of the slide flips in RTL.

@@ -1,0 +1,69 @@
+---
+title: Empty State
+description: Placeholder for empty lists, searches, errors and first runs. Artwork blooms once on mount; no loops.
+---
+
+<ComponentPreview name="empty-state" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/empty-state.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title | string | — |
+| description | string | — |
+| icon | ReactNode | glyph for `variant` |
+| illustration | ReactNode | built-in artwork |
+| action / secondaryAction | ReactNode | — |
+| variant | "default" \| "search" \| "error" \| "first-run" | "default" |
+| size | "sm" \| "md" \| "lg" | "md" |
+| headingLevel | 1 \| 2 \| 3 \| 4 \| 5 \| 6 | 3 |
+| className | string | — |
+
+## Examples
+
+```tsx
+import { EmptyState } from "@/components/ui/empty-state";
+
+<EmptyState
+  title="No projects yet"
+  description="Projects group your reports and dashboards."
+  action={<Button>New project</Button>}
+  secondaryAction={<Button variant="outline">Import</Button>}
+/>
+```
+
+Search with no results, one size down:
+
+```tsx
+<EmptyState
+  variant="search"
+  size="sm"
+  title="No results for “quarterly”"
+  description="Check the spelling or try a broader term."
+  action={<Button variant="outline">Clear filters</Button>}
+/>
+```
+
+Custom artwork:
+
+```tsx
+<EmptyState illustration={<MyIllustration />} title="Inbox zero" />
+```
+
+## Accessibility
+
+The title is a real heading; set `headingLevel` so it fits the page outline. The artwork is decorative and hidden from assistive technology. Nothing before `action` is focusable, so `action` is the first focusable element and `secondaryAction` follows it. Pair the error variant with a retry action; announce dynamic changes yourself (for example with a live region) when the state appears after user input.
+
+## Reduced motion
+
+The artwork shows immediately with at most a 150 ms opacity fade. Without it, the rings and tile bloom once with a gentle spring. No element loops. Title, text and actions are never hidden, so the content is readable without any animation.
+
+## RTL
+
+Layout is centred and uses logical properties only; nothing needs flipping.

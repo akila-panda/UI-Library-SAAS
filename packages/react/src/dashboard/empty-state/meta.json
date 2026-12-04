@@ -1,0 +1,8 @@
+{
+  "name": "empty-state",
+  "title": "Empty State",
+  "description": "Placeholder for empty lists, searches, errors and first runs. Artwork blooms once on mount; no loops.",
+  "category": "dashboard",
+  "tags": ["empty", "placeholder", "zero-state", "onboarding", "error"],
+  "dependencies": ["motion"]
+}

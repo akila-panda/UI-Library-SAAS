@@ -1,0 +1,8 @@
+{
+  "name": "bento-grid",
+  "title": "Bento Grid",
+  "description": "Responsive grid of feature cards with mixed sizes, scroll reveal and hover lift.",
+  "category": "landing",
+  "tags": ["grid", "cards", "features", "reveal"],
+  "dependencies": ["motion"]
+}

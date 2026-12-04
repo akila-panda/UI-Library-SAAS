@@ -1,0 +1,46 @@
+---
+title: Charts
+description: Area, bar, line, donut and sparkline charts on Recharts, themed with tokens and drawn in on view.
+---
+
+<ComponentPreview name="charts" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/charts.json
+```
+
+## Props
+
+Shared by `AreaChart`, `BarChart`, `LineChart` and `DonutChart`:
+
+| Prop | Type | Default |
+|---|---|---|
+| data | `object[]` | — |
+| index | `string` | — |
+| categories | `string[]` | — |
+| colors | `string[]` | `var(--chart-1…5)` |
+| showLegend / showGrid / showTooltip | `boolean` | `true` |
+| valueFormatter | `(n: number) => string` | `Intl.NumberFormat` |
+| title | `string` | `"Chart"` |
+| height | `number` (px) | `256` |
+| stacked | `boolean` (Area, Bar) | `false` |
+
+`DonutChart` reads slice names from `index` and values from `categories[0]`. `Sparkline` takes `data: number[] | object[]`, `categories`, `colors`, `valueFormatter`, `title`, `height` (40) and has no axes, legend or tooltip.
+
+## Examples
+
+```tsx
+<AreaChart data={rows} index="month" categories={["revenue", "expenses"]} valueFormatter={usd} />
+<DonutChart data={channels} index="channel" categories={["visits"]} />
+<Sparkline data={[12, 18, 14, 22, 19, 28, 31]} />
+```
+
+## Accessibility
+
+The plot is `aria-hidden`; every chart ships a visually hidden `<table>` (caption = `title`) with the same values, wrapped in `role="group"`. Colours are never the only carrier of meaning: the legend and tooltip name every series.
+
+## Reduced motion
+
+The draw-in is skipped and charts render in their final state. The plot mounts when it first scrolls into view, so the draw-in plays once. In RTL the x-axis reverses and the y-axis moves to the right.

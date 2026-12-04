@@ -1,0 +1,38 @@
+---
+title: Floating Navbar
+description: Pill navbar that hides on scroll down and returns on scroll up, with an animated mobile sheet.
+---
+
+<ComponentPreview name="floating-navbar" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/floating-navbar.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| items | `{ label: string; href: string; icon?: ReactNode }[]` | — |
+| logo | `ReactNode` | — |
+| cta | `ReactNode` | — |
+| hideOnScroll | `boolean` | `true` |
+| activeIndicator | `"pill" \| "underline"` | `"pill"` |
+| activeHref | `string` | follows URL + clicks |
+
+## Examples
+
+```tsx
+<FloatingNavbar items={items} logo={<Logo />} cta={<Button>Get started</Button>} />
+<FloatingNavbar items={items} activeIndicator="underline" hideOnScroll={false} />
+```
+
+## Accessibility
+
+Renders a `<nav aria-label="Main">`. The active link carries `aria-current="page"`. On mobile the menu is a Radix dialog: focus is trapped, Esc closes it and focus returns to the menu button. The bar never hides while focus is inside it.
+
+## Reduced motion
+
+No movement: the bar fades out and in instead of sliding, the indicator snaps and the sheet only fades.

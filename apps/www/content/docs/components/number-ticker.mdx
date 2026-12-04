@@ -1,0 +1,39 @@
+---
+title: Number Ticker
+description: Counts up to a value when scrolled into view.
+---
+
+<ComponentPreview name="number-ticker" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/number-ticker.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| value | number | — |
+| from | number | 0 |
+| duration | number (s) | 2 |
+| decimals | number | 0 |
+| prefix / suffix | string | "" |
+| locale | string | browser |
+| once | boolean | true |
+
+## Examples
+
+```tsx
+<NumberTicker value={12480} prefix="$" />
+<NumberTicker value={99.98} decimals={2} suffix="%" />
+```
+
+## Accessibility
+
+The final value is in `aria-label` (`role="img"`); the animated text is `aria-hidden`. `tabular-nums` keeps the width stable. Locale formatting uses `Intl.NumberFormat`.
+
+## Reduced motion
+
+The final value is shown immediately.

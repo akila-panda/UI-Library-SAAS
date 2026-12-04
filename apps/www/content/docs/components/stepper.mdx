@@ -1,0 +1,40 @@
+---
+title: Stepper
+description: Horizontal or vertical stepper with filling connectors and a check that draws in.
+---
+
+<ComponentPreview name="stepper" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/stepper.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| steps | `{ title: string; description?: string; icon?: ReactNode }[]` | — |
+| current | `number` (0-based) | `0` |
+| orientation | `"horizontal" \| "vertical"` | `"horizontal"` |
+| clickable | `boolean` | `false` |
+| onStepChange | `(index: number) => void` | — |
+
+With `clickable`, completed steps become buttons. Upcoming steps are never clickable.
+
+## Examples
+
+```tsx
+<Stepper steps={steps} current={2} />
+<Stepper steps={steps} current={2} clickable onStepChange={setCurrent} />
+<Stepper steps={steps} current={1} orientation="vertical" />
+```
+
+## Accessibility
+
+An `<ol aria-label="Progress">`; the current step has `aria-current="step"` and every title ends with a screen-reader-only status (completed, current, upcoming). On small screens inactive titles collapse to the number but stay readable by assistive tech.
+
+## Reduced motion
+
+Connectors snap to their state and the check appears fully drawn. Connectors fill from the reading-start edge, so they mirror in RTL.

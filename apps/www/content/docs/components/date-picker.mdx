@@ -1,0 +1,50 @@
+---
+title: Date Picker
+description: Single, range and multiple date selection in a popover with presets, limits and locale-aware names.
+---
+
+<ComponentPreview name="date-picker" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/date-picker.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| mode | "single" \| "range" \| "multiple" | "single" |
+| value / defaultValue | Date \| `{ from?, to? }` \| Date[] (by mode) | — |
+| onValueChange | (value) => void | — |
+| presets | `{ label, value }[]` | — |
+| minDate / maxDate | Date | — |
+| locale | string (BCP 47) | browser |
+| weekStartsOn | 0–6 | from `locale` |
+| placeholder | string | "Pick a date" |
+| disabled | boolean | false |
+| className | string | — |
+
+Other `button` props are spread on the trigger. `rangePresets()` returns Today, Last 7 days, Last 30 days, This month and Last month. In range mode `onValueChange` fires when the second date is chosen.
+
+## Examples
+
+```tsx
+<DatePicker onValueChange={setDate} />
+<DatePicker mode="range" presets={rangePresets()} onValueChange={setRange} />
+<DatePicker mode="multiple" minDate={new Date()} />
+<DatePicker locale="ar-EG" weekStartsOn={6} />
+```
+
+## Accessibility
+
+Radix Popover with a date grid. Roving tabindex; arrows move by day (swapped in RTL), Up/Down by week, PageUp/PageDown by month, Shift+PageUp/PageDown by year, Home/End to the week edges. Enter or Space selects, Esc closes and returns focus to the trigger. Out-of-range days are disabled. The month heading is a polite live region.
+
+## Reduced motion
+
+The popover scale-in and the month slide become a 150 ms opacity fade.
+
+## RTL
+
+The grid, week order, chevrons and arrow keys follow the trigger's direction.

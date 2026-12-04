@@ -1,0 +1,42 @@
+---
+title: Confetti
+description: Celebration burst for signups, purchases and CTA clicks.
+---
+
+<ComponentPreview name="confetti" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/confetti.json
+```
+
+## Options
+
+| Option | Type | Default |
+|---|---|---|
+| particleCount | number | 100 |
+| spread | number (deg) | 70 |
+| origin | \{x, y\} \| "element" | centre |
+| colors | string[] | brand palette |
+| shapes | "square" \| "circle" \| "star" \| "emoji" (or an array) | "square" |
+| emoji | string | "🎉" |
+
+## Examples
+
+```tsx
+<ConfettiButton>Celebrate</ConfettiButton>
+
+const ref = useRef<ConfettiHandle>(null);
+<Confetti ref={ref}><button onClick={() => ref.current?.fire()}>Go</button></Confetti>
+
+confetti({ particleCount: 160, shapes: ["circle", "star"] });
+```
+
+## Accessibility
+
+Decorative only: it never receives focus or blocks input. `ConfettiButton` is a native `<button>`. Do not rely on confetti alone to confirm success; show text or a toast as well.
+
+## Reduced motion
+
+Disabled. `confetti()` returns without firing. Theme tokens are resolved to hex before they are passed to `canvas-confetti`.

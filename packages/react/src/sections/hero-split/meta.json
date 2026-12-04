@@ -1,0 +1,8 @@
+{
+  "name": "hero-split",
+  "title": "Hero B: Split",
+  "description": "Two-column hero: copy with a gradient highlight on one side, a photo or dashboard mock framed by a Border Beam on the other.",
+  "category": "sections",
+  "tags": ["hero", "landing", "split", "dashboard", "image"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

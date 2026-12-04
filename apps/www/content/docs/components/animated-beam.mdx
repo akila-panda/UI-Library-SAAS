@@ -1,0 +1,40 @@
+---
+title: Animated Beam
+description: Light beam that connects two elements. Includes an integrations hub preset.
+---
+
+<ComponentPreview name="animated-beam" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/animated-beam.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| containerRef / fromRef / toRef | `RefObject<HTMLElement>` | — |
+| curvature | `number` (px) | `0` |
+| duration | `number` (s) | `3` |
+| gradientStart / gradientStop | `string` | `var(--primary)` / `var(--ring)` |
+| reverse | `boolean` | `false` |
+| dotted | `boolean` | `false` |
+
+The container must be `relative`. `IntegrationsHub` is the preset (centre logo + 6 nodes).
+
+## Examples
+
+```tsx
+<AnimatedBeam containerRef={c} fromRef={a} toRef={b} curvature={-40} dotted />
+<IntegrationsHub duration={4} />
+```
+
+## Accessibility
+
+Decorative: `aria-hidden`, `pointer-events-none`. Give the nodes their own accessible names (the preset labels each icon). The beam pauses off-screen and when the tab is hidden, and is recomputed with `ResizeObserver`.
+
+## Reduced motion
+
+Static path only; no beam is drawn. Path geometry is physical (it follows the elements), so it does not mirror in RTL.

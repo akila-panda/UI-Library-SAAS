@@ -1,0 +1,8 @@
+{
+  "name": "toast",
+  "title": "Toast",
+  "description": "Stacked, swipe-to-dismiss notifications with success, error, loading and promise states. Wraps Sonner with theme tokens.",
+  "category": "dashboard",
+  "tags": ["toast", "notification", "sonner", "feedback", "promise"],
+  "dependencies": ["sonner", "motion"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "shell",
+  "title": "Dashboard Shell + Sidebar",
+  "description": "App layout with a sidebar that collapses to icons, nested nav, badges, a sliding active indicator and an off-canvas menu on mobile.",
+  "category": "dashboard",
+  "tags": ["layout", "sidebar", "navigation", "dashboard", "rtl"],
+  "dependencies": ["motion", "@radix-ui/react-dialog"]
+}

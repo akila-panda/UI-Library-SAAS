@@ -1,0 +1,8 @@
+{
+  "name": "number-ticker",
+  "title": "Number Ticker",
+  "description": "Counts up to a value when scrolled into view. Shows the final value under reduced motion.",
+  "category": "landing",
+  "tags": ["number", "counter", "stats", "scroll"],
+  "dependencies": ["motion"]
+}

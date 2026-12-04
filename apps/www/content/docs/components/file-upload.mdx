@@ -1,0 +1,51 @@
+---
+title: File Upload
+description: Dropzone, button and avatar uploaders with validation, drag-over glow, per-file progress and a success check.
+---
+
+<ComponentPreview name="file-upload" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/file-upload.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| accept | string (`<input accept>` syntax) | — (avatar: "image/*") |
+| maxSize | number (bytes) | — |
+| maxFiles | number | — |
+| multiple | boolean | true |
+| onUpload | (files, onProgress) => Promise&lt;void> | — |
+| variant | "dropzone" \| "button" \| "avatar" | "dropzone" |
+| label / hint | ReactNode | auto |
+| disabled | boolean | false |
+| className | string | — |
+
+`onProgress(file, percent)` takes 0–100. Resolve the promise when the files are stored; reject to mark the batch failed. Without `onUpload`, files are only collected and shown as ready.
+
+## Examples
+
+```tsx
+<FileUpload
+  accept="image/*,.pdf"
+  maxSize={5 * 1024 * 1024}
+  maxFiles={4}
+  onUpload={async (files, onProgress) => {
+    for (const f of files) await send(f, (pct) => onProgress(f, pct));
+  }}
+/>
+<FileUpload variant="button" accept=".csv" multiple={false} />
+<FileUpload variant="avatar" maxSize={2_000_000} />
+```
+
+## Accessibility
+
+The dropzone is a real `<button>` that opens a visually hidden file input, so Enter and Space work. Validation errors appear in a `role="alert"` region. Each file has a labelled `progressbar`, and a polite status message announces finished uploads.
+
+## Reduced motion
+
+The drag-over glow fades, progress bars update without easing movement, and new rows fade in without travelling. The success check fades instead of popping.

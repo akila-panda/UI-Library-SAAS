@@ -1,0 +1,8 @@
+{
+  "name": "date-picker",
+  "title": "Date Picker",
+  "description": "Single, range and multiple date selection in a popover with presets, min/max dates and locale-aware names.",
+  "category": "dashboard",
+  "tags": ["date", "calendar", "popover", "range", "form"],
+  "dependencies": ["motion", "date-fns", "@radix-ui/react-popover"]
+}
