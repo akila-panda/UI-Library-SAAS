@@ -22,6 +22,9 @@
       "@/lib/utils": [
         "../../packages/react/src/lib/utils.ts"
       ],
+      "@/lib/hooks": [
+        "../../packages/react/src/lib/hooks.ts"
+      ],
       "@/lib/motion": [
         "../../packages/shared/src/motion.ts"
       ],

@@ -1,13 +1,14 @@
 {
   "name": "timeline",
   "title": "Timeline",
-  "description": "Vertical timeline whose progress line fills as you scroll. Left or alternating layout with sticky dates.",
+  "description": "Vertical timeline with a scroll-driven progress line, active-item highlight, changelog and steps variants, and a media slot.",
   "category": "landing",
   "tags": [
     "timeline",
     "scroll",
     "changelog",
-    "steps"
+    "steps",
+    "media"
   ],
   "dependencies": [
     "motion"

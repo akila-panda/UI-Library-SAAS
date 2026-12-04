@@ -1,6 +1,6 @@
 ---
 title: Magnetic Button
-description: Button that springs toward the cursor. Disabled on touch and reduced motion.
+description: Button and wrapper that spring toward the cursor, with press and loading states.
 ---
 
 <ComponentPreview name="magnetic-button" />
@@ -13,14 +13,47 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/magnetic-button.json
 
 ## Props
 
+`MagneticButton` (also accepts native button props)
+
 | Prop | Type | Default |
 |---|---|---|
-| strength | number (0–1) | 0.3 |
-| radius | number (px) | 120 |
+| strength / intensity | number (0–1) | 0.3 |
+| radius / range | number (px) | 120 |
+| actionArea | "self" \| "parent" \| "global" | "self" |
+| loading | boolean | false |
 | asChild | boolean | false |
 | variant | "solid" \| "outline" \| "ghost" | "solid" |
 | size | "sm" \| "md" \| "lg" | "md" |
 
+`Magnetic` wraps any child. It takes `strength`/`intensity`, `radius`/`range`, `actionArea`, plus:
+
+| Prop | Type | Default |
+|---|---|---|
+| maxOffset | number (px) | 8 |
+| disabled | boolean | false |
+
+Movement is capped at 8px. With `asChild`, only the pull and press scale apply (no highlight, loading state or fixed hit area).
+
+## Examples
+
+```tsx
+<MagneticButton loading={saving} onClick={save}>Save changes</MagneticButton>
+```
+
+```tsx
+<Magnetic actionArea="parent" intensity={0.5}>
+  <a href="/changelog">Read the changelog</a>
+</Magnetic>
+```
+
 ## Accessibility
 
-Native `<button>`. Effect is off on touch devices and with `prefers-reduced-motion`.
+Native `<button>`. Keyboard focus holds the button still. `loading` sets `aria-busy` and `aria-disabled`, keeps focus and the accessible name, and blocks clicks.
+
+## Touch and reduced motion
+
+Touch: no magnet, press scale only. Reduced motion: no movement or scale, and the spinner is static.
+
+## Performance
+
+Cost: low. One shared pointer listener per page, flushed once per frame; off-screen instances unsubscribe.

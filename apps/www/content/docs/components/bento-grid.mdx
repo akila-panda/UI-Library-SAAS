@@ -1,6 +1,6 @@
 ---
 title: Bento Grid
-description: Responsive grid of feature cards with mixed sizes, scroll reveal and hover lift.
+description: Container-aware grid of feature cards with a featured anchor, shared spotlight and live backgrounds.
 ---
 
 <ComponentPreview name="bento-grid" />
@@ -18,6 +18,8 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/bento-grid.json
 | Prop | Type | Default |
 |---|---|---|
 | variant | "default" \| "glass" \| "outline" | "default" |
+| columns | 3 \| 4 | 3 |
+| spotlight | boolean | false |
 
 `BentoCard`
 
@@ -29,27 +31,40 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/bento-grid.json
 | background | ReactNode | — |
 | href | string | — |
 | cta | string | "Learn more" |
-| colSpan | 1 \| 2 \| 3 | 1 |
-| rowSpan | 1 \| 2 | 1 |
+| colSpan | 1 \| 2 \| 3 | 1 (2 when featured) |
+| rowSpan | 1 \| 2 | 1 (2 when featured) |
+| featured | boolean | false |
 | variant | "default" \| "glass" \| "outline" | grid value |
+
+Layout follows the grid's own width: 1 column, then 2 (from 36rem), then `columns` (from 56rem). Because the grid is a size container, give it a parent with a defined width. In development, a console warning reports spans that leave empty cells.
 
 ## Examples
 
 ```tsx
-<BentoGrid variant="glass">
-  <BentoCard colSpan={2} href="/speed" title="Fast" description="Ship sooner." />
-  <BentoCard rowSpan={2} title="Accessible" description="Built in." />
+<BentoGrid spotlight columns={4}>
+  <BentoCard featured href="/speed" title="Fast" description="Ship sooner." />
+  <BentoCard colSpan={2} title="Accessible" description="Built in." />
+  <BentoCard colSpan={2} title="Themed" description="Tokens only." />
 </BentoGrid>
 ```
 
 ```tsx
-<BentoCard variant="outline" title="Outline" description="Single card override." />
+function Pulse() {
+  const live = useBentoLive(); // false off screen, in a hidden tab and under reduced motion
+  return <MyVisual playing={live} />;
+}
+
+<BentoCard title="Live" description="Runs only when seen." background={<Pulse />} />
 ```
 
 ## Accessibility
 
-A card with `href` renders as one `<a>`; the focus ring is visible and the CTA shows on focus. Backgrounds are `aria-hidden`.
+A card with `href` renders as one `<a>`; do not put interactive elements inside it. The focus ring is visible, and the CTA and spotlight follow keyboard focus. Backgrounds are `aria-hidden` and inert.
 
 ## Reduced motion
 
-Cards fade in (opacity only). No lift and no background scale. The CTA is always visible on touch devices.
+Static cards: no spotlight, no movement, no background scale or animation. The CTA is always visible on touch devices.
+
+## Performance
+
+Cost: low (medium with `spotlight`). Only transform and opacity animate; observers are shared.

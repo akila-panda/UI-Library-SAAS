@@ -43,10 +43,29 @@
       }
     },
     {
+      "name": "hooks",
+      "type": "registry:lib",
+      "title": "Shared Hooks",
+      "description": "Shared hooks for in-view, page visibility, reduced motion, fine pointer, seeded randomness, resize and direction. Used by animated components.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/lib/hooks.ts",
+          "type": "registry:lib",
+          "target": "lib/hooks.ts"
+        }
+      ]
+    },
+    {
       "name": "magnetic-button",
       "type": "registry:ui",
       "title": "Magnetic Button",
-      "description": "Button that springs toward the cursor. Disabled on touch and reduced motion.",
+      "description": "Button and wrapper that spring toward the cursor, with press and loading states.",
       "dependencies": [
         "motion",
         "@radix-ui/react-slot",
@@ -55,7 +74,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -72,7 +92,7 @@
       "name": "flip-words",
       "type": "registry:ui",
       "title": "Flip Words",
-      "description": "Rotates words inside a heading with flip, fade, blur or slide transitions.",
+      "description": "Rotates words inside a heading with flip, fade, blur, slide, morph or typewriter transitions.",
       "dependencies": [
         "motion",
         "clsx",
@@ -80,7 +100,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -97,14 +118,16 @@
       "name": "aurora-background",
       "type": "registry:ui",
       "title": "Aurora Background",
-      "description": "Soft animated gradient light behind content. CSS only, pauses off-screen.",
+      "description": "Soft gradient light behind content: aurora, rays or mesh, with grain, masks and a lean toward the call to action.",
       "dependencies": [
+        "motion",
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -121,7 +144,7 @@
       "name": "bento-grid",
       "type": "registry:ui",
       "title": "Bento Grid",
-      "description": "Responsive grid of feature cards with mixed sizes, scroll reveal and hover lift.",
+      "description": "Container-aware grid of feature cards with a featured anchor, shared spotlight and live backgrounds.",
       "dependencies": [
         "motion",
         "clsx",
@@ -129,7 +152,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -146,7 +170,7 @@
       "name": "number-ticker",
       "type": "registry:ui",
       "title": "Number Ticker",
-      "description": "Counts up to a value when scrolled into view. Shows the final value under reduced motion.",
+      "description": "Counts or rolls to a value, animates later changes, with Intl formatting and an optional change flash.",
       "dependencies": [
         "motion",
         "clsx",
@@ -154,7 +178,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -171,15 +196,15 @@
       "name": "marquee",
       "type": "registry:ui",
       "title": "Marquee",
-      "description": "Infinite horizontal or vertical scroll for logos and testimonials. RTL-aware, pausable, static under reduced motion.",
+      "description": "Infinite horizontal or vertical scroll for logos and testimonials. Measured loop, rows, hover slow-down, scroll velocity and drag. RTL-aware, pausable, static under reduced motion.",
       "dependencies": [
-        "motion",
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -196,7 +221,7 @@
       "name": "wavy-background",
       "type": "registry:ui",
       "title": "Wavy Background",
-      "description": "Layered animated canvas waves behind content. Pauses off-screen; static frame under reduced motion.",
+      "description": "Layered canvas waves with adaptive quality, an SVG fallback and optional pointer and scroll response.",
       "dependencies": [
         "motion",
         "clsx",
@@ -204,7 +229,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -274,15 +300,15 @@
       "name": "border-beam",
       "type": "registry:ui",
       "title": "Border Beam",
-      "description": "A light beam that travels around a card border. Static gradient border under reduced motion.",
+      "description": "A hairline of light that travels around a card border: beam, shine or trail, one or two beams, always/hover/focus triggers. Static gradient border under reduced motion.",
       "dependencies": [
-        "motion",
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -299,16 +325,18 @@
       "name": "floating-navbar",
       "type": "registry:ui",
       "title": "Floating Navbar",
-      "description": "Pill navbar that hides on scroll down and returns on scroll up, with an animated mobile sheet.",
+      "description": "Floating pill or dock navbar with a sliding active pill, scroll-spy, compact glass mode, hide-on-scroll and a mobile sheet. RTL-aware, reduced-motion safe.",
       "dependencies": [
         "motion",
         "@radix-ui/react-dialog",
+        "@radix-ui/react-popover",
         "clsx",
         "tailwind-merge"
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {
@@ -350,7 +378,7 @@
       "name": "timeline",
       "type": "registry:ui",
       "title": "Timeline",
-      "description": "Vertical timeline whose progress line fills as you scroll. Left or alternating layout with sticky dates.",
+      "description": "Vertical timeline with a CSS scroll-driven progress line (Motion fallback), active-item highlight, changelog and steps variants, and a lazy media slot. Static under reduced motion.",
       "dependencies": [
         "motion",
         "clsx",
@@ -358,7 +386,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@ui-library/motion-tokens"
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks"
       ],
       "files": [
         {

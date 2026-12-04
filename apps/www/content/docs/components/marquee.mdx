@@ -17,22 +17,38 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/marquee.json
 |---|---|---|
 | direction | "left" \| "right" \| "up" \| "down" | "left" |
 | speed | number (s per loop) | 40 |
+| pixelsPerSecond | number (constant speed, overrides `speed`) | none |
 | pauseOnHover | boolean | true |
-| repeat | number | 4 |
+| durationOnHover | number (s per loop while hovered, compared with `speed`) | none (pauses instead) |
+| repeat | number (fewest copies) | auto-measured, at least 2 |
+| rows | 1 \| 2 \| 3 (alternating direction) | 1 |
+| velocity | boolean (speed follows page scroll) | false |
+| draggable | boolean (drag with inertia) | false |
+| paused | boolean (controlled pause) | false |
 | fade | boolean (edge mask) | true |
+| fadeColor | string (edge colour while resting) | "var(--background)" |
 | gap | string (CSS length) | "1rem" |
-| showPauseButton | boolean | auto (interactive content) |
+| showPauseButton | boolean | auto: interactive content, or a loop over 5 s |
+| pauseLabel / playLabel | string | "Pause" / "Play" |
 
 ## Examples
 
 ```tsx
 <Marquee>{logos}</Marquee>
-<Marquee direction="up" className="h-64">{cards}</Marquee>
+<Marquee rows={2} durationOnHover={140} velocity>{cards}</Marquee>
+<Marquee direction="right" draggable>{links}</Marquee>
+<Marquee direction="up" pixelsPerSecond={40} className="h-64">{cards}</Marquee>
 ```
+
+## How the loop works
+
+One copy of the content is measured. Just enough copies are added to cover twice the box, and the strip moves by exactly one copy, so the loop never shows a seam at any width. `speed` is seconds per loop, where a loop is the longer of the content and the box. Use `pixelsPerSecond` for a speed that does not change with width. All rows share one measurement.
+
+Hover eases the playback rate over `duration.base`. It never snaps. While resting (hover, focus, the pause button or off screen) the edge fade widens slightly. Set `fadeColor` to the surface behind the marquee if it is not `--background`.
 
 ## Accessibility
 
-Duplicated copies are `aria-hidden` and `inert`. A pause button (`aria-pressed`) appears when the content contains links or buttons. Hover pause is fine-pointer only; focus also pauses.
+Duplicated copies are `aria-hidden` and `inert`, so focus never lands in a clone. The pause button (`aria-pressed`) is shown by default because the loop is longer than 5 s (WCAG 2.2.2); set `showPauseButton={false}` when you provide your own control and pass `paused`. Hover pause is fine-pointer only. Focus inside the marquee also pauses it. Touch and keyboard users have the pause button, and `draggable` leaves vertical page scroll alone.
 
 ## RTL
 
@@ -40,4 +56,8 @@ Horizontal directions flip automatically.
 
 ## Reduced motion
 
-Renders one static, keyboard-scrollable row (no duplicates, no animation). The loop also pauses off-screen and when the tab is hidden.
+A static, wrapped row: no clones, no animation, no scroll box. Rows, drag and velocity are off. The loop also pauses off screen and when the tab is hidden.
+
+## Performance cost
+
+Low. One compositor transform animation per row. `velocity` adds one passive scroll listener while the marquee is on screen.

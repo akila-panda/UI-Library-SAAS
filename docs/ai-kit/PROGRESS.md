@@ -1,127 +1,98 @@
-# Progress Checklist
+# Progress tracker (read this first, update it last)
 
-Mark items `- [x]` when finished and passing the self-check. Add `(AI name, date)`. Mark items `- [~]` while in progress.
-Always re-upload the LATEST version of this file to each new chat.
+Two tracks: **Research** (design directions) and **Build** (running the U-prompts).
+Statuses: `not started` | `done` | `yes` | `no`. Change a cell only when the work is delivered.
 
-## Components: Landing
-- [x] 1. Bento Grid (`landing/bento-grid`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 2. Magnetic Button (`landing/magnetic-button`) (Claude Code, 3 Dec)
-- [x] 3. Aurora Background (`landing/aurora-background`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 4. Flip Words (`landing/flip-words`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 5. Number Ticker (`landing/number-ticker`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 6. Wavy Background (`landing/wavy-background`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 7. Marquee (`landing/marquee`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 8. Gradient Text (`landing/gradient-text`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 9. Confetti (`landing/confetti`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 10. Border Beam (`landing/border-beam`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 11. Floating Navbar (`landing/floating-navbar`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 12. Timeline (`landing/timeline`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 13. Sparkles (`landing/sparkles`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 14. Dot Pattern (`landing/dot-pattern`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 15. Animated Beam (`landing/animated-beam`) (Claude Sonnet 5.5, 3 Dec)
+**Next research batch:** none. Research U1–U37 is complete.
+**Next build step:** apply `ai-kit-u11.zip` then `ai-kit-u12.zip` (after `ai-kit-u7-u10.zip`), run the U11 and U12 verify commands, then build U13 Sparkles using `DESIGN-DIRECTIONS-U11-U15.md` (one item per reply). Still open from earlier: U8 Gradient Text and U9 Confetti are not built; U1–U7 and U10 are not verified.
 
-## Components: Dashboard
-- [x] 16. Data Table (`dashboard/data-table`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 17. Charts (`dashboard/charts`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 18. Pagination (`dashboard/pagination`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 19. Stepper (`dashboard/stepper`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 20. Calendar (`dashboard/calendar`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 21. Tooltip (`dashboard/tooltip`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 22. Dialog (`dashboard/dialog`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 23. Dashboard Shell + Sidebar (`dashboard/shell`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 24. File Upload (`dashboard/file-upload`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 25. Date Picker (`dashboard/date-picker`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 26. Toast (`dashboard/toast`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 27. Empty State (`dashboard/empty-state`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 28. Stat / KPI Card (`dashboard/stat-card`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 29. Progress (`dashboard/progress`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 30. Combobox / Multi-select (`dashboard/combobox`) (Claude Sonnet 5.5, 4 Dec)
+| U | Item | Research | Directions file | Built | Verified locally |
+|---|---|---|---|---|---|
+| U0 | Shared hooks | n/a | n/a | yes (ai-kit-u0-hooks.zip) | yes |
+| U1 | Bento Grid | done | DESIGN-DIRECTIONS-U1-U5.md | yes (ai-kit-u1-u2.zip) | no |
+| U2 | Magnetic Button | done | DESIGN-DIRECTIONS-U1-U5.md | yes (ai-kit-u1-u2.zip) | no |
+| U3 | Aurora Background | done | DESIGN-DIRECTIONS-U1-U5.md | yes (ai-kit-u3-u4.zip) | no |
+| U4 | Flip Words | done | DESIGN-DIRECTIONS-U1-U5.md | yes (ai-kit-u3-u4.zip) | no |
+| U5 | Number Ticker | done | DESIGN-DIRECTIONS-U1-U5.md | yes (ai-kit-u5-u6.zip) | no |
+| U6 | Wavy Background | done | DESIGN-DIRECTIONS-U6-U10.md | yes (ai-kit-u5-u6.zip) | no |
+| U7 | Marquee | done | DESIGN-DIRECTIONS-U6-U10.md | yes (ai-kit-u7-u10.zip) | no |
+| U8 | Gradient Text | done | DESIGN-DIRECTIONS-U6-U10.md | no | no |
+| U9 | Confetti | done | DESIGN-DIRECTIONS-U6-U10.md | no | no |
+| U10 | Border Beam | done | DESIGN-DIRECTIONS-U6-U10.md | yes (ai-kit-u7-u10.zip) | no |
+| U11 | Floating Navbar | done | DESIGN-DIRECTIONS-U11-U15.md | yes (ai-kit-u11.zip) | no |
+| U12 | Timeline | done | DESIGN-DIRECTIONS-U11-U15.md | yes (ai-kit-u12.zip) | no |
+| U13 | Sparkles | done | DESIGN-DIRECTIONS-U11-U15.md | no | no |
+| U14 | Dot Pattern | done | DESIGN-DIRECTIONS-U11-U15.md | no | no |
+| U15 | Animated Beam | done | DESIGN-DIRECTIONS-U11-U15.md | no | no |
+| U16 | Data Table | done | DESIGN-DIRECTIONS-U16-U20.md | no | no |
+| U17 | Charts | done | DESIGN-DIRECTIONS-U16-U20.md | no | no |
+| U18 | Pagination | done | DESIGN-DIRECTIONS-U16-U20.md | no | no |
+| U19 | Stepper | done | DESIGN-DIRECTIONS-U16-U20.md | no | no |
+| U20 | Calendar | done | DESIGN-DIRECTIONS-U16-U20.md | no | no |
+| U21 | Tooltip | done | DESIGN-DIRECTIONS-U21-U25.md | no | no |
+| U22 | Dialog | done | DESIGN-DIRECTIONS-U21-U25.md | no | no |
+| U23 | Dashboard Shell + Sidebar | done | DESIGN-DIRECTIONS-U21-U25.md | no | no |
+| U24 | File Upload | done | DESIGN-DIRECTIONS-U21-U25.md | no | no |
+| U25 | Date Picker | done | DESIGN-DIRECTIONS-U21-U25.md | no | no |
+| U26 | Toast | done | DESIGN-DIRECTIONS-U26-U30.md | no | no |
+| U27 | Empty State | done | DESIGN-DIRECTIONS-U26-U30.md | no | no |
+| U28 | Stat / KPI Card | done | DESIGN-DIRECTIONS-U26-U30.md | no | no |
+| U29 | Progress | done | DESIGN-DIRECTIONS-U26-U30.md | no | no |
+| U30 | Combobox / Multi-select | done | DESIGN-DIRECTIONS-U26-U30.md | no | no |
+| U31 | Hero A: Centered | done | DESIGN-DIRECTIONS-U31-U35.md | no | no |
+| U32 | Hero B: Split + Visual | done | DESIGN-DIRECTIONS-U31-U35.md | no | no |
+| U33 | Hero C: Product Demo | done | DESIGN-DIRECTIONS-U31-U35.md | no | no |
+| U34 | Pricing | done | DESIGN-DIRECTIONS-U31-U35.md | no | no |
+| U35 | Testimonials | done | DESIGN-DIRECTIONS-U31-U35.md | no | no |
+| U36 | Features | done | DESIGN-DIRECTIONS-U36-U37.md | no | no |
+| U37 | FAQ | done | DESIGN-DIRECTIONS-U36-U37.md | no | no |
 
-## Sections (each has 2 variants)
-- [x] 31. Hero A: Centered (`sections/hero-centered`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 32. Hero B: Split (`sections/hero-split`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 33. Hero C: Product demo (`sections/hero-demo`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 34. Pricing (`sections/pricing`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 35. Testimonials (`sections/testimonials`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 36. Features (`sections/features`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 37. FAQ (`sections/faq`) (Claude Sonnet 5.5, 4 Dec)
-- [ ] 38. CTA (`sections/cta`)
-- [ ] 39. Logo Cloud (`sections/logo-cloud`)
-- [ ] 40. Footer (`sections/footer`)
-- [ ] 41. Stats (`sections/stats`)
-- [ ] 42. Comparison Table (`sections/comparison`)
-- [ ] 43. Newsletter / Waitlist (`sections/waitlist`)
-- [ ] 44. Login + Signup (`pages/auth`)
-- [ ] 45. Contact (`sections/contact`)
-- [ ] 46. Settings (`pages/settings`)
-- [ ] 47. Dashboard Overview (`pages/dashboard`)
-- [ ] 48. Changelog (`pages/changelog`)
-- [ ] 49. 404 / Error (`pages/error`)
-- [ ] 50. Team (`sections/team`)
+## Notes
+- Research is ◐/○ for most links (seen in search results only or not opened). Spot-check before relying on them.
+- Spec flags so far: SPECS.md is weaker than the best references for Bento (no 4-column anchor logic), Number Ticker (count-up only), Marquee (no measured loop), Wavy/Border Beam (no fallback or cost guidance).
+- Conflict to resolve in U4: SPECS says announce the full word list once; U4 says announce only the settled word.
+- U0 adds a test-only route `/test-hooks` (noindex). Decide whether to keep or gate it.
+- U11–U15 refs were thin: mostly marketplace/library pages. Real-product refs (Linear, Vercel, Stripe changelogs/nav) were not opened. Spot-check before relying on them.
+- Spec flags U11–U15: SPECS Navbar lacks dock/scroll-spy/compact and says nothing on the sentinel observer, 100px hide threshold or scroll-margin; Timeline lacks variants/media; Sparkles default `#fff` is hard-coded and has no cursor mode; Dot Pattern lacks hex/stripes/interactive/highlight; Beam lacks bidirectional/pulse/label/hub.
+- Source defects: Sparkles uses Math.random (hydration risk); Dot Pattern and Beam hand-roll visibility instead of useActive; Beam double-listens (ResizeObserver + window resize); Navbar hides at 80px with a scroll listener.
+- SPECS says `theme.css` holds colour tokens; `tokens.css` is motion-only. Add theme.css to the Step 0 read list.
+- U16–U20 refs are design-system docs and articles (Workday, Visa, Carbon-style specs, SaaSUI, HextaUI, Konigi); none were fully opened except via search text. Linear, Attio, Airtable, Google Calendar were not opened (○).
+- Spec flags U16–U20: SPECS Data Table lacks bulk bar, pinning, saved views; Charts lacks comparison, crosshair, legend toggle; Pagination lacks summary, page size, jump, cursor; Stepper lacks StepperContent, status set, canProceed; Calendar lacks overlap layout, drag, now line, agenda. SPECS Stepper says check icon draws; U19 adds a connector sequence.
+- Source defects: Calendar reads `new Date()` in initial state and render (hydration risk); Charts, Data Table and Calendar each keep their own RTL state instead of useDirection; Charts keys rows by index; Data Table sets role="grid" on a table without full grid keys.
+- U21–U25 refs are design-system docs, MDN/WCAG pages and engineering write-ups, all ◐ (search results only). Linear, Vercel dashboard, Plausible, Fathom were not opened (○).
+- Spec flags U21–U25: SPECS Tooltip lacks delay group semantics, shortcut slot, touch; Dialog lacks morph, stacking, AlertDialog, drag-dismiss; Shell lacks resize, persistence, groups, slots; File Upload lacks paste, folder, per-file states; Date Picker lacks typed input, compare, dual month.
+- Source defects: Dialog reads `document.dir` in render (hydration risk); Date Picker reads `new Date()` in initial state and render; Shell and Date Picker keep their own RTL state and Shell uses a window resize listener; Tooltip sets skipDelayDuration equal to delay.
+- U26–U30 refs are design-system docs (Vercel Geist, Adobe Spectrum, Chrome guidance, eBay, Stripe Apps, Carbon) all ◐ (search results only). Opened none fully.
+- Spec flags U26–U30: SPECS Toast says "wrap Sonner" but the source is custom (232 lines, own direction hook); Empty State lacks inline/tips/compact and view-state order; Stat Card lacks invert/target/hover sparkline/loading; Progress lacks ring/gauge/segmented/ScrollProgress/buffer; Combobox lacks virtualisation, async states, overflow chip.
+- Source defects: Toast and Progress each keep their own direction hook; Progress keeps a local useActive copy; Toast reads `document.dir` in a first-render helper; Combobox has no virtualisation or error retry.
+- U31–U35 refs are SaaSFrame data and patterns, Framer/21st component pages, PostHog video docs and design-system guides, all ◐ (search results only). No real-product pages (Stripe, Linear, Cal.com, Dub) were opened (○).
+- Spec flags U31–U35: SPECS.md has only one-line table rows for these five (lines 435–439), so it is weaker than every U-prompt; it lacks prop tables, a11y and reduced-motion notes. Add them when each item is built.
+- Source defects: Hero Demo keeps its own visibility listener and has no visible play/pause for the muted loop; Testimonials keeps its own visibility listener, reads direction in an effect, and keys stars by index; Hero Split mock chart keys bars by index; Pricing has the live region but no unit/total line.
+- U36–U37 refs are component-library guides, Kombai glossary, PostHog docs and WordPress plugin pages, all ◐ (search results only). No real-product pages (Vercel, Linear, Raycast) were opened (○).
+- Spec flags U36–U37: SPECS.md has only one-line rows (lines 440–441), so it is weaker than both U-prompts. FAQ: confirm Google's current FAQPage rich-result eligibility before relying on JSON-LD.
+- Source notes: Features and FAQ are structurally sound (useId labelling, Radix Accordion); defects are missing variants, not bugs.
+- U1 decisions: default stays 3 columns (now by container width: 36rem, 56rem); the direction's 4 columns is opt-in via `columns={4}`. Hover lift and shadow removed per direction. `background` stays a ReactNode; CSS animations pause when not live and `useBentoLive()` covers JS visuals. Fixed: scroll entrance never ran (`initial` read only at mount), index keys, local reduced-motion hook. No automated test for the dev-only hole warning.
+- U2 decisions: movement capped at 8px (existing buttons move less). `actionArea="self"` keeps the old radius behaviour. Highlight on `solid` uses the background token (the direction's foreground tint would be invisible). `asChild` gets pull and press only.
+- U0 caveat: `usePrefersReducedMotion` can be `true` on the first client render, so do not branch markup on it before mount.
+- U1/U2 zip was not typechecked, linted or browser-tested when built (no node_modules in the sandbox); syntax check only.
+- U3 decisions: lean toward CTA is opted into with `data-aurora-cta`; light-mode opacity lowered from 0.6× to 0.5× intensity. Aurora now depends on motion and hooks. Hero Centered does not set `data-aurora-cta` yet (U31).
+- U4 conflicts: direction asks for slide + blur as the default look; default `animation` stays "flip" (backward compatibility), open decision. SPECS "full list once" vs U4: list is static sr-only text, live region announces settled words. SPECS 0.03s stagger replaced by stagger.base. `width="max"` sizes with stacked CSS grid cells instead of a JS measurer; underline only in that mode. Component is now focusable when pauseOnHover is on.
+- U3/U4 zip: syntax check only, not typechecked, linted or browser-tested. Builds on ai-kit-u1-u2.zip; apply that first.
+- U5 decisions: `direction` sets odometer digit travel only (the prompt did not define it). Component now returns a fragment (value plus an sr-only live region). Live announcements at most every 5 s. Pricing uses this component: retest it.
+- U6 decisions: adaptive thresholds are 22 ms over 60 frames; blur budget 1.5M device pixels. Quality level has no forced-slow automated test; interactive swell is not measured by a test.
+- U5/U6 zip: syntax check only, not typechecked, linted or browser-tested. Apply ai-kit-u1-u2.zip and ai-kit-u3-u4.zip first. The U1 Bento demo uses Number Ticker.
+- Fix pass after first local run of U1–U6 (ai-kit-fix-u1-u6.zip, apply after the three U1–U6 zips): `usePrefersReducedMotion` (U0 file) now uses useSyncExternalStore with a `false` server snapshot, so it is `false` during hydration and updates right after. This removes the hydration mismatches in Pricing (BorderBeam) and the test-hooks page, and the U0 caveat above no longer applies to markup. `motion` stays in the hooks registry dependencies although hooks.ts no longer imports it.
+- Flip Words fix: with `width="max"` the invisible sizers were whole words while the visible word is one box per letter, so the slot was about 1.6px wider on the first word. Sizers now use the same letter boxes. Tap focus no longer counts as keyboard focus (pointer-down guard), so a second tap resumes rotation.
+- Test fixes (not component bugs): new `tests/helpers.ts` `hydrated()`; Number Ticker, Pricing, Magnetic Button and Aurora tests wait for hydration before clicking or moving the pointer, and keep nudging the pointer until the effect has attached. Wavy tests wait for the canvas to draw before snapshotting. Flip Words tests scroll to the word and wait for it to run. Hero Centered tests target the demo's h1 (the docs page has its own h1 "Hero A: Centered") and skip the Tab test on mobile-safari.
+- Not run in the sandbox: typecheck, lint, any Playwright test (no node_modules). Syntax check only. Open: BorderBeam (U10) still branches markup on reduced motion; safe now, revisit in U10.
+- Second fix pass (ai-kit-fix-u1-u6-b.zip, apply after ai-kit-fix-u1-u6.zip): run 2 gave typecheck and lint clean, 118 passed, 11 skipped, 1 failed (mobile-safari Flip Words morph and typewriter: the test did not wait for rotation to start). Test only; no component change.
+- Hydration warnings still logged, none failing a test, all in items not yet built: Hero Demo (play/pause button reads reduced motion from motion directly, fix in U31–U33), Gradient Text (U8) and Border Beam (U10) (same cause; both import motion's own hook, switch to `@/lib/hooks` when built), Bento demo (server renders a `width:45rem` style the client does not, check in the Bento demo).
+- U7 decisions: `speed` keeps its meaning (seconds per loop, where a loop is the longer of content and box); the direction's distance/speed is opt-in via new `pixelsPerSecond`. `repeat` no longer defaults to 4: it is a minimum (default 2) and copies are measured to cover 2x the box. Pause button now shows by default (loop > 5 s, WCAG 2.2.2); existing users will see a new Pause button on every marquee unless `showPauseButton={false}`. Motion moved from CSS keyframes to one Web Animation per row (needed for eased playback rate), so CSS `animation-play-state` no longer pauses it: new controlled `paused` prop, and Hero Demo now uses it (and `showPauseButton={false}`, it has its own button). Copies no longer stretch to the box width (`justify-around` removed): short content now repeats instead of spreading. Reduced motion is a wrapped static row, not a scroll box. `durationOnHover` is seconds per loop compared with `speed` (slow-down only, capped at normal speed); when set it replaces the hover pause. Breathing edges use two opacity-only overlays with new `fadeColor` (default `--background`), since mask size cannot be animated within the transform/opacity rule. Constants (named in the file): MAX_COPIES 24, MIN_LOOP_SECONDS 0.5, LANE_PHASE 0.37, DRAG_THRESHOLD 4px, IDLE_RESUME_MS 1200, MAX_BOOST 3, VELOCITY_GAIN 0.8, REST_EDGE 14%.
+- U7 caveats: rows repeat the same children (one shared measurement). Toggling reduced motion from on to off live (without reload) does not re-attach the track size observer. `velocity` listens to window scroll only. Marquee no longer depends on `motion` (dependencies now clsx, tailwind-merge plus the hooks registry item).
+- U10 decisions: defaults unchanged (`variant="beam"`, `beams={1}`, `trigger="always"`, same colours and size). Wedge max clamp 180deg -> 90deg (existing tiny cards with a large `size` now show a shorter beam). Motion moved from CSS keyframes to Web Animations (single runs, completion callback, restart). `shine` uses a registered `--ui-bb-angle` (animates a custom property, so it repaints the masked hairline: cost "med", deviation from the transform-only rule, required by the direction); where `@property` is unsupported it uses the rotating layer. Signature "ignites on focus" is on `trigger="focus"` (one lap at duration.hero, then a static `colorFrom` hairline); `trigger="hover"` also plays on keyboard focus and on a tap. New `once` prop (convention name) covers "single runs". No glow or bloom was ever present, none added. Constants: MIN_WEDGE 6, MAX_WEDGE 90, TRAIL_LENGTH 1.5, SHINE_SPREAD 120, SECOND_BEAM_OFFSET 180.
+- U7/U10 zip: syntax check only (TypeScript transpile), not typechecked, linted or browser-tested. `registry.json` in the zip is the full file from the codebase.zip you sent with only the marquee and border-beam entries changed: if ai-kit-fix-u1-u6-b.zip also touched it, apply it after this one or merge the two entries by hand. Dependent tests to run: hero-demo, hero-split, pricing.
 
-## Pro blocks: extra variants
-- [ ] Hero C video background
-- [ ] Hero D gradient mesh + dashboard mock
-- [ ] Hero E waitlist hero
-- [ ] Hero F integrations-hub hero
-- [ ] Pricing C usage slider
-- [ ] Pricing D per-seat calculator
-- [ ] Pricing E enterprise / contact sales
-- [ ] Testimonials C video testimonials
-- [ ] Testimonials D single-quote carousel
-- [ ] Testimonials E social-post wall
-- [ ] Features C tabs + screenshots
-- [ ] Features D sticky scroll story
-- [ ] Features E alternating rows
-- [ ] Features F feature timeline
-- [ ] FAQ C searchable
-- [ ] FAQ D categorised
-- [ ] CTA C split + image
-- [ ] CTA D app download
-- [ ] CTA E gradient-border card
-- [ ] Logo Cloud C logos + stats
-- [ ] Logo Cloud D animated beam hub
-- [ ] Footer C mega footer
-- [ ] Footer D CTA footer
-- [ ] Stats C metric bento
-- [ ] Comparison C collapsible feature matrix
-- [ ] Waitlist C countdown launch
-- [ ] Auth C magic link / OTP
-- [ ] Auth D multi-step onboarding
-- [ ] Contact C booking (calendar)
-- [ ] Settings C billing
-- [ ] Settings D team members
-- [ ] Settings E notifications
-- [ ] Settings F API keys
-- [ ] Dashboard C e-commerce admin
-- [ ] Dashboard D CRM
-- [ ] Dashboard E fintech overview
-- [ ] Changelog C public roadmap
-- [ ] Error C maintenance page
-- [ ] Team C careers / jobs
-
-## Pro blocks: premium sections
-- [ ] Bento product showcase
-- [ ] Integrations directory
-- [ ] Security & trust
-- [ ] Blog index
-- [ ] Blog post
-- [ ] About page
-- [ ] Product tour
-- [ ] Kanban board
-- [ ] Inbox / mail app
-- [ ] Invoice page
-- [ ] Transactions list
-- [ ] Cart drawer + checkout
-- [ ] Product detail page
-- [ ] Order history
-- [ ] Notification centre
-- [ ] Command palette
-- [ ] Empty-states pack
-- [ ] Onboarding checklist
-- [ ] Usage & billing meter
-
-## Templates
-- [ ] T1 SaaS landing page
-- [ ] T2 Analytics dashboard app
-- [ ] T3 Fintech app
+- U11 decisions: built on request while U1–U7 and U10 were still unverified (gate skipped on the user's instruction). Existing props and defaults are unchanged; new optional props: `variant` ("pill"), `scrollSpy` (true), `maxInline` (6), `position` ("top"), `offset` (16), `routeKey`. New export `navbarAnchor` (class for anchor targets). Scroll-spy is on by default for items with `#hash` hrefs that have a target on the page, so `aria-current` now follows scrolling unless `activeHref` is set. The spy keeps the last section when none crosses the 40% line (no reset at the top of the page). Compact mode uses one IntersectionObserver on a 1px sentinel appended to `document.body`; hide-on-scroll still needs one passive, rAF-throttled scroll listener because IntersectionObserver cannot report direction (direction block says "replace the scroll listener"; deviation, the listener no longer drives compact mode). Hide threshold 100px, jitter ignore 4px. Blur is now `backdrop-blur-sm` (4px, was `md` 12px, rule: at most 8px), only in compact mode and under `@supports`; default surface is `bg-card/90` with the border hairline, so the bar looks slightly more solid at the top of the page. Compact shrink is a transform scale of 0.94 (no layout change). Sheet z-index raised: overlay 60, content 70 (the bar is 50), so the sheet now covers the bar; it has its own visible close button because the trigger is inert while open. Sheet title "Menu" is now visible (was sr-only). Page behind the sheet gets `inert` on the other `body` children. `maxInline` rule: with more items than `maxInline`, the first `maxInline - 1` stay inline and the rest go in "More" (popover, `@radix-ui/react-popover`, already a package dependency). Dock has no sheet; it shows on every screen size and needs `icon` (falls back to the first letter). Pill follows hover for mouse pointers only. Pulse plays only on a scroll-spy change, never on the first spy result or on a click. Constants: HIDE_AFTER 100, HIDE_DELTA 4, COMPACT_SCALE 0.94, SPY_BAND "-40% 0px -59% 0px", SPY_LOCK_MS 800, DOCK_RANGE 110, DOCK_SCALE 1.5, ANCHOR_GAP 8, PULSE_TIMES [0, 0.3, 1]. `--navbar-offset` is written by a top navbar only (last one wins if there are two). Local `useReducedMotion` from motion replaced by `usePrefersReducedMotion` from `@/lib/hooks`. The demo now renders two bars (top pill, bottom dock named "Dock") and six sections with ids `nb-*`.
+- U11 zip: syntax check only (TypeScript transpile), not typechecked, linted or browser-tested. Registry entry for floating-navbar now lists `@ui-library/hooks` and `@radix-ui/react-popover`; `registry.json` in the zip is the full file from the codebase.zip you sent with only that entry changed. Dependent files: only the docs page and `component-preview.tsx` (no change needed) import the navbar.
+- U12 decisions: props and defaults unchanged; new optional `variant` ("default"), item fields `id`, `version`, `tags`, `media`. Progress line: a view timeline on the track (`view-timeline-inset: 60% 30%`, so 0 at "start 70%" and 1 at "end 60%", same range as before) with a `scaleY` fill using `animation-timeline`. The JS `useScroll` fallback is chosen in JS (`CSS.supports("animation-timeline: view()")` via useSyncExternalStore, `false` on the server) and mounted only where unsupported, instead of an `@supports not` CSS switch, so no scroll listener exists where CSS works; the server and first client render show the fallback, then swap. The CSS timeline path is not browser-tested (no browser in the sandbox). Dots: a node counts as reached when it is above a 60% line (the progress head always sits between 60% and 70% of the viewport), so it never fills early but can lag by up to 10% of the viewport. The first IntersectionObserver batch only sets the starting state, later changes pulse. Pulse (ring 1 → 1.25 → 1, `spring.playful`, once per node) is two chained spring animations, because springs do not take keyframe arrays. Active item: IntersectionObserver band at 40%, keeps the last item when none crosses it; `aria-current="step"` on the `<li>`; title colour switches foreground/muted with a colour transition (text only, same as link hovers elsewhere). Entrance: once, stagger by arrival order within one frame, capped at stagger.maxItems (was one fixed delay for all). `alternate` is ignored by `changelog`. Changelog date column is sticky below `--navbar-offset` (fallback 6rem), set by the U11 navbar. Steps: 1.75rem numbered nodes (numbers are aria-hidden, the `<ol>` carries the order). Media: lazy `<img>` with an opacity fade on load; video is `controls`, `preload="none"`, no autoplay, no fade. Keys are now `id ?? date-title` (was date-index). Local `useReducedMotion` replaced by `usePrefersReducedMotion`; reduced motion gives a static full line, all nodes filled, 150 ms opacity-only entrance (y set to 0 immediately). Constants: ACTIVE_BAND "-40% 0px -59% 0px", REACH_BAND "0px 0px -40% 0px", PULSE_SCALE 1.25, inset 60%/30%.
+- U12 zip: syntax check only (TypeScript transpile), not typechecked, linted or browser-tested. Registry entry for timeline now lists `@ui-library/hooks`; `registry.json` in the zip is the full file with the floating-navbar entry (from ai-kit-u11.zip) and the timeline entry changed, so apply it after ai-kit-u11.zip. The demo now has four timelines (default, alternate, changelog, steps, each in a `data-testid` wrapper).

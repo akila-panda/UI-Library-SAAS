@@ -1,8 +1,14 @@
 {
   "name": "marquee",
   "title": "Marquee",
-  "description": "Infinite horizontal or vertical scroll for logos and testimonials. RTL-aware, pausable, static under reduced motion.",
+  "description": "Infinite horizontal or vertical scroll for logos and testimonials. Measures its content, supports rows, hover slow-down, scroll velocity and drag. RTL-aware, pausable, static under reduced motion.",
   "category": "landing",
-  "tags": ["marquee", "logos", "testimonials", "scroll"],
-  "dependencies": ["motion"]
+  "tags": [
+    "marquee",
+    "logos",
+    "testimonials",
+    "scroll",
+    "drag"
+  ],
+  "dependencies": []
 }

@@ -1,6 +1,6 @@
 ---
 title: Flip Words
-description: Rotates words inside a heading with flip, fade, blur or slide transitions.
+description: Rotates words inside a heading with flip, fade, blur, slide, morph or typewriter transitions.
 ---
 
 <ComponentPreview name="flip-words" />
@@ -15,25 +15,37 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/flip-words.json
 
 | Prop | Type | Default |
 |---|---|---|
-| words | string[] | — |
+| words | ReactNode[] | — |
 | interval | number (ms) | 2500 |
-| animation | "flip" \| "fade" \| "blur" \| "slide" | "flip" |
+| animation | "flip" \| "fade" \| "blur" \| "slide" \| "morph" \| "typewriter" | "flip" |
 | highlightClassName | string | — |
+| width | "auto" \| "max" | "auto" |
+| trigger | boolean | true |
+| onIndexChange | (index: number) => void | — |
+| pauseOnHover | boolean | true |
+| pauseWhenHidden | boolean | true |
+| getLabel | (word, index) => string | the word, if text |
 
 ## Examples
 
 ```tsx
-<h1>Build <FlipWords words={["fast", "accessible"]} highlightClassName="text-primary" /> UI</h1>
+<h1>Build <FlipWords words={["fast", "accessible"]} animation="slide" width="max" /> UI</h1>
 ```
 
 ```tsx
-<FlipWords words={["landing pages", "dashboards"]} animation="blur" interval={3000} />
+<FlipWords words={[<strong key="a">Fast</strong>, "Calm"]} getLabel={(_, i) => ["Fast", "Calm"][i]} />
 ```
+
+`width="max"` reserves the longest word's space and adds a hairline underline that follows the current word.
 
 ## Accessibility
 
-The root has `aria-live="polite"` and a visually hidden list of all words, read once. The animated word is `aria-hidden`, so rotations are not announced. Rotation pauses while the pointer is over it, when off-screen and when the tab is hidden. In RTL and for CJK/Arabic text the word animates as a whole, not letter by letter.
+Screen readers can read the full list. A polite live region announces each new word once it has settled, only while the component is visible and not paused. Rotation pauses on hover and keyboard focus (the component is focusable) and a tap toggles it on touch. With `pauseOnHover={false}` there is no built-in pause: provide your own with `trigger`. In RTL, CJK and Arabic text, words animate whole.
 
 ## Reduced motion
 
-Words swap instantly with no movement or blur.
+Words swap instantly with no movement, blur or typing.
+
+## Performance
+
+Cost: low. One timer; transform, opacity and a blur of 8px or less.

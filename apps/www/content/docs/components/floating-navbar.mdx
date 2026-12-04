@@ -1,6 +1,6 @@
 ---
 title: Floating Navbar
-description: Pill navbar that hides on scroll down and returns on scroll up, with an animated mobile sheet.
+description: Floating pill or dock navbar with a sliding active pill, scroll-spy, compact glass mode, hide-on-scroll and a mobile sheet.
 ---
 
 <ComponentPreview name="floating-navbar" />
@@ -18,21 +18,53 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/floating-navbar.json
 | items | `{ label: string; href: string; icon?: ReactNode }[]` | — |
 | logo | `ReactNode` | — |
 | cta | `ReactNode` | — |
-| hideOnScroll | `boolean` | `true` |
+| hideOnScroll | `boolean` | `true` (hides after 100px of scrolling down) |
 | activeIndicator | `"pill" \| "underline"` | `"pill"` |
-| activeHref | `string` | follows URL + clicks |
+| activeHref | `string` | follows scroll-spy, URL and clicks |
+| variant | `"pill" \| "dock"` | `"pill"` |
+| scrollSpy | `boolean` | `true` (ignored when `activeHref` is set) |
+| maxInline | `number` | `6` (more items collapse into "More") |
+| position | `"top" \| "bottom"` | `"top"` |
+| offset | `number` (px) | `16` (safe-area inset is added) |
+| routeKey | `string` | — (change it on route changes to close the sheet) |
+
+`navbarAnchor` is a class string for anchor targets. It reads `--navbar-offset`, which a top navbar sets from its measured height plus `offset`, so anchors never land under the bar.
 
 ## Examples
 
 ```tsx
+import { FloatingNavbar, navbarAnchor } from "@/components/ui/floating-navbar";
+
 <FloatingNavbar items={items} logo={<Logo />} cta={<Button>Get started</Button>} />
+<FloatingNavbar variant="dock" position="bottom" items={itemsWithIcons} maxInline={5} />
 <FloatingNavbar items={items} activeIndicator="underline" hideOnScroll={false} />
+
+<section id="pricing" className={navbarAnchor}>...</section>
 ```
+
+## Behaviour
+
+- **Compact mode.** One IntersectionObserver on a 1px sentinel at the top of the document. Past it the bar shrinks slightly and, only where `backdrop-filter` is supported, gets a light blur. Otherwise it keeps a solid card surface with a hairline border. There is no blur while the sheet is open.
+- **Hide on scroll.** Hides on scroll down after 100px, returns on scroll up. Always visible while focus is inside the bar, the sheet or the More menu.
+- **Sliding pill.** The pill glides between items, follows hover and returns to the active item after `duration.base`.
+- **Scroll-spy.** One IntersectionObserver over the `#anchor` targets reports the section crossing a line at 40% of the viewport. `aria-current` follows it. After a click the spy waits 800 ms for the scroll to land.
+- **Dock.** Icon bar with magnification (`spring.gentle`) on fine pointers only. Touch and keyboard get a static bar, and a label appears on `:focus-visible`.
+- **More.** With more items than `maxInline`, the extras open in a popover.
+- **Mobile sheet** (pill variant). Staggered links, focus trap, Esc, inert page behind, and it closes on hash change, history navigation or a new `routeKey`. It sits above the bar.
+- **Signature, "pill remembers".** When scroll-spy changes section the pill glides and the ring hairline on the new item pulses once at `ring/40`.
 
 ## Accessibility
 
-Renders a `<nav aria-label="Main">`. The active link carries `aria-current="page"`. On mobile the menu is a Radix dialog: focus is trapped, Esc closes it and focus returns to the menu button. The bar never hides while focus is inside it.
+Renders a `<nav aria-label="Main">` (pass `aria-label` to name a second bar). The active link carries `aria-current="page"` and follows scroll-spy. Dock links are named by their label, which shows visually on hover and keyboard focus. The sheet is a Radix dialog: focus is trapped, Esc closes it, the page behind is `inert` and focus returns to the menu button.
 
 ## Reduced motion
 
-No movement: the bar fades out and in instead of sliding, the indicator snaps and the sheet only fades.
+The pill jumps, there is no pulse, no compact shrink, no dock magnification, and no stagger. The bar fades (150 ms) instead of sliding, and the sheet only fades.
+
+## RTL
+
+Pill, dock and sheet use logical properties and mirror with `dir="rtl"`.
+
+## Performance cost
+
+**Low.** Two IntersectionObservers (sentinel and sections) and one passive, rAF-throttled scroll listener that only reads direction. Blur is applied only in compact mode and never while the sheet animates.

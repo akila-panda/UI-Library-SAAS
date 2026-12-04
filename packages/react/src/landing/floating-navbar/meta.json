@@ -1,16 +1,19 @@
 {
   "name": "floating-navbar",
   "title": "Floating Navbar",
-  "description": "Pill navbar that hides on scroll down and returns on scroll up, with an animated mobile sheet.",
+  "description": "Floating pill or dock navbar with a sliding active pill, scroll-spy, compact glass mode, hide-on-scroll and a mobile sheet.",
   "category": "landing",
   "tags": [
     "navbar",
     "navigation",
     "scroll",
+    "scroll-spy",
+    "dock",
     "mobile-menu"
   ],
   "dependencies": [
     "motion",
-    "@radix-ui/react-dialog"
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-popover"
   ]
 }

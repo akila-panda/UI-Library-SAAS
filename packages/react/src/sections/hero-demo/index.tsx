@@ -269,11 +269,8 @@ export function HeroDemo({
       {logos?.length ? (
         <div className="mx-auto max-w-5xl px-6 pb-16">
           {logosLabel ? <p className="mb-4 text-center text-sm text-muted-foreground">{logosLabel}</p> : null}
-          <div
-            data-paused={logosPaused}
-            className="relative [&[data-paused=true]_*]:[animation-play-state:paused]!"
-          >
-            <Marquee speed={40} pauseOnHover repeat={4} fade {...marqueeProps}>
+          <div data-paused={logosPaused} className="relative">
+            <Marquee speed={40} pauseOnHover repeat={4} fade paused={logosPaused} showPauseButton={false} {...marqueeProps}>
               {logos.map((logo) => {
                 const mark = logo.node ?? logo.name;
                 const cls = "inline-flex items-center whitespace-nowrap px-8 text-lg font-medium text-muted-foreground";

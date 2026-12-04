@@ -1,6 +1,6 @@
 ---
 title: Number Ticker
-description: Counts up to a value when scrolled into view.
+description: Counts or rolls to a value, animates later changes, with Intl formatting and an optional change flash.
 ---
 
 <ComponentPreview name="number-ticker" />
@@ -18,22 +18,33 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/number-ticker.json
 | value | number | — |
 | from | number | 0 |
 | duration | number (s) | 2 |
-| decimals | number | 0 |
+| decimals | number | 0 (the format default with `format`) |
 | prefix / suffix | string | "" |
 | locale | string | browser |
 | once | boolean | true |
+| changeDuration | number (s) | 0.4 |
+| variant | "count" \| "odometer" | "count" |
+| format | Intl.NumberFormatOptions | — |
+| direction | "up" \| "down" | follows the change |
+| flash | boolean | false |
 
 ## Examples
 
 ```tsx
-<NumberTicker value={12480} prefix="$" />
-<NumberTicker value={99.98} decimals={2} suffix="%" />
+<NumberTicker value={orders} variant="odometer" flash locale="en-US" />
+<NumberTicker value={1240} format={{ notation: "compact" }} locale="en-US" />
 ```
+
+The first count starts at `from` when the number scrolls into view; later changes of `value` animate from what is on screen. Set `locale` when rendering on a server, so both sides format alike.
 
 ## Accessibility
 
-The final value is in `aria-label` (`role="img"`); the animated text is `aria-hidden`. `tabular-nums` keeps the width stable. Locale formatting uses `Intl.NumberFormat`.
+The final value is in `aria-label` (`role="img"`). Changes are announced politely once settled, at most every 5 seconds. `flash` always pairs its tint with an arrow.
 
 ## Reduced motion
 
-The final value is shown immediately.
+The value jumps; the flash becomes a short opacity fade.
+
+## Performance
+
+Cost: low. `count` re-renders one component per frame while counting; `odometer` animates transform and opacity.

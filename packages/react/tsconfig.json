@@ -16,6 +16,9 @@
       "@/lib/utils": [
         "./src/lib/utils.ts"
       ],
+      "@/lib/hooks": [
+        "./src/lib/hooks.ts"
+      ],
       "@/lib/motion": [
         "../shared/src/motion.ts"
       ],

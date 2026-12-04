@@ -1,6 +1,6 @@
 ---
 title: Aurora Background
-description: Soft animated gradient light behind content. CSS only, pauses off-screen.
+description: "Soft gradient light behind content: aurora, rays or mesh, with grain, masks and a lean toward the call to action."
 ---
 
 <ComponentPreview name="aurora-background" />
@@ -19,24 +19,35 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/aurora-background.json
 | speed | number (s per loop) | 20 |
 | softness | number (0–1) | 0.6 |
 | intensity | number (0–1) | 0.5 |
+| variant | "aurora" \| "rays" \| "mesh" | "aurora" |
+| interactive | boolean | false |
+| grain | boolean | false |
+| mask | "none" \| "radial" \| "top" \| "bottom" | "none" |
 | children | ReactNode | — |
 
 ## Examples
 
 ```tsx
-<AuroraBackground>
+<AuroraBackground interactive grain mask="bottom">
   <h1>Hello</h1>
+  <button data-aurora-cta>Start</button>
 </AuroraBackground>
 ```
 
 ```tsx
-<AuroraBackground colors={["var(--chart-1)", "var(--chart-3)", "var(--chart-5)"]} speed={30} intensity={0.7} softness={0.9} />
+<AuroraBackground variant="rays" speed={30} intensity={0.7} />
 ```
+
+Add `data-aurora-cta` to the main button: hovering or focusing it draws the nearest layer toward it.
 
 ## Accessibility
 
-The gradient layers are `aria-hidden` and `pointer-events-none`. Content sits above them; check text contrast at your chosen `intensity`.
+The gradient layers are `aria-hidden` and `pointer-events-none`. Light mode uses a lower opacity so it reads as a tint. Text over the light has no guaranteed contrast: check it in both themes, and lower `intensity` or use `mask` behind small text.
 
 ## Reduced motion
 
-The gradient is static. Animation also pauses when the element is off-screen or the tab is hidden. Intensity is reduced in light mode.
+Static gradient with grain kept; no lean. Animation also pauses off-screen and in hidden tabs.
+
+## Performance
+
+Cost: low (medium with `variant="mesh"` on large areas). CSS transform and opacity only, no blur filter.

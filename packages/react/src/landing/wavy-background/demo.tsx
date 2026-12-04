@@ -3,7 +3,7 @@ import { WavyBackground } from "./index";
 export default function WavyBackgroundDemo() {
   return (
     <div className="grid gap-6">
-      <WavyBackground className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-[var(--radius)] border border-border p-8 text-center">
+      <WavyBackground interactive className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-[var(--radius)] border border-border p-8 text-center">
         <h2 className="text-3xl font-semibold text-foreground">Ship interfaces that feel alive</h2>
         <p className="max-w-md text-muted-foreground">Calm, layered motion behind your hero content.</p>
       </WavyBackground>

@@ -1,8 +1,15 @@
 {
   "name": "border-beam",
   "title": "Border Beam",
-  "description": "A light beam that travels around a card's border. Static gradient border under reduced motion.",
+  "description": "A hairline of light that travels around a card's border: beam, shine or trail, one or two beams, always/hover/focus triggers. Static gradient border under reduced motion.",
   "category": "landing",
-  "tags": ["border", "card", "beam", "glow"],
-  "dependencies": ["motion"]
+  "tags": [
+    "border",
+    "card",
+    "beam",
+    "shine",
+    "trail",
+    "focus"
+  ],
+  "dependencies": []
 }

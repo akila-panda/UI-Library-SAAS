@@ -1,8 +1,8 @@
 {
   "name": "aurora-background",
   "title": "Aurora Background",
-  "description": "Soft animated gradient light behind content. CSS only, pauses off-screen.",
+  "description": "Soft gradient light behind content: aurora, rays or mesh, with grain, masks and a lean toward the call to action.",
   "category": "landing",
   "tags": ["background", "gradient", "hero", "css"],
-  "dependencies": []
+  "dependencies": ["motion"]
 }

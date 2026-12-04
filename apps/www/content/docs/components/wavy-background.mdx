@@ -1,6 +1,6 @@
 ---
 title: Wavy Background
-description: Layered animated waves behind content.
+description: Layered canvas waves with adaptive quality, an SVG fallback and optional pointer and scroll response.
 ---
 
 <ComponentPreview name="wavy-background" />
@@ -20,19 +20,27 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/wavy-background.json
 | speed | "slow" \| "fast" | "slow" |
 | amplitude | number | 1 |
 | blur | number (px, max 8) | 8 |
+| interactive | boolean | false |
+| onQualityChange | (quality: "full" \| "reduced" \| "minimal") => void | — |
 | children | ReactNode | — |
 
 ## Examples
 
 ```tsx
-<WavyBackground className="min-h-80">Content</WavyBackground>
-<WavyBackground waveCount={3} speed="fast" colors={["var(--chart-2)", "var(--chart-3)"]} />
+<WavyBackground interactive className="min-h-80">Content</WavyBackground>
+<WavyBackground waveCount={3} colors={["var(--chart-2)", "var(--chart-3)"]} />
 ```
+
+An SVG of the first frame is server rendered and stays if canvas is unavailable. When frames run slow, the component draws fewer waves, then halves the frame rate, and does not step back up. Large canvases use soft gradient edges instead of a blur filter.
 
 ## Accessibility
 
-The canvas is `aria-hidden` and decorative. Children stay in normal DOM order above it.
+The canvas and SVG are `aria-hidden` and decorative. Children stay in normal DOM order above them.
 
 ## Reduced motion
 
-Draws a single static frame. The loop also pauses when off-screen or when the tab is hidden; canvas DPR is capped at 2.
+One static frame and no pointer or scroll response.
+
+## Performance
+
+Cost: medium; high with `speed="fast"`. The loop stops off-screen and in hidden tabs; DPR is capped at 2.

@@ -1,10 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "motion/react";
-import type { Transition } from "motion/react";
+import { animate, motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import type { MotionValue, Transition } from "motion/react";
 import { cn } from "@/lib/utils";
-import { distance, reduced, spring, stagger } from "@/lib/motion";
+import { useActive, useFinePointer, useInView, usePrefersReducedMotion } from "@/lib/hooks";
+import { distance, duration, ease, reduced, spring, stagger } from "@/lib/motion";
+
+declare const process: { env: { NODE_ENV?: string } };
 
 const surface = {
   default: "bg-card border border-border",
@@ -12,33 +15,221 @@ const surface = {
   outline: "bg-transparent border border-border",
 } as const;
 
-const colSpans = { 1: "", 2: "sm:col-span-2", 3: "sm:col-span-2 lg:col-span-3" } as const;
-const rowSpans = { 1: "", 2: "sm:row-span-2" } as const;
+const gridColumns = {
+  3: "@xl:grid-cols-2 @4xl:grid-cols-3",
+  4: "@xl:grid-cols-2 @4xl:grid-cols-4",
+} as const;
+
+const colSpans = { 1: "", 2: "@xl:col-span-2", 3: "@xl:col-span-2 @4xl:col-span-3" } as const;
+const rowSpans = { 1: "", 2: "@xl:row-span-2" } as const;
+
+/** A 1px ring: the border-box minus the content-box of an element with 1px padding. */
+const ringMask = "linear-gradient(var(--foreground) 0 0) content-box exclude, linear-gradient(var(--foreground) 0 0)";
 
 type Variant = keyof typeof surface;
 
+interface Spotlight {
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+  opacity: MotionValue<number>;
+}
+
 const VariantContext = React.createContext<Variant>("default");
 const IndexContext = React.createContext(0);
+const SpotlightContext = React.createContext<Spotlight | null>(null);
+const LiveContext = React.createContext(false);
+
+/**
+ * For components placed in a card's `background`: `true` while the card is on screen, the tab is
+ * visible and motion is allowed. Always `false` on the server and on the first client render.
+ */
+export function useBentoLive(): boolean {
+  return React.useContext(LiveContext);
+}
+
+/** Development aid: replays CSS grid auto-placement and reports empty cells. */
+function countHoles(grid: HTMLElement): number {
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+  if (columns < 2) return 0;
+  const filled: boolean[][] = [];
+  let row = 0;
+  let col = 0;
+  let area = 0;
+  for (const child of Array.from(grid.children)) {
+    const style = getComputedStyle(child);
+    const span = (value: string) => Number(/span (\d+)/.exec(value)?.[1] ?? 1);
+    const w = Math.min(columns, span(`${style.gridColumnStart} ${style.gridColumnEnd}`));
+    const h = span(`${style.gridRowStart} ${style.gridRowEnd}`);
+    const fits = () =>
+      col + w <= columns &&
+      Array.from({ length: h }, (_, r) => r).every((r) =>
+        Array.from({ length: w }, (_, c) => c).every((c) => !filled[row + r]?.[col + c]),
+      );
+    while (!fits()) {
+      col += 1;
+      if (col + w > columns) {
+        col = 0;
+        row += 1;
+      }
+    }
+    for (let r = 0; r < h; r++) {
+      filled[row + r] ??= [];
+      for (let c = 0; c < w; c++) filled[row + r][col + c] = true;
+    }
+    area += w * h;
+    col += w;
+  }
+  return filled.length * columns - area;
+}
 
 export interface BentoGridProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Default surface style for every card. */
   variant?: Variant;
+  /** Columns at the widest container size. @default 3 */
+  columns?: 3 | 4;
+  /** One shared light that glides between card borders. @default false */
+  spotlight?: boolean;
 }
 
-export function BentoGrid({ variant = "default", className, children, ...props }: BentoGridProps) {
+export function BentoGrid({
+  variant = "default",
+  columns = 3,
+  spotlight = false,
+  className,
+  children,
+  onPointerMove,
+  onPointerDown,
+  onPointerLeave,
+  onFocus,
+  onBlur,
+  ...props
+}: BentoGridProps) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const prefersReduced = usePrefersReducedMotion();
+  const finePointer = useFinePointer();
+  // The light mounts after hydration: the reduced-motion preference is unknown on the server.
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  const enabled = spotlight && mounted && !prefersReduced;
+
+  const targetX = useMotionValue(0);
+  const targetY = useMotionValue(0);
+  const x = useSpring(targetX, spring.gentle);
+  const y = useSpring(targetY, spring.gentle);
+  const opacity = useMotionValue(0);
+  const lit = React.useRef(false);
+  const light = React.useMemo(() => ({ x, y, opacity }), [x, y, opacity]);
+
+  const show = (clientX: number, clientY: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    targetX.set(px);
+    targetY.set(py);
+    if (!lit.current) {
+      // First appearance: start at the target instead of flying in from the corner.
+      targetX.jump(px);
+      targetY.jump(py);
+      x.jump(px);
+      y.jump(py);
+      lit.current = true;
+      animate(opacity, 1, { duration: duration.base, ease: ease.enter });
+    }
+  };
+
+  const showOn = (target: EventTarget) => {
+    const card = (target as Element).closest("[data-bento-card]");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    show(r.left + r.width / 2, r.top);
+  };
+
+  const hide = () => {
+    lit.current = false;
+    animate(opacity, 0, { duration: duration.base, ease: ease.exit });
+  };
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (process.env.NODE_ENV === "production" || !el || typeof ResizeObserver === "undefined") return;
+    let last = 0;
+    const ro = new ResizeObserver(() => {
+      const holes = countHoles(el);
+      if (holes && holes !== last) {
+        console.warn(`BentoGrid: the card spans leave ${holes} empty cell(s) at this width.`);
+      }
+      last = holes;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [children, columns]);
+
   return (
     <VariantContext.Provider value={variant}>
-      <div
-        className={cn("grid auto-rows-[minmax(14rem,auto)] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3", className)}
-        {...props}
-      >
-        {React.Children.toArray(children).map((child, i) => (
-          <IndexContext.Provider key={i} value={i}>
-            {child}
-          </IndexContext.Provider>
-        ))}
-      </div>
+      <SpotlightContext.Provider value={enabled ? light : null}>
+        <div className="@container w-full">
+          <div
+            ref={ref}
+            data-bento-grid
+            className={cn("relative grid auto-rows-[minmax(14rem,auto)] grid-cols-1 gap-4", gridColumns[columns], className)}
+            onPointerMove={(e) => {
+              onPointerMove?.(e);
+              if (enabled && finePointer && e.pointerType !== "touch") show(e.clientX, e.clientY);
+            }}
+            onPointerDown={(e) => {
+              onPointerDown?.(e);
+              if (enabled && e.pointerType === "touch") showOn(e.target);
+            }}
+            onPointerLeave={(e) => {
+              onPointerLeave?.(e);
+              if (enabled && e.pointerType !== "touch" && !e.currentTarget.contains(document.activeElement)) hide();
+            }}
+            onFocus={(e) => {
+              onFocus?.(e);
+              if (enabled && e.target.matches(":focus-visible")) showOn(e.target);
+            }}
+            onBlur={(e) => {
+              onBlur?.(e);
+              if (enabled && !e.currentTarget.contains(e.relatedTarget)) hide();
+            }}
+            {...props}
+          >
+            {React.Children.toArray(children).map((child, i) => (
+              <IndexContext.Provider key={React.isValidElement(child) && child.key != null ? child.key : `text-${i}`} value={i}>
+                {child}
+              </IndexContext.Provider>
+            ))}
+          </div>
+        </div>
+      </SpotlightContext.Provider>
     </VariantContext.Provider>
+  );
+}
+
+function CardLight({ light, cardRef }: { light: Spotlight; cardRef: React.RefObject<HTMLDivElement | null> }) {
+  // The blob is centred in the card, then translated by the distance to the shared light.
+  const x = useTransform(light.x, (v) => {
+    const el = cardRef.current;
+    return el ? v - (el.offsetLeft + el.offsetWidth / 2) : 0;
+  });
+  const y = useTransform(light.y, (v) => {
+    const el = cardRef.current;
+    return el ? v - (el.offsetTop + el.offsetHeight / 2) : 0;
+  });
+  return (
+    <motion.div
+      aria-hidden="true"
+      data-bento-light
+      className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center overflow-hidden rounded-[var(--radius)] p-px"
+      style={{ opacity: light.opacity, mask: ringMask }}
+    >
+      <motion.div
+        className="size-80 shrink-0 rounded-full bg-[radial-gradient(closest-side,var(--ring),transparent)]"
+        style={{ x, y }}
+      />
+    </motion.div>
   );
 }
 
@@ -49,16 +240,18 @@ export interface BentoCardProps extends Omit<React.HTMLAttributes<HTMLElement>, 
   description: string;
   /** Icon shown above the title. */
   icon?: React.ReactNode;
-  /** Decorative layer behind the content. Scales on hover. */
+  /** Decorative, non-interactive layer behind the content. CSS animations in it run only while the card is live. */
   background?: React.ReactNode;
   /** When set, the whole card renders as a link. */
   href?: string;
   /** Link label shown on hover/focus. */
   cta?: string;
-  /** Columns spanned (tablet and up). */
+  /** Columns spanned (wide containers). Defaults to 2 when `featured`. @default 1 */
   colSpan?: 1 | 2 | 3;
-  /** Rows spanned (tablet and up). */
+  /** Rows spanned (wide containers). Defaults to 2 when `featured`. @default 1 */
   rowSpan?: 1 | 2;
+  /** Anchor card: 2 × 2 with a gradient hairline. Put it first. @default false */
+  featured?: boolean;
   /** Surface style. Overrides the grid's variant. */
   variant?: Variant;
 }
@@ -70,40 +263,58 @@ export function BentoCard({
   background,
   href,
   cta = "Learn more",
-  colSpan = 1,
-  rowSpan = 1,
+  featured = false,
+  colSpan = featured ? 2 : 1,
+  rowSpan = featured ? 2 : 1,
   variant,
   className,
   ...props
 }: BentoCardProps) {
+  const ref = React.useRef<HTMLDivElement>(null);
   const gridVariant = React.useContext(VariantContext);
   const index = React.useContext(IndexContext);
-  const prefersReduced = useReducedMotion();
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
+  const light = React.useContext(SpotlightContext);
+  const prefersReduced = usePrefersReducedMotion();
+  const live = useActive(ref) && !prefersReduced;
+  const seen = useInView(ref, { once: true, rootMargin: "0px 0px -10% 0px" });
 
-  const hidden = prefersReduced ? { opacity: 0 } : { opacity: 0, y: distance.reveal };
-  const transition: Transition = prefersReduced
-    ? { duration: reduced.duration, ease: reduced.ease }
-    : { ...spring.gentle, delay: Math.min(index, stagger.maxItems) * stagger.base };
+  // Only cards that start below the fold are hidden and revealed, so nothing flashes on first paint.
+  const [armed, setArmed] = React.useState(false);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (el && el.getBoundingClientRect().top > window.innerHeight) setArmed(true);
+  }, []);
+
+  const waiting = armed && !seen;
+  const transition: Transition = waiting
+    ? { duration: 0 }
+    : prefersReduced
+      ? { duration: reduced.duration, ease: reduced.ease }
+      : { ...spring.gentle, delay: Math.min(index, stagger.maxItems) * stagger.base };
 
   const Inner = (href ? "a" : "div") as React.ElementType;
 
   return (
     <motion.div
+      ref={ref}
       data-bento-card
-      className={cn("min-h-56", colSpans[colSpan], rowSpans[rowSpan])}
-      initial={mounted ? hidden : false}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10% 0px" }}
+      data-featured={featured || undefined}
+      data-live={live}
+      className={cn(
+        "group relative min-h-56",
+        colSpans[colSpan],
+        rowSpans[rowSpan],
+        featured &&
+          "before:pointer-events-none before:absolute before:inset-0 before:z-10 before:rounded-[var(--radius)] before:bg-linear-to-br before:from-primary before:via-ring/40 before:to-chart-3 before:p-px before:content-[''] before:[mask:linear-gradient(var(--foreground)_0_0)_content-box_exclude,linear-gradient(var(--foreground)_0_0)] rtl:before:bg-linear-to-bl",
+      )}
+      initial={false}
+      animate={{ opacity: waiting ? 0 : 1, y: waiting && !prefersReduced ? distance.reveal : 0 }}
       transition={transition}
     >
       <Inner
         href={href}
         className={cn(
-          "group relative flex h-full flex-col justify-end overflow-hidden rounded-[var(--radius)] p-6",
-          "transition-[translate,box-shadow] duration-(--duration-base) ease-(--ease-standard)",
-          "hover:-translate-y-1 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+          "relative flex h-full flex-col justify-end overflow-hidden rounded-[var(--radius)] p-6",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           surface[variant ?? gridVariant],
           className,
@@ -113,9 +324,15 @@ export function BentoCard({
         {background && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-transform duration-(--duration-slow) ease-(--ease-standard) group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            inert
+            className={cn(
+              "pointer-events-none absolute inset-0 transition-transform duration-(--duration-slow) ease-(--ease-standard)",
+              "group-focus-within:scale-[1.03] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-focus-within:scale-100 motion-reduce:group-hover:scale-100",
+              !live && "[&_*]:[animation-play-state:paused]",
+              "motion-reduce:[&_*]:animate-none",
+            )}
           >
-            {background}
+            <LiveContext.Provider value={live}>{background}</LiveContext.Provider>
           </div>
         )}
         <div className="relative z-10 flex flex-col gap-2">
@@ -124,12 +341,14 @@ export function BentoCard({
           <p className="text-sm text-muted-foreground">{description}</p>
           {href && (
             <span
+              data-bento-cta
               className={cn(
                 "mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary [--dx:-0.5rem] rtl:[--dx:0.5rem]",
                 "transition-[opacity,translate] duration-(--duration-base) ease-(--ease-standard) motion-reduce:transition-opacity",
+                "group-focus-within:delay-(--stagger-base) group-hover:delay-(--stagger-base)",
                 "[@media(hover:hover)]:translate-x-(--dx) [@media(hover:hover)]:opacity-0 motion-reduce:[@media(hover:hover)]:translate-x-0",
                 "[@media(hover:hover)]:group-hover:translate-x-0 [@media(hover:hover)]:group-hover:opacity-100",
-                "group-focus-visible:translate-x-0 group-focus-visible:opacity-100",
+                "[@media(hover:hover)]:group-focus-within:translate-x-0 [@media(hover:hover)]:group-focus-within:opacity-100",
               )}
             >
               {cta}
@@ -138,6 +357,11 @@ export function BentoCard({
           )}
         </div>
       </Inner>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 rounded-[var(--radius)] border border-ring/40 opacity-0 transition-opacity duration-(--duration-base) ease-(--ease-standard) group-focus-within:opacity-100 group-hover:opacity-100"
+      />
+      {light && <CardLight light={light} cardRef={ref} />}
     </motion.div>
   );
 }

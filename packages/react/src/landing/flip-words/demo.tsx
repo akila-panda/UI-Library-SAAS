@@ -7,7 +7,13 @@ export default function FlipWordsDemo() {
         Build <FlipWords words={["fast", "accessible", "beautiful"]} highlightClassName="text-primary" /> interfaces
       </h1>
       <p className="text-2xl text-muted-foreground">
-        Ship <FlipWords words={["landing pages", "dashboards", "apps"]} animation="blur" interval={3000} /> today
+        Ship <FlipWords words={["landing pages", "dashboards", "apps"]} animation="slide" width="max" interval={3000} /> today
+      </p>
+      <p className="text-2xl text-muted-foreground">
+        Made for <FlipWords words={["designers", "developers"]} animation="morph" highlightClassName="text-foreground" />
+      </p>
+      <p className="text-2xl text-muted-foreground">
+        Type <FlipWords words={["queries", "commands"]} animation="typewriter" highlightClassName="text-foreground" />
       </p>
     </div>
   );

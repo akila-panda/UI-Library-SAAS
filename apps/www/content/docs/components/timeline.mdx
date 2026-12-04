@@ -1,6 +1,6 @@
 ---
 title: Timeline
-description: Vertical timeline whose progress line fills as you scroll. Left or alternating layout with sticky dates.
+description: Vertical timeline with a scroll-driven progress line, active-item highlight, changelog and steps variants, and a media slot.
 ---
 
 <ComponentPreview name="timeline" />
@@ -15,21 +15,54 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/timeline.json
 
 | Prop | Type | Default |
 |---|---|---|
-| items | `{ date: string; title: string; content: ReactNode }[]` | — |
-| align | `"left" \| "alternate"` | `"left"` |
+| items | `TimelineItem[]` (below) | — |
+| align | `"left" \| "alternate"` | `"left"` (`alternate` is ignored by `changelog`) |
 | sticky | `boolean` | `true` |
+| variant | `"default" \| "changelog" \| "steps"` | `"default"` |
+
+`TimelineItem`:
+
+| Field | Type | Notes |
+|---|---|---|
+| date | `string` | Required. |
+| title | `string` | Required. |
+| content | `ReactNode` | Required. Links inside get a visible focus ring. |
+| id | `string` | Stable key. Defaults to date + title. |
+| version | `string` | Version badge. |
+| tags | `string[]` | Muted chips. |
+| media | `{ type?: "image" \| "video"; src; alt?; poster?; aspectRatio? }` | Lazy, `aspectRatio` is reserved (default `"16 / 9"`), so nothing shifts. |
 
 ## Examples
 
 ```tsx
 <Timeline items={items} />
 <Timeline items={items} align="alternate" sticky={false} />
+<Timeline variant="changelog" items={[{ date: "Dec 4", version: "v2.4", title: "Dock", tags: ["Added"], content: <p>...</p> }]} />
+<Timeline variant="steps" items={steps} />
 ```
+
+## Behaviour
+
+- **Progress line.** A CSS scroll-driven animation (`animation-timeline: view()`) on a `transform: scaleY` layer, so no JS runs on scroll. Browsers without support use the previous `useScroll` path, which is mounted only there.
+- **Active item.** The item crossing the 40% viewport line gets `aria-current="step"`, a foreground title and full emphasis. The others sit at muted-foreground.
+- **Dots.** A dot fills only when the line has reached it: it is measured against a line at 60% of the viewport, the highest point the progress head ever reaches.
+- **Entrance.** Opacity and `distance.reveal` once, with `spring.gentle`. Items that enter together are staggered, capped at `stagger.maxItems`. Nothing re-triggers.
+- **Changelog.** The date column is sticky from `md` up (it sticks below a top Floating Navbar through `--navbar-offset`). The version badge sits under the date, and tags are muted chips.
+- **Steps.** Numbered nodes on the same line.
+- **Signature, "line arrives, dot answers".** When the line touches a node, its ring scales 1 → 1.25 → 1 once (`spring.playful`), and the date settles to foreground.
 
 ## Accessibility
 
-A semantic `<ol>` of `<li>` entries with an `<h3>` each. The line and dots are `aria-hidden`. Content is plain markup and stays readable without animation.
+A semantic `<ol>` of `<li>` entries with an `<h3>` each. The line and nodes are `aria-hidden`. The active entry carries `aria-current="step"`. Tags are a labelled list. Videos use native controls, do not autoplay and set `preload="none"`.
 
 ## Reduced motion
 
-The progress line is drawn fully and entries only fade in; nothing moves. `alternate` always collapses to one column below `md`.
+The line is fully drawn, every item is visible (a 150 ms fade, no movement), all nodes are filled and there is no pulse.
+
+## RTL
+
+The line, nodes and alternate layout use logical properties and start from the right in `dir="rtl"`.
+
+## Performance cost
+
+**Low.** Where scroll-driven animations are supported there is no scroll work in JS; two IntersectionObservers track the active item and the filled nodes. The fallback adds a Motion scroll listener.

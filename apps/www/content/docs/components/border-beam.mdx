@@ -15,8 +15,13 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/border-beam.json
 
 | Prop | Type | Default |
 |---|---|---|
-| size | number (px) | 200 |
-| duration | number (s) | 8 |
+| variant | "beam" \| "shine" \| "trail" | "beam" |
+| beams | 1 \| 2 (second beam in opposite phase) | 1 |
+| trigger | "always" \| "hover" \| "focus" | "always" |
+| once | boolean (single lap, then hides) | false |
+| onAnimationStart / onAnimationComplete | () => void | none |
+| size | number (px, `beam` and `trail`) | 200 |
+| duration | number (s per lap) | 8 |
 | colorFrom / colorTo | string | var(--primary) / var(--ring) |
 | borderWidth | number (px) | 1.5 |
 | delay | number (s) | 0 |
@@ -28,15 +33,33 @@ pnpm dlx shadcn@latest add http://localhost:3010/r/border-beam.json
 <div className="relative overflow-hidden rounded-[var(--radius)] border border-border p-6">
   Content
   <BorderBeam />
+  <BorderBeam variant="trail" beams={2} />
+</div>
+<div tabIndex={0} className="relative rounded-full border p-6">
+  <BorderBeam trigger="focus" />
 </div>
 ```
 
-The parent needs `relative` and a border radius; the beam inherits it.
+The parent needs `relative` and a border radius; the beam follows it exactly, including pills and square corners.
+
+## Variants
+
+`beam` is a soft wedge. `trail` is a comet with a longer, fading tail. `shine` is a wide sweep driven by a registered `@property` angle; where `@property` is unsupported it falls back to the same rotating layer as `beam`. A beam is a hairline of light: there is no glow or bloom.
+
+The wedge is sized from the perimeter and clamped to a quarter ring, so a tiny element never becomes a full ring.
+
+## Triggers
+
+`hover` plays while the parent is hovered or keyboard-focused. On touch, a tap plays one lap. `focus` ignites on keyboard focus: one lap at `duration.hero`, then it settles into a static hairline in `colorFrom` until focus leaves.
 
 ## Accessibility
 
-Decorative: `aria-hidden` and `pointer-events-none`. It adds no focusable content.
+Decorative: `aria-hidden` and `pointer-events-none`. It adds no focusable content. With `trigger="focus"` it shows keyboard users where focus is, but the parent still needs its own visible focus style if the beam is the only cue you rely on.
 
 ## Reduced motion
 
-A static gradient border. The beam also pauses off-screen and when the tab is hidden. It animates `transform` only, so `size` is converted to an angle from the card's perimeter. Travel speed varies slightly on very wide cards.
+A static gradient hairline. For `hover` and `focus` triggers it appears only while the parent is hovered or focused. It also pauses off screen and when the tab is hidden.
+
+## Performance cost
+
+Low for `beam` and `trail` (transform only). Medium for `shine` where `@property` is used, because the angle repaints the masked hairline each frame. Keep `shine` to a few cards on screen.
