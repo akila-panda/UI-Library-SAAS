@@ -4,7 +4,7 @@ Two tracks: **Research** (design directions) and **Build** (running the U-prompt
 Statuses: `not started` | `done` | `yes` | `no`. Change a cell only when the work is delivered.
 
 **Next research batch:** none. Research U1–U37 is complete.
-**Next build step:** apply `ai-kit-u11.zip` then `ai-kit-u12.zip` (after `ai-kit-u7-u10.zip`), run the U11 and U12 verify commands, then build U13 Sparkles using `DESIGN-DIRECTIONS-U11-U15.md` (one item per reply). Still open from earlier: U8 Gradient Text and U9 Confetti are not built; U1–U7 and U10 are not verified.
+**Next build step:** U11 and U12 are applied (base1). Verify U1–U7 and U10–U12 locally, then build U8 Gradient Text, U9 Confetti, then U13 Sparkles using `DESIGN-DIRECTIONS-U11-U15.md` (one item per reply). The original 111-item build checklist is in `CHECKLIST.md`.
 
 | U | Item | Research | Directions file | Built | Verified locally |
 |---|---|---|---|---|---|

@@ -386,7 +386,9 @@ export function FloatingNavbar({
     if (position !== "top" || !height) return;
     const root = document.documentElement;
     root.style.setProperty("--navbar-offset", `calc(${Math.round(height + offset + ANCHOR_GAP)}px + env(safe-area-inset-top, 0px))`);
-    return () => root.style.removeProperty("--navbar-offset");
+    return () => {
+      root.style.removeProperty("--navbar-offset");
+    };
   }, [height, offset, position]);
 
   // Close the sheet on desktop layout, hash change and history navigation, or when `routeKey` changes.

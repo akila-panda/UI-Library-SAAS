@@ -2,7 +2,7 @@
 """Merge AI-kit batch folders (unzipped) into the repo.
 Usage: python3 scripts/integrate-batches.py <batch-dir> [<batch-dir> ...]
 Later batches win on conflicts. Copies component source, demos, meta, docs and tests;
-upserts registry entries; regenerates the docs preview map; merges PROGRESS.md ticks."""
+upserts registry entries; regenerates the docs preview map; merges CHECKLIST.md ticks."""
 import json, re, shutil, subprocess, sys
 from pathlib import Path
 
@@ -62,10 +62,10 @@ export function ComponentPreview({ name }: { name: keyof typeof demos }) {
 }
 """ % "\n".join(lines))
 
-prog = ROOT / "docs/ai-kit/PROGRESS.md"
+prog = ROOT / "docs/ai-kit/CHECKLIST.md"
 text = prog.read_text()
 for b in batches:
-    p = next(b.rglob("PROGRESS.md"), None)
+    p = next(b.rglob("CHECKLIST.md"), None)
     if not p: continue
     for m in re.finditer(r"^- \[x\] (.+?)$", p.read_text(), re.M):
         line = m.group(1); key = re.split(r" \(", line)[0].strip()
