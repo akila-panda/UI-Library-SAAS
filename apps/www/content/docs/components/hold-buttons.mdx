@@ -1,0 +1,24 @@
+---
+title: Hold Buttons
+description: "Press-and-hold and slide-to-confirm buttons: fill, radial, danger, icon ring and slide to confirm. Plus a useHold hook."
+---
+
+<ComponentPreview name="hold-buttons" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/hold-buttons.json
+```
+
+## Animation
+
+- Holding fills linearly for `holdDuration` (1200 ms). Releasing early drains in 150 ms; completing drains in 400 ms after a 250 ms pause.
+- **Danger:** the button jitters with an amplitude that grows with progress (up to 2.2 px).
+- **Ring:** an SVG ring draws around the icon as you hold.
+- **Slide to confirm:** the thumb follows the pointer with light elasticity; past 85 % it snaps to the end, otherwise it springs back. Arrow Right, End or Enter confirms from the keyboard.
+- Space and Enter hold from the keyboard; every hold button announces 'press and hold to confirm'.
+
+## Reduced motion
+
+Fills and rings still progress (they are the feedback), but the danger jitter is off and state swaps crossfade.

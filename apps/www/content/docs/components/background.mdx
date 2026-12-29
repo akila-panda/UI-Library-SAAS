@@ -1,0 +1,32 @@
+---
+title: Background
+description: "The shell for animated section backgrounds: stack any layers, one fade mask, pointer tracking and quality levels, paused automatically off-screen and under reduced motion."
+---
+
+<ComponentPreview name="background" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/background.json
+```
+
+## Usage
+
+```tsx
+<Background interactive fade="radial" layers={<><FluidGradient /><GridPattern /><Noise /></>}>
+  <Hero />
+</Background>
+```
+
+Layers stack in order beneath the content and never catch the pointer. `fade` applies one mask to all of them: `radial`, `top`, `bottom`, `edges`, or `spotlight` (follows the pointer). `quality` sets canvas resolution (`low` also caps at 30 fps). `intensity` dims every layer at once. Build your own layers with `useBackground()` and `useCanvasLayer(draw)`.
+
+## Animation
+
+- Every layer pauses when the section is off-screen or the tab is hidden, and resumes where it stopped.
+- Canvas layers advance by real elapsed time multiplied by `MotionProvider` tempo, so speed is the same at 60 or 120 Hz.
+- Pointer tracking (with `interactive`) uses mouse input only and writes CSS variables (`--bg-x`, `--bg-y`) without re-rendering.
+
+## Reduced motion
+
+Every layer freezes on a single still frame; CSS layers stop their loops. The spotlight fade stays centred.

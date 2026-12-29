@@ -1,0 +1,52 @@
+---
+title: "Footer C: Mega footer"
+description: Large footer with brand block, newsletter, up to five link columns that collapse into disclosures on mobile, socials, status pill and locale switcher.
+---
+
+<ComponentPreview name="pro-footer-mega" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pro-footer-mega.json
+```
+
+## Spec
+
+A `<footer>` with a brand block (logo, description, social icons, optional newsletter form) beside link columns. From `md` the columns are plain lists under headings; below `md` each column becomes a disclosure button so a long footer stays short. The bottom row holds copyright, legal links, an optional status pill and an optional locale select. Columns reveal on scroll (first 8 staggered).
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| logo | ReactNode | — (required) |
+| homeHref | string | "/" |
+| description | ReactNode | — |
+| columns | \{ title, links: \{ label, href, badge?, external? \}[] \}[] | — (required) |
+| socials | \{ label, href, icon? \}[] | [] |
+| newsletter | \{ title, description?, placeholder?, submitLabel, successMessage, onSubscribe(email) \} | — |
+| status | \{ label, href?, tone?: "ok" \| "warn" \| "down" \} | — |
+| locale | \{ label, value, options, onChange \} | — |
+| legal | \{ label, href, external? \}[] | [] |
+| copyright / extra | ReactNode | — |
+| labels | Partial&lt;\{ navigation, legal, social, newTab, emailLabel, emailError, genericError, subscribing \}> | English |
+
+## Examples
+
+```tsx
+<FooterMega
+  logo={<Logo />}
+  columns={[{ title: "Product", links: [{ label: "Pricing", href: "/pricing" }] }]}
+  newsletter={{ title: "Stay in the loop", submitLabel: "Subscribe", successMessage: "Thanks!", onSubscribe: subscribe }}
+  legal={[{ label: "Privacy", href: "/privacy" }]}
+  copyright="© 2026 Acme"
+/>
+```
+
+## Accessibility
+
+`<footer>` landmark with named `nav` regions (footer, legal) and social list. Each column is an `h3`; on mobile the heading is a button with `aria-expanded` and `aria-controls`. External links announce "(opens in a new tab)". The email field has a hidden label, an inline error with a reserved line (no layout shift), `aria-busy` while sending and a polite `role="status"` success message. The status pill states its state in text; the coloured dot is decorative.
+
+## Reduced motion
+
+Columns fade in (150 ms) without travel or stagger; mobile disclosures fade without the clip reveal. Nothing loops.

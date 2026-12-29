@@ -1,0 +1,64 @@
+---
+title: "Dashboard E: Fintech Overview"
+description: Money overview with a counting total balance, account cards with sparklines, cash flow bars, a spending split and recent transactions. No chart library.
+---
+
+<ComponentPreview name="dashboard-fintech-overview" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/dashboard-fintech-overview.json
+```
+
+Dependency: `motion`. Charts are plain markup, so no chart library is needed.
+
+## Components used
+
+None installed. It is the body of a page: place it inside Dashboard Shell.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| balance | `{ total, change, periodLabel? }` (`change` is a percent) | — |
+| accounts | `{ id, name, type?, mask?, balance, series? }[]` | — |
+| cashflow | `{ label, income, spend }[]` | — |
+| spending | `{ label, value }[]` | — |
+| transactions | `{ id, merchant, category, date, amount, pending? }[]` (negative amount = money out) | — |
+| currency / locale | string | "USD" / browser |
+| onSelectAccount / onSelectTransaction | `(item) => void` | — |
+| title / actions | ReactNode | "Overview" |
+| labels | `Partial<FintechLabels>` | English |
+| headingLevel | 1 \| 2 | 1 |
+
+Rows become buttons only when a handler is passed.
+
+## Examples
+
+```tsx
+import { FintechOverview } from "@/components/blocks/dashboard-fintech-overview";
+
+<FintechOverview
+  balance={{ total: 48210.55, change: 4.8 }}
+  accounts={accounts}
+  cashflow={months}
+  spending={categories}
+  transactions={recent}
+  currency="EUR"
+  locale="de-DE"
+  onSelectTransaction={(t) => router.push(`/transactions/${t.id}`)}
+/>
+```
+
+## Accessibility
+
+Each section is a labelled region. Every chart has a visually hidden table with the same figures; bars and segments are decorative. Gains and losses carry a sign and an arrow, and money out is announced with "minus", so colour is never the only signal. Amounts use `Intl.NumberFormat`.
+
+## Reduced motion
+
+The balance shows its final value at once; bars, sparklines and sections are in place, with at most a 150 ms fade.
+
+## RTL
+
+Layout, bars and the spending split mirror with `dir`. Sparklines and amounts stay left-to-right so numbers read correctly.

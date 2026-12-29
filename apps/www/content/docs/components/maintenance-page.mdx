@@ -1,0 +1,56 @@
+---
+title: "Error C: Maintenance page"
+description: Maintenance page with an expected end time, a progress checklist and a notify-me form.
+---
+
+<ComponentPreview name="maintenance-page" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/maintenance-page.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title / description | ReactNode | "We'll be right back" / — |
+| icon | ReactNode | wrench |
+| eta | string \| Date | — |
+| steps | `MaintenanceStep[]` | — |
+| onSubscribe | `(email) => void \| Promise<void>` | — |
+| statusHref / statusLabel | string | — / "Status page" |
+| locale | string (BCP 47) | browser |
+| labels | `Partial<MaintenanceLabels>` | English |
+| as | "h1"–"h4" | "h1" |
+| className | string | — |
+
+`MaintenanceStep`: `{ id, label, status: "done" | "active" | "pending" }`. The form appears only when `onSubscribe` is set. Throw inside it to show the failure message.
+
+## Examples
+
+```tsx
+<MaintenancePage
+  description="We are upgrading our database."
+  eta="2026-12-20T09:30:00Z"
+  steps={[
+    { id: "1", label: "Back up all data", status: "done" },
+    { id: "2", label: "Upgrade the database", status: "active" },
+  ]}
+  onSubscribe={(email) => fetch("/api/notify", { method: "POST", body: email })}
+  statusHref="https://status.example.com"
+/>
+```
+
+## Accessibility
+
+The end time is a `<time>`. The current step has `aria-current="step"` and every step has a status word. Form errors are linked to the field and announced. Success is announced politely.
+
+## Reduced motion
+
+Blocks fade in without rising. The success check fades only.
+
+## RTL
+
+Spacing and the checklist follow the page direction.

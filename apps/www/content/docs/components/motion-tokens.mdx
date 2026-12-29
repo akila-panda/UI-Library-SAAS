@@ -1,0 +1,83 @@
+---
+title: Motion Tokens
+description: "The shared motion system every component uses: intent easings, feedback and scroll curves, spatial and effect springs, component presets and a tempo control."
+---
+
+<ComponentPreview name="motion-tokens" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/motion-tokens.json
+```
+
+Installs `lib/motion.ts` (for Motion) and the matching CSS variables (for Tailwind and plain CSS).
+
+## Principles
+
+- Exits are faster than entrances.
+- Spatial springs (position, scale, rotation) may overshoot. Effect springs (opacity, colour, blur) never do.
+- Pick the spring by the size of what moves: `small` controls, `panel` sheets and popovers, `screen` full-screen moves.
+- Only transform, opacity and filter are animated.
+- Every token has a reduced-motion fallback: a 150 ms fade, no movement.
+
+## Durations
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `instant` | 100 ms | Hover colour, press feedback |
+| `fast` | 150 ms | Exits, tooltips, label swaps out |
+| `base` | 250 ms | Most state changes |
+| `slow` | 400 ms | Icon draws, panel content |
+| `hero` | 700 ms | Headlines, masked reveals |
+
+Fine steps when a tier is close but not right: `duration.steps.short` (50–200 ms), `medium` (250–400), `long` (450–600), `extraLong` (700–1000).
+
+## Easings
+
+| Token | CSS | Use | Timing |
+| --- | --- | --- | --- |
+| `ease.standard` | `--ease-standard` | Moving between two on-screen states | 150–400 ms |
+| `ease.enter` | `--ease-enter` | Arriving on screen | 150–400 ms |
+| `ease.exit` | `--ease-exit` | Leaving the screen | 100–250 ms |
+| `ease.emphasis` | `--ease-emphasis` | Hero headlines, page-level moves | 500–900 ms |
+| `ease.emphasisEnter` / `emphasisExit` | `--ease-emphasis-enter` / `-exit` | Modals, drawers | 200–400 ms |
+| `feedback.confirm` | `--ease-confirm` | Success pops (slight overshoot) | 250–400 ms |
+| `feedback.reject` | `--ease-reject` | Errors, paired with a shake | 150–300 ms |
+| `feedback.longPress` | `--ease-long-press` | Hold-to-confirm fills | 0.8–2 s |
+| `scroll.scrub` / `sticky` / `parallax` | `--ease-scrub` | Scroll-linked reveals | scroll-driven |
+| `steps(n)` | `steps(n, jump-end)` | Split-flap, odometer clicks, pixel reveals | per step |
+
+## Springs
+
+| Token | Feel | Use |
+| --- | --- | --- |
+| `spring.snappy` | 300 ms, no bounce | Buttons, toggles, label glides |
+| `spring.gentle` | 500 ms, light bounce | Cards, panels |
+| `spring.playful` | 600 ms, visible bounce | Celebrations, flips |
+| `spring.spatial.small` / `panel` / `screen` | 300 / 450 / 600 ms, decreasing bounce | Things that move |
+| `spring.effect.small` / `panel` / `screen` | 200 / 300 / 450 ms, never bounces | Things that fade or change colour |
+
+Springs also ship as CSS curves for pure-CSS transitions: `transition: transform var(--duration-spring-playful) var(--ease-spring-playful)`.
+
+## Component presets
+
+`presets.popover`, `tooltip`, `toast`, `modal`, `drawer` and `page` each give an `enter`, a faster `exit` and a matching `spring`:
+
+```tsx
+<motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: presets.toast.enter }} exit={{ opacity: 0, transition: presets.toast.exit }} />
+```
+
+## Tempo
+
+Wrap any part of an app in `MotionProvider` to speed it up or slow it down. Motion transitions scale through `pace(transition, useTempo())`; CSS transitions scale through the `--tempo` and `--duration-*` variables it sets. Reduced motion still wins.
+
+```tsx
+<MotionProvider tempo={1.5}>
+  <App />
+</MotionProvider>
+```
+
+## Reduced motion
+
+Under `prefers-reduced-motion: reduce`, CSS durations collapse to 150 ms (instant to 0), spring curves become plain ease, staggers and reveal distances become 0. Components read `usePrefersReducedMotion()` and swap movement for the `reduced` fade.

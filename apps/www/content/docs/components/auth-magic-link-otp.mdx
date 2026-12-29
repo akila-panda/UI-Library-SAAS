@@ -1,0 +1,61 @@
+---
+title: "Auth C: Magic Link / OTP"
+description: "Passwordless sign-in: email, then a one-time code or an emailed link. Single-input code field with autofill and paste, resend cooldown, inline errors."
+---
+
+<ComponentPreview name="auth-magic-link-otp" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/auth-magic-link-otp.json
+```
+
+Dependencies: `motion`, `react-hook-form`, `zod`. No backend is bundled: you send and verify the code.
+
+## Components used
+
+None. For a password form use Login + Signup.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| mode | "otp" \| "link" | "otp" |
+| onSendCode | `(email) => void \| Promise<void>` | — |
+| onVerify | `(code, email) => void \| Promise<void>` | — |
+| onSuccess | `(email) => void` | — |
+| length | number | 6 |
+| autoSubmit | boolean | true |
+| resendSeconds | number | 30 |
+| defaultEmail | string | "" |
+| brand / terms / success | ReactNode | — |
+| labels | `Partial<MagicLinkLabels>` | English |
+
+Throw from `onSendCode` or `onVerify` to show the message under the field. A failed verification clears the code and refocuses the input.
+
+## Examples
+
+```tsx
+import { MagicLinkOtp } from "@/components/blocks/auth-magic-link-otp";
+
+<MagicLinkOtp
+  onSendCode={(email) => api.sendCode(email)}
+  onVerify={(code, email) => api.verifyCode(email, code)}
+  onSuccess={() => router.push("/app")}
+/>
+
+<MagicLinkOtp mode="link" onSendCode={(email) => api.sendMagicLink(email)} />
+```
+
+## Accessibility
+
+The code is one real input with `autoComplete="one-time-code"` and a numeric keypad, so SMS autofill, paste and screen readers behave normally; the boxes are decorative. Errors are `role="alert"`; "message sent" and "resent" are announced politely. Focus moves to the code input (or to the heading in link mode) when a step opens. Digits always read left to right.
+
+## Reduced motion
+
+Steps and typed digits only fade (150 ms).
+
+## RTL
+
+Steps slide in the reading direction and mirror with `dir`; the code boxes stay left-to-right.

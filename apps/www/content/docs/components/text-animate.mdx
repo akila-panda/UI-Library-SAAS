@@ -1,0 +1,24 @@
+---
+title: Text Animate
+description: "Animate text per character, word or line with nine presets or your own variants."
+---
+
+<ComponentPreview name="text-animate" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/text-animate.json
+```
+
+## Animation
+
+- Splits by `char` (grouped per word so lines never break mid-word, emoji kept whole), `word` or `line`.
+- Each piece runs the preset (blur-up by default) for `pieceDuration` (400 ms) with a stagger of 20 ms per char, 40 ms per word or 80 ms per line, after `delay`.
+- `trigger`: `in-view` (default, once unless `once={false}`) or `mount`. Set `show={false}` to play the exit: pieces leave in reverse at half the stagger, faster than they entered.
+- `speed` multiplies playback and stacks with `ButtonsProvider tempo`. `onAnimationComplete` fires when the last piece lands.
+- Before hydration the text renders plainly, so it is readable without JavaScript. The full string is the accessible name; pieces are hidden from screen readers.
+
+## Reduced motion
+
+Every preset becomes a 150 ms fade with no stagger or movement.

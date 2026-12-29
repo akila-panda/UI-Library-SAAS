@@ -1,0 +1,48 @@
+---
+title: "Team C: Careers / jobs"
+description: Open roles grouped by team, with search and team filters.
+---
+
+<ComponentPreview name="careers-jobs" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/careers-jobs.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| jobs | `Job[]` | — |
+| title / description | ReactNode | — |
+| labels | `Partial<CareersLabels>` | English |
+| as | "h1"–"h4" | "h2" |
+| className | string | — |
+
+`Job`: `{ id, title, department, location, type?, remote?, href }`. Teams are taken from `department`.
+
+## Examples
+
+```tsx
+<CareersJobs
+  title="Join the team"
+  jobs={[
+    { id: "1", department: "Engineering", title: "Senior frontend engineer", location: "Berlin", type: "Full-time", remote: true, href: "/jobs/1" },
+  ]}
+  labels={{ results: (shown, total) => `${shown} von ${total} Stellen` }}
+/>
+```
+
+## Accessibility
+
+The search field has a label. Team filters are toggle buttons. A polite status line reports how many roles match. Each role is a single link.
+
+## Reduced motion
+
+Rows fade in without rising. The arrow does not nudge.
+
+## RTL
+
+Spacing follows the page direction and the arrow flips.

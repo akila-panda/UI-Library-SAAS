@@ -1,0 +1,48 @@
+---
+title: "Contact C: Booking"
+description: "Booking flow: pick a date, pick a time, enter details, get a confirmation with an .ics download."
+---
+
+<ComponentPreview name="contact-booking" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/contact-booking.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title / description | ReactNode | — |
+| host | \{ name, role? \} | — |
+| duration | number (minutes) | 30 |
+| getSlots | (date) => Slot[] \| Promise&lt;Slot[]> | working-hours slots |
+| availableWeekdays | number[] (0 = Sunday) | [1,2,3,4,5] |
+| dayStart / dayEnd | number (hours) | 9 / 17 |
+| minDate / maxDate | Date | today / — |
+| timeZone / locale / weekStartsOn | string / string / 0–6 | browser |
+| onBook | (booking) => Promise&lt;void \| string> | — |
+
+## Examples
+
+```tsx
+<Booking title="Product walkthrough" host={{ name: "Maya Khan" }}
+  getSlots={async (day) => (await api.slots(day)).map((s) => ({ start: s.iso, available: s.free }))}
+  onBook={async (b) => { const r = await api.book(b); if (!r.ok) return r.message; }} />
+```
+
+`onBook` is yours: resolve to confirm, return a string (or throw) to show an error on the details step. No backend is bundled.
+
+## Components used
+
+Date grid, slot list, details form and confirmation are built in, so the block installs on its own.
+
+## Accessibility
+
+The date grid is a roving-tabindex `grid` (arrows swapped in RTL, PageUp / PageDown by month, Home / End). Unavailable days and slots are disabled buttons. Each step moves focus to its heading and announces "Step n of 3" politely. Errors are `role="alert"`.
+
+## Reduced motion
+
+Step and month slides become a short fade, slots appear without staggering, the confirmation check fades in.

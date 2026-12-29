@@ -1,0 +1,57 @@
+---
+title: Blog Post
+description: Article page with reading progress, table of contents, tags, copy link, author card and related posts.
+---
+
+<ComponentPreview name="blog-post" layout="full" copyAll />
+
+## Usage
+
+```tsx
+import { BlogPost } from "@/components/pro/blog-post";
+
+<BlogPost
+  title="Designing motion"
+  date="2026-11-03"
+  author={{ name: "Maya Okafor", role: "Design engineer" }}
+  tags={["Motion"]}
+>
+  <h2>Start with purpose</h2>
+  <p>Body copy…</p>
+</BlogPost>
+```
+
+The table of contents is built from the body's `h2` and `h3` headings after mount. Pass `toc={false}` to hide it or an array to control it.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| `title` | `ReactNode` | required |
+| `excerpt` | `ReactNode` | none |
+| `category` | `string` | none |
+| `date` | `Date \| string \| number` | required |
+| `readingMinutes` | `number` | measured |
+| `author` | `{ name, role?, bio?, avatar? }` | required |
+| `cover` / `coverVisual` / `coverCaption` | image, node, node | none |
+| `toc` | `BlogTocItem[] \| false` | auto |
+| `tags` | `string[]` | none |
+| `shareUrl` | `string` | current URL |
+| `related` | `RelatedPost[]` | none |
+| `locale` | `string` | user locale |
+| `labels` | `Partial<BlogPostLabels>` | English |
+
+## Accessibility
+
+- One `h1`; the table of contents is a labelled `nav`, with `aria-current="location"` on the active link.
+- On small screens the table of contents is a `details` disclosure.
+- The copy-link result is announced politely.
+- The progress bar is decorative (`aria-hidden`).
+
+## Reduced motion
+
+The progress bar is not rendered and the header fades in without travel.
+
+## RTL
+
+Logical properties throughout; the progress bar fills from the right in RTL.

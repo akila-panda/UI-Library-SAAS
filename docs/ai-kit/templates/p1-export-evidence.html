@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selvedge · Every buyer answer, stitched to its proof</title>
+<meta name="description" content="Selvedge drafts replies to EU buyer questionnaires from a garment factory's own records, and sews every claim to the document behind it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* A compliance manager at a Katunayake garment factory, late afternoon, three buyer questionnaires open and the WRAP audit next week. */
+  --raw: oklch(0.235 0.07 266);
+  --rinse: oklch(0.285 0.075 264);
+  --mid: oklch(0.33 0.075 262);
+  --wash: oklch(0.385 0.07 258);
+  --background: var(--raw);
+  --foreground: oklch(0.96 0.012 265);
+  --muted-foreground: oklch(0.82 0.03 262);
+  --primary: oklch(0.74 0.14 58);
+  --primary-foreground: oklch(0.2 0.04 50);
+  --card: oklch(0.955 0.01 260);
+  --card-foreground: oklch(0.24 0.06 266);
+  --border: oklch(1 0 0 / 0.14);
+  --ring: oklch(0.8 0.14 62);
+  --reverse: oklch(0.84 0.035 255);
+  --selvedge-red: oklch(0.58 0.19 28);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --mono: 'Red Hat Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --stitch: 9px;
+  --z-threads: 2; --z-nav: 30;
+  --twill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75 0.06' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--raw); color: var(--foreground); font: 400 18px/1.55 var(--display); font-optical-sizing: auto; overflow-x: clip; }
+h1, h2, h3 { margin: 0; font-weight: 700; line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; font-stretch: 82%; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--ring); outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(18px, 3.4vw, 48px); }
+
+/* Denim panels: each section a lighter wash, joined by flat-felled seams */
+.panel { position: relative; background-color: var(--wash-c, var(--raw)); background-image: var(--twill), repeating-linear-gradient(118deg, oklch(1 0 0 / 0.04) 0 1px, transparent 1px 4px), repeating-linear-gradient(28deg, oklch(0 0 0 / 0.08) 0 1px, transparent 1px 5px); }
+.panel + .panel::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; height: 18px; z-index: 3; pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--primary) 0 60%, transparent 60%) 0 3px / 15px 2.5px repeat-x,
+    linear-gradient(90deg, var(--primary) 0 60%, transparent 60%) 7px 13px / 15px 2.5px repeat-x,
+    linear-gradient(to bottom, oklch(0 0 0 / 0.35), oklch(0 0 0 / 0) 40%, oklch(1 0 0 / 0.06) 50%, oklch(0 0 0 / 0) 60%, oklch(0 0 0 / 0.3));
+}
+
+/* Selvedge strip: the woven edge of the cloth, with its red ID line */
+.selv { position: sticky; top: 0; z-index: var(--z-nav); background: oklch(0.955 0.008 255); color: var(--card-foreground); box-shadow: 0 1px 0 oklch(0 0 0 / 0.2); }
+.selv::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; background: var(--selvedge-red); }
+.selv::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, oklch(0 0 0 / 0.035) 0 1px, transparent 1px 3px); pointer-events: none; }
+.selv .wrap { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 60px; padding-bottom: 6px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font: 700 22px/1 var(--display); font-stretch: 78%; letter-spacing: -0.01em; }
+.logo svg { width: 28px; height: 28px; }
+.selv nav { display: flex; align-items: center; gap: 4px; }
+.selv nav a { padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 15.5px; font-weight: 550; }
+.selv nav a:hover { background: oklch(0.24 0.06 266 / 0.07); }
+.selv nav a[aria-current="true"] { color: oklch(0.45 0.17 28); }
+.selv .btn { margin-left: 8px; }
+.needle { position: absolute; bottom: 2px; left: 0; width: 34px; height: 8px; transform: translateX(var(--nx, 0px)); transition: transform 0.25s linear; pointer-events: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 8px; border: 0; font-weight: 650; font-size: 16.5px; text-decoration: none; cursor: pointer; transition: transform 0.25s var(--ease), background-color 0.2s, box-shadow 0.2s; }
+.btn.copper { background: var(--primary); color: var(--primary-foreground); box-shadow: inset 0 0 0 1.5px oklch(0.6 0.13 55); }
+.btn.copper:hover { transform: translateY(-1px); background: oklch(0.78 0.14 62); }
+.btn.indigo { background: var(--card-foreground); color: var(--card); }
+.btn.indigo:hover { background: oklch(0.32 0.08 266); }
+.btn.ghost { background: transparent; color: var(--foreground); box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.4); }
+.btn.ghost:hover { background: oklch(1 0 0 / 0.07); }
+.btn.sm { min-height: 40px; padding: 0 15px; font-size: 15px; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* HERO */
+.hero { --wash-c: var(--raw); padding: clamp(36px, 5vw, 72px) 0 clamp(60px, 7vw, 100px); }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 20px clamp(24px, 4vw, 72px); align-items: end; }
+.hero h1 { font-size: clamp(3rem, 7.6vw, 6rem); }
+.hero h1 .sewn { position: relative; color: var(--primary); white-space: nowrap; }
+.hero h1 .sewn svg { position: absolute; left: -2%; bottom: -0.12em; width: 104%; height: 0.32em; overflow: visible; }
+.hero h1 .sewn path { stroke: var(--primary); stroke-width: 5; fill: none; stroke-linecap: round; stroke-dasharray: 14 10; }
+.hero-top p { margin: 0 0 22px; font-size: clamp(17.5px, 1.4vw, 20px); color: var(--muted-foreground); max-width: 44ch; }
+.doors { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.desk { position: relative; margin-top: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(250px, 0.75fr); gap: 28px clamp(24px, 3vw, 48px); align-items: start; }
+.threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: var(--z-threads); overflow: visible; }
+.threads path.th { fill: none; stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: var(--stitch) 6; opacity: 0.85; transition: opacity 0.25s; }
+.threads path.sh { fill: none; stroke: oklch(0 0 0 / 0.35); stroke-width: 3; stroke-linecap: round; stroke-dasharray: var(--stitch) 6; transform: translate(1px, 1.5px); }
+.threads path.th.hot { opacity: 1; stroke-width: 3.2; }
+.threads path.th.loose { stroke-dasharray: 5 7; opacity: 0.7; }
+
+/* Woven label holding the buyer question */
+.picker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.picker button { border: 0; padding: 8px 12px; border-radius: 6px; background: oklch(1 0 0 / 0.07); color: var(--muted-foreground); font: 500 14px/1.2 var(--mono); cursor: pointer; text-align: left; }
+.picker button:hover { background: oklch(1 0 0 / 0.12); color: var(--foreground); }
+.picker button[aria-pressed="true"] { background: var(--foreground); color: var(--card-foreground); }
+.label { position: relative; padding: 22px 26px 22px; background-color: var(--card); color: var(--card-foreground);
+  background-image: repeating-linear-gradient(0deg, oklch(0.24 0.06 266 / 0.05) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, oklch(0.24 0.06 266 / 0.035) 0 1px, transparent 1px 2px);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  box-shadow: 0 18px 30px -18px oklch(0 0 0 / 0.7); }
+.label::before, .label::after { content: ""; position: absolute; top: 10px; bottom: 10px; width: 3px; background: linear-gradient(to bottom, var(--primary) 0 60%, transparent 60%) 0 0 / 3px 12px repeat-y; }
+.label::before { left: 9px; } .label::after { right: 9px; }
+.label .from { display: flex; justify-content: space-between; gap: 10px; font: 500 13px/1.3 var(--mono); color: oklch(0.42 0.06 266); margin-bottom: 10px; }
+.label q { display: block; quotes: none; font: 600 clamp(19px, 1.65vw, 23px)/1.28 var(--display); letter-spacing: -0.01em; min-height: 4.2em; }
+.label q .caret { display: inline-block; width: 2px; height: 1em; background: currentColor; vertical-align: -0.12em; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+.answer h3 { font: 500 13.5px/1.3 var(--mono); letter-spacing: 0; color: var(--muted-foreground); display: flex; justify-content: space-between; gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.answer h3 b { color: var(--primary); font-weight: 600; }
+.answer p { margin: 0; font-size: clamp(19px, 1.55vw, 22px); line-height: 1.6; }
+.claim { cursor: pointer; border-radius: 3px; background-image: linear-gradient(90deg, var(--primary) 0 60%, transparent 60%); background-size: 9px 2px; background-repeat: repeat-x; background-position: 0 100%; padding-bottom: 2px; transition: background-color 0.2s; }
+.claim:hover, .claim.hot, .claim:focus-visible { background-color: oklch(0.74 0.14 58 / 0.16); outline: none; }
+.claim.gap { background-image: linear-gradient(90deg, oklch(0.82 0.03 262 / 0.6) 0 40%, transparent 40%); }
+.answer .note { margin-top: 18px; font-size: 15px; color: var(--muted-foreground); }
+.answer p.in { animation: rise 0.5s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Hang tags on a rail */
+.rail { position: relative; padding-top: 18px; }
+.rail::before { content: ""; position: absolute; left: -8px; right: -8px; top: 0; height: 6px; border-radius: 3px; background: linear-gradient(to bottom, oklch(0.86 0.02 250), oklch(0.6 0.02 250)); box-shadow: 0 3px 6px oklch(0 0 0 / 0.4); }
+.tags { display: grid; gap: 14px; }
+.tag { --len: 22px; position: relative; margin-top: var(--len); transform-origin: 50% calc(-1 * var(--len)); transition: transform 0.6s var(--ease); }
+.tag::before { content: ""; position: absolute; left: 50%; top: calc(-1 * var(--len)); width: 1.5px; height: calc(var(--len) + 10px); background: oklch(0.9 0.01 260); transform: translateX(-50%); }
+.tag .body { position: relative; padding: 22px 16px 14px; background: var(--card); color: var(--card-foreground); clip-path: polygon(18% 0, 82% 0, 100% 14px, 100% 100%, 0 100%, 0 14px); box-shadow: 0 12px 18px -12px oklch(0 0 0 / 0.8); }
+.tag .eye { position: absolute; left: 50%; top: 6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--raw); box-shadow: 0 0 0 2.5px var(--primary); }
+.tag b { display: block; font-size: 16px; line-height: 1.2; font-weight: 700; }
+.tag small { display: block; margin-top: 4px; font: 500 12.5px/1.35 var(--mono); color: oklch(0.4 0.05 266); }
+.tag.tug { animation: tug 0.9s var(--ease); }
+@keyframes tug { 0% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 55% { transform: rotate(3deg); } 80% { transform: rotate(-1deg); } 100% { transform: rotate(0); } }
+.tag.hot .body { box-shadow: inset 0 0 0 3px var(--primary), 0 12px 18px -12px oklch(0 0 0 / 0.8); }
+.tag.missing .body { background: transparent; color: var(--foreground); box-shadow: none; outline: 2px dashed oklch(1 0 0 / 0.45); outline-offset: -2px; clip-path: none; border-radius: 6px; }
+.tag.missing::before { opacity: 0; }
+.tag.missing small { color: var(--muted-foreground); }
+.tag.missing .btn { margin-top: 12px; width: 100%; }
+.tag.in { animation: drop 0.7s var(--ease) both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-18px) rotate(-6deg); } }
+
+/* RAIL SECTION */
+.sec { padding: clamp(80px, 9vw, 128px) 0; }
+.sec h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); max-width: 16ch; }
+.sec .lede { margin: 20px 0 0; font-size: clamp(17.5px, 1.4vw, 20px); color: var(--muted-foreground); max-width: 56ch; }
+.r2 { --wash-c: var(--rinse); }
+.r2 .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 0; padding: 9px 14px; border-radius: 999px; background: oklch(1 0 0 / 0.08); color: var(--foreground); font-weight: 600; font-size: 15px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.longrail { position: relative; margin-top: 48px; padding-top: 22px; }
+.longrail::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; border-radius: 4px; background: linear-gradient(to bottom, oklch(0.88 0.02 250), oklch(0.58 0.02 250)); box-shadow: 0 4px 8px oklch(0 0 0 / 0.45); }
+.hangers { display: flex; gap: 18px; overflow-x: auto; padding: 0 2px 28px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--primary) transparent; }
+.hangers .tag { flex: 0 0 210px; scroll-snap-align: start; }
+.hangers .tag:nth-child(3n+1) { --len: 18px; } .hangers .tag:nth-child(3n+2) { --len: 40px; } .hangers .tag:nth-child(3n) { --len: 28px; }
+.hangers .tag:hover { transform: rotate(-3deg); }
+.hangers .tag .body { min-height: 150px; display: flex; flex-direction: column; }
+.hangers .tag .cat { font: 600 11.5px/1 var(--mono); color: oklch(0.45 0.13 55); margin-bottom: 8px; letter-spacing: 0.02em; }
+.hangers .tag .exp { margin-top: auto; padding-top: 10px; font: 500 12.5px/1.3 var(--mono); color: oklch(0.4 0.05 266); }
+.hangers .tag.soon .exp { color: oklch(0.47 0.15 40); font-weight: 600; }
+.hangers .tag.soon .body { clip-path: polygon(18% 0, 82% 0, 100% 14px, 100% 92%, 94% 100%, 86% 95%, 76% 100%, 64% 96%, 52% 100%, 40% 95%, 28% 100%, 16% 96%, 6% 100%, 0 93%, 0 14px); }
+.hangers .tag[hidden] { display: none; }
+.railnote { display: flex; flex-wrap: wrap; gap: 8px 28px; font: 500 14px/1.4 var(--mono); color: var(--muted-foreground); }
+.railnote b { color: var(--primary); font-weight: 600; }
+
+/* LOOSE THREADS */
+.r3 { --wash-c: var(--mid); }
+.loose { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 32px clamp(28px, 5vw, 80px); align-items: start; }
+.lthreads { margin: 40px 0 0; padding: 0; list-style: none; display: grid; }
+.lthreads li { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--border); }
+.lthreads li:first-child { border-top: 1px solid var(--border); }
+.lthreads svg { width: 64px; height: 64px; overflow: visible; }
+.lthreads svg path { fill: none; stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 7 6; transition: d 0.8s var(--ease); }
+.lthreads li.sewn svg path { d: path("M2 32 C 22 32, 42 32, 62 32"); stroke-dasharray: 9 6; }
+.lthreads b { display: block; font-size: 18.5px; line-height: 1.25; }
+.lthreads small { display: block; margin-top: 4px; font: 500 13.5px/1.4 var(--mono); color: var(--muted-foreground); }
+.lthreads li.sewn small { color: var(--primary); }
+.wa { position: sticky; top: 100px; padding: 18px; border-radius: 18px; background: oklch(0.2 0.03 160); box-shadow: 0 30px 50px -30px oklch(0 0 0 / 0.8); max-width: 420px; justify-self: end; width: 100%; }
+.wa header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid oklch(1 0 0 / 0.1); font-size: 15px; }
+.wa header i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: oklch(0.45 0.08 200); font-style: normal; font-weight: 700; }
+.wa header small { display: block; color: oklch(0.8 0.03 160); font-size: 13px; }
+.wa .msgs { display: grid; gap: 8px; padding: 14px 0 4px; min-height: 220px; align-content: end; }
+.bub { max-width: 86%; padding: 9px 12px 20px; border-radius: 10px; font-size: 15px; line-height: 1.4; position: relative; animation: rise 0.4s var(--ease) both; }
+.bub time { position: absolute; right: 9px; bottom: 4px; font: 500 11px/1 var(--mono); opacity: 0.8; }
+.bub.out { justify-self: end; background: oklch(0.4 0.08 160); }
+.bub.in { justify-self: start; background: oklch(0.3 0.02 160); }
+.bub.file { display: flex; gap: 10px; align-items: center; }
+.bub.file span { width: 34px; height: 40px; flex: none; border-radius: 4px; background: oklch(0.5 0.17 28); display: grid; place-items: center; font: 700 10px/1 var(--mono); }
+
+/* TWO SEAMS */
+.r4 { --wash-c: var(--wash); }
+.seams { margin-top: 56px; display: grid; gap: 44px; }
+.seam h3 { font-size: clamp(1.4rem, 2.3vw, 2rem); letter-spacing: -0.015em; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.seam h3 span { font: 500 14px/1.3 var(--mono); color: var(--muted-foreground); letter-spacing: 0; }
+.seam .line { position: relative; margin-top: 18px; height: 34px; }
+.seam .line svg { width: 100%; height: 34px; display: block; overflow: visible; }
+.seam .line path { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 11 8; }
+.seam .line .bg { stroke: oklch(1 0 0 / 0.12); stroke-dasharray: 3 8; }
+.seam.before .line path.fg { stroke: oklch(0.86 0.03 262); }
+.seam .ticks { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; font: 500 13px/1.35 var(--mono); color: var(--muted-foreground); }
+.seam .ticks span { flex: 1; }
+.seam .ticks span + span { text-align: center; } .seam .ticks span:last-child { text-align: right; }
+.sewon .line path.fg { clip-path: inset(0 100% 0 0); }
+.sewon.go .line path.fg { animation: sew 2.2s var(--ease) forwards; }
+.seam.after .ticks { width: max(14%, 300px); }
+.seam.after .ticks span:nth-child(2) { display: none; }
+@keyframes sew { to { clip-path: inset(0 0 0 0); } }
+.quotes { margin-top: 80px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 5vw, 80px); }
+.quotes figure { margin: 0; }
+.quotes .was { font: 500 13.5px/1.4 var(--mono); color: var(--muted-foreground); margin: 0 0 10px; }
+.quotes blockquote { margin: 0; font: 600 clamp(1.3rem, 2vw, 1.75rem)/1.25 var(--display); letter-spacing: -0.012em; }
+.quotes figcaption { margin-top: 14px; font-size: 15.5px; color: var(--muted-foreground); }
+.quotes figcaption b { color: var(--foreground); }
+
+/* PRICE: sewn-in care labels */
+.r5 { --wash-c: oklch(0.42 0.065 255); }
+.labels { margin-top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.care { position: relative; padding: 30px 28px 26px; background-color: var(--card); color: var(--card-foreground); background-image: repeating-linear-gradient(0deg, oklch(0.24 0.06 266 / 0.045) 0 1px, transparent 1px 3px); box-shadow: 0 24px 36px -24px oklch(0 0 0 / 0.75); }
+.care::before { content: ""; position: absolute; left: 12px; right: 12px; top: 10px; height: 3px; background: linear-gradient(90deg, var(--primary) 0 60%, transparent 60%) 0 0 / 12px 3px repeat-x; }
+.care.feature { transform: translateY(-14px) rotate(-1deg); }
+.care h3 { font-size: 26px; letter-spacing: -0.015em; }
+.care .amt { margin: 16px 0 4px; font: 700 46px/1 var(--display); font-stretch: 80%; letter-spacing: -0.02em; }
+.care .amt small { font: 500 15px/1 var(--mono); letter-spacing: 0; color: oklch(0.42 0.06 266); }
+.care p { margin: 8px 0 0; font-size: 15.5px; }
+.care .symbols { display: flex; gap: 10px; margin: 18px 0 14px; padding: 14px 0; border-top: 1px solid oklch(0.24 0.06 266 / 0.15); border-bottom: 1px solid oklch(0.24 0.06 266 / 0.15); }
+.care .symbols svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+.care ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 15.5px; }
+.care ul li { display: grid; grid-template-columns: 22px 1fr; }
+.care ul li::before { content: "✓"; color: oklch(0.48 0.13 55); font-weight: 700; }
+.care .btn { width: 100%; margin-top: 20px; }
+.care .made { margin-top: 16px; font: 500 12px/1.4 var(--mono); color: oklch(0.42 0.06 266); text-align: center; }
+.legend { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14.5px; color: oklch(0.94 0.02 260); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.legend svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+
+.faq { margin-top: 96px; display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 16px clamp(28px, 5vw, 80px); }
+.faq h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.faq details { border-bottom: 1px solid oklch(1 0 0 / 0.2); }
+.faq summary { list-style: none; display: flex; justify-content: space-between; gap: 18px; padding: 18px 0; font-weight: 650; font-size: 18px; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 18px; height: 18px; margin-top: 4px; background: linear-gradient(var(--primary), var(--primary)) center / 100% 2.5px no-repeat, linear-gradient(var(--primary), var(--primary)) center / 2.5px 100% no-repeat; transition: transform 0.35s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; max-width: 62ch; color: oklch(0.95 0.015 260); }
+
+/* FOOTER: the inside of the jeans */
+.inside { position: relative; background-color: var(--reverse); color: var(--card-foreground); background-image: var(--twill), repeating-linear-gradient(62deg, oklch(0.24 0.06 266 / 0.07) 0 1px, transparent 1px 4px); padding: 96px 0 40px; }
+.inside::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26px; background: linear-gradient(to bottom, oklch(0.5 0.07 258), transparent); }
+.inside .seamrow { position: absolute; left: 0; right: 0; top: 34px; height: 16px; background: linear-gradient(90deg, oklch(0.6 0.12 55) 0 55%, transparent 55%) 0 0 / 15px 2.5px repeat-x, linear-gradient(90deg, oklch(0.6 0.12 55) 0 55%, transparent 55%) 7px 11px / 15px 2.5px repeat-x; }
+.inside .big { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 28px 60px; align-items: end; }
+.inside h2 { font-size: clamp(2.6rem, 6vw, 5.2rem); }
+.inside p { font-size: 18px; max-width: 46ch; margin: 0 0 20px; }
+.inside .demo { display: flex; gap: 8px; flex-wrap: wrap; }
+.inside input { flex: 1 1 220px; min-height: 48px; padding: 0 14px; border-radius: 8px; border: 1.5px solid oklch(0.24 0.06 266 / 0.35); background: oklch(0.97 0.006 255); font-size: 16px; color: var(--card-foreground); }
+.inside input::placeholder { color: oklch(0.45 0.04 266); }
+.inside .msg { margin: 10px 0 0; font: 500 14px/1.4 var(--mono); min-height: 1.4em; }
+.inside .msg.err { color: oklch(0.45 0.18 28); }
+.inside .msg.ok { color: oklch(0.36 0.1 160); }
+.inside .base { margin-top: 80px; padding-top: 22px; border-top: 1px solid oklch(0.24 0.06 266 / 0.2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 40px; font-size: 15px; }
+.inside .base nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.inside .base a { text-decoration: none; } .inside .base a:hover { text-decoration: underline; }
+.inside .wash { font: 500 12.5px/1.6 var(--mono); }
+
+@media (max-width: 1100px) {
+  .desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .desk .rail { grid-column: 1 / -1; }
+  .desk .tags { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .labels { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  .care.feature { transform: none; }
+}
+@media (max-width: 860px) {
+  .selv nav a:not(.btn) { display: none; }
+  .hero-top, .loose, .quotes, .faq, .inside .big { grid-template-columns: minmax(0, 1fr); }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .wa { position: relative; top: 0; justify-self: stretch; max-width: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .hero h1 .sewn { white-space: normal; }
+  .desk .tags { grid-template-columns: minmax(0, 1fr); }
+  .lthreads li { grid-template-columns: 44px minmax(0, 1fr); }
+  .lthreads svg { width: 44px; }
+  .lthreads li .btn { grid-column: 2; justify-self: start; }
+  .seam .ticks span:nth-child(2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .sewon .line path.fg { clip-path: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="selv">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Selvedge, home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="5" fill="oklch(0.24 0.06 266)"/><path d="M7 21c3-9 11-5 14-14" stroke="oklch(0.74 0.14 58)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3.5 3" fill="none"/><circle cx="21" cy="7" r="2.2" fill="oklch(0.96 0.01 260)"/></svg>
+      Selvedge
+    </a>
+    <nav aria-label="Main" data-ui="NavigationMenu|navigation-menu">
+      <a href="#rail">Evidence</a>
+      <a href="#loose">Gaps</a>
+      <a href="#time">Time saved</a>
+      <a href="#price">Price</a>
+      <a class="btn indigo sm" href="#demo" data-ui="Button|button">Book a demo</a>
+    </nav>
+    <svg class="needle" id="needle" viewBox="0 0 34 8" aria-hidden="true"><path d="M1 4h26" stroke="oklch(0.45 0.02 250)" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="29" cy="4" rx="4" ry="2.2" fill="none" stroke="oklch(0.45 0.02 250)" stroke-width="1.4"/></svg>
+  </div>
+</header>
+
+<main>
+  <section class="panel hero" id="top" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="hero-top">
+        <h1 id="h1">Every buyer answer, <span class="sewn">stitched to proof.<svg viewBox="0 0 400 20" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C 120 4, 260 18, 396 8"/></svg></span></h1>
+        <div>
+          <p>Selvedge drafts replies to EU buyer questionnaires from your factory's own records. Every claim is sewn to the document behind it, so nothing goes out that you can't show.</p>
+          <div class="doors"><a class="btn copper" href="#demo" data-ui="Button|button">Book a 20-minute demo</a><a class="btn ghost" href="#rail">See the evidence rail</a></div>
+        </div>
+      </div>
+
+      <div class="desk" id="desk">
+        <svg class="threads" id="threads" aria-hidden="true"></svg>
+        <div>
+          <div class="picker" role="group" aria-label="Pick a buyer question" data-ui="ToggleGroup|toggle-group">
+            <button type="button" aria-pressed="true" data-q="0">Nordvik · Energy</button>
+            <button type="button" aria-pressed="false" data-q="1">Maison Arlo · Overtime</button>
+            <button type="button" aria-pressed="false" data-q="2">Brennan · Chemicals</button>
+          </div>
+          <div class="label" data-ui="Card|card">
+            <div class="from"><span id="qFrom">Nordvik Outdoor, Sweden</span><span id="qSec">Environment</span></div>
+            <q id="qText"></q>
+          </div>
+        </div>
+        <div class="answer" aria-live="polite">
+          <h3><span>Draft reply · Lanka Weave Apparel</span><b id="aStat">0 of 3 stitched</b></h3>
+          <p id="aText"></p>
+          <p class="note">Tap an underlined claim to follow its thread.</p>
+        </div>
+        <div class="rail" aria-label="Evidence behind this reply">
+          <div class="tags" id="tags"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel sec r2" id="rail" aria-labelledby="h-rail">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2 id="h-rail">Your evidence, hung where you can see it.</h2>
+          <p class="lede">Selvedge reads the records you already keep: payroll exports, meter readings, audit reports, chemical inventories. Each one hangs on the rail with its source and expiry date. Frayed tags need renewing soon.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Filter evidence" data-ui="ToggleGroup|toggle-group">
+          <button type="button" aria-pressed="true" data-c="all">All</button>
+          <button type="button" aria-pressed="false" data-c="Social">Social</button>
+          <button type="button" aria-pressed="false" data-c="Environment">Environment</button>
+          <button type="button" aria-pressed="false" data-c="Chemicals">Chemicals</button>
+          <button type="button" aria-pressed="false" data-c="Certificates">Certificates</button>
+        </div>
+      </div>
+      <div class="longrail">
+        <div class="hangers" id="hangers" tabindex="0" aria-label="Evidence rail, scroll sideways" data-ui="ScrollArea|scroll-area"></div>
+      </div>
+      <p class="railnote"><span><b>64</b> records on this factory's rail</span><span><b>3</b> renew within 60 days</span><span>Kept in Singapore · readable only by your team</span></p>
+    </div>
+  </section>
+
+  <section class="panel sec r3" id="loose" aria-labelledby="h-loose">
+    <div class="wrap loose">
+      <div>
+        <h2 id="h-loose">A missing record shows up as a loose thread.</h2>
+        <p class="lede">Selvedge never writes a claim it can't back. When a record is missing, it asks the person who has it on WhatsApp, and sews it in when they reply.</p>
+        <ul class="lthreads" id="lthreads">
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M2 32 C 22 30, 30 44, 26 56"/></svg><div><b>Wastewater test, second half of 2026</b><small>Ask Ruwan, Environment, Health &amp; Safety</small></div><button class="btn copper sm" type="button" data-i="0">Ask on WhatsApp</button></li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M2 32 C 18 26, 28 40, 22 52"/></svg><div><b>Fire drill record, November</b><small>Ask Nadeesha, Admin</small></div><button class="btn copper sm" type="button" data-i="1">Ask on WhatsApp</button></li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M2 32 C 24 34, 32 46, 24 58"/></svg><div><b>Grievance log, July to September</b><small>Ask Kasun, Human Resources</small></div><button class="btn copper sm" type="button" data-i="2">Ask on WhatsApp</button></li>
+        </ul>
+      </div>
+      <div class="wa" aria-live="polite" data-ui="Card|card">
+        <header><i id="waAv">R</i><div><span id="waName">Ruwan Perera</span><small id="waRole">Environment, Health &amp; Safety · online</small></div></header>
+        <div class="msgs" id="msgs"><div class="bub in">Pick a loose thread and Selvedge will write the ask for you.<time>9:41</time></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel sec r4" id="time" aria-labelledby="h-time">
+    <div class="wrap">
+      <h2 id="h-time">Three weeks of chasing, sewn into two days.</h2>
+      <p class="lede">Measured across 14 questionnaires at two Sri Lankan apparel exporters in our pilot, from the buyer's email to the reply being sent.</p>
+      <div class="seams">
+        <div class="seam before sewon">
+          <h3>Before <span>about 3 weeks · 6 people · spreadsheets and email</span></h3>
+          <div class="line"><svg viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="M4 17 H996"/><path class="fg" d="M4 17 C 160 4, 300 30, 480 17 S 820 6, 996 17"/></svg></div>
+          <div class="ticks"><span>Buyer email arrives</span><span>Chasing HR, EHS, admin</span><span>Sent, mostly from memory</span></div>
+        </div>
+        <div class="seam after sewon">
+          <h3>With Selvedge <span>2 days · 1 person · every claim cited</span></h3>
+          <div class="line"><svg viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path class="bg" d="M4 17 H996"/><path class="fg" d="M4 17 C 40 8, 70 26, 140 17"/></svg></div>
+          <div class="ticks"><span>Paste the questions</span><span></span><span>Review and send</span></div>
+        </div>
+      </div>
+      <div class="quotes">
+        <figure>
+          <p class="was">Was worried: “The buyer will catch one wrong number and stop trusting us.”</p>
+          <blockquote>“Now I click any sentence and the buyer gets the meter photo with it. Nordvik stopped sending follow-up questions.”</blockquote>
+          <figcaption><b>Dilini Jayasekara</b>, compliance manager, knitwear exporter in Katunayake, 1,100 workers</figcaption>
+        </figure>
+        <figure>
+          <p class="was">Was worried: “Our records are scattered across five departments.”</p>
+          <blockquote>“It found most of it in files we already had. The loose threads told us exactly who to ask for the rest.”</blockquote>
+          <figcaption><b>Mohamed Rifkhan</b>, sustainability lead, woven garments in Biyagama, 2 factories</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel sec r5" id="price" aria-labelledby="h-price">
+    <div class="wrap">
+      <h2 id="h-price">Priced per factory. Read the label.</h2>
+      <div class="labels">
+        <article class="care" data-ui="Card|card">
+          <h3>One factory</h3>
+          <p class="amt">$240<small> /month</small></p>
+          <p>For a single site answering a few buyers a year.</p>
+          <div class="symbols" aria-hidden="true">
+            <svg viewBox="0 0 30 30"><path d="M4 9h22l-3 15H7z"/><path d="M9 15c2-2 4 2 6 0s4 2 6 0"/></svg>
+            <svg viewBox="0 0 30 30"><path d="M15 4 27 25H3z"/></svg>
+            <svg viewBox="0 0 30 30"><rect x="5" y="5" width="20" height="20"/><circle cx="15" cy="15" r="7"/></svg>
+          </div>
+          <ul><li>Unlimited questionnaires</li><li>Evidence rail for 1 site</li><li>WhatsApp asks for 10 staff</li></ul>
+          <a class="btn indigo" href="#demo" data-ui="Button|button">Start with one</a>
+          <p class="made">Made in Colombo · cancel any month</p>
+        </article>
+        <article class="care feature" data-ui="Card|card">
+          <h3>Group</h3>
+          <p class="amt">$590<small> /month</small></p>
+          <p>Up to four factories sharing one evidence library.</p>
+          <div class="symbols" aria-hidden="true">
+            <svg viewBox="0 0 30 30"><path d="M4 9h22l-3 15H7z"/><path d="M9 15c2-2 4 2 6 0s4 2 6 0"/></svg>
+            <svg viewBox="0 0 30 30"><path d="M15 4 27 25H3z"/></svg>
+            <svg viewBox="0 0 30 30"><rect x="5" y="5" width="20" height="20"/><circle cx="15" cy="15" r="7"/></svg>
+            <svg viewBox="0 0 30 30"><path d="M5 22h20M8 22V12l7-5 7 5v10"/></svg>
+          </div>
+          <ul><li>Everything in One factory</li><li>Shared answers across sites</li><li>Buyer portal uploads</li><li>Unlimited WhatsApp asks</li></ul>
+          <a class="btn copper" href="#demo" data-ui="Button|button">Book a demo</a>
+          <p class="made">Most exporters with 2–4 sites pick this</p>
+        </article>
+        <article class="care" data-ui="Card|card">
+          <h3>Mill</h3>
+          <p class="amt">Ask<small> per group</small></p>
+          <p>Five or more factories, or your own buyer templates.</p>
+          <div class="symbols" aria-hidden="true">
+            <svg viewBox="0 0 30 30"><path d="M5 22h20M8 22V12l7-5 7 5v10"/></svg>
+            <svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="10"/><path d="M15 9v6l4 3"/></svg>
+          </div>
+          <ul><li>Everything in Group</li><li>Single sign-on</li><li>A named onboarding lead</li></ul>
+          <a class="btn indigo" href="#demo">Talk to us</a>
+          <p class="made">Annual contract · priced in USD or LKR</p>
+        </article>
+      </div>
+      <div class="legend" aria-label="What the symbols mean">
+        <span><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 9h22l-3 15H7z"/><path d="M9 15c2-2 4 2 6 0s4 2 6 0"/></svg>Drafts from your records</span>
+        <span><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 4 27 25H3z"/></svg>Cites every claim</span>
+        <span><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="5" y="5" width="20" height="20"/><circle cx="15" cy="15" r="7"/></svg>Expiry reminders</span>
+        <span><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 22h20M8 22V12l7-5 7 5v10"/></svg>Several sites</span>
+        <span><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="10"/><path d="M15 9v6l4 3"/></svg>Priority support</span>
+      </div>
+
+      <div class="faq">
+        <h3>Asked on the factory floor</h3>
+        <div data-ui="Accordion|accordion">
+          <details><summary>Does Selvedge make up answers?</summary><p>No. A sentence only appears in a draft if a record backs it. Anything without a record shows as a loose thread for you to fill or remove.</p></details>
+          <details><summary>Which questionnaires does it handle?</summary><p>Buyer spreadsheets, Higg-style facility questions, and portal forms you paste in. It keeps your past answers so the same question gets the same reply.</p></details>
+          <details><summary>Do we need to upload everything first?</summary><p>No. Start with the files you have for one buyer. The rail fills as you answer, and expiry reminders start once a certificate is on it.</p></details>
+          <details><summary>Who can see our records?</summary><p>Only people you invite. Buyers see the documents you attach to a reply, nothing else. Data is stored in Singapore and you can export or delete it any time.</p></details>
+          <details><summary>Does it work in Sinhala and Tamil?</summary><p>WhatsApp asks go out in the staff member's language. Replies to buyers are drafted in English, French or German.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="inside" id="demo" aria-labelledby="h-demo">
+  <span class="seamrow" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="big">
+      <div>
+        <h2 id="h-demo">Turn it inside out before your buyer does.</h2>
+      </div>
+      <div>
+        <p>Send us one questionnaire you're working on. In a 20-minute call we'll draft it from sample records and show you every thread.</p>
+        <form class="demo" id="demoForm" novalidate data-ui="Form|form">
+          <label for="dEmail" style="position:absolute;left:-9999px">Work email</label>
+          <input id="dEmail" type="email" autocomplete="email" placeholder="you@yourfactory.lk" data-ui="Input|input">
+          <button class="btn indigo" type="submit">Book the call</button>
+        </form>
+        <p class="msg" id="dMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="base">
+      <div class="wash">SELVEDGE (PVT) LTD · 42 Dharmapala Mawatha, Colombo 3<br>Wash inside out · do not invent claims · keep every receipt</div>
+      <nav aria-label="Footer"><a href="#privacy">Privacy</a><a href="#security">Security</a><a href="#terms">Terms</a><a href="mailto:hello@selvedge.example">hello@selvedge.example</a></nav>
+    </div>
+  </div>
+</footer>
+
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Buyer questions, answers and the evidence each claim is sewn to */
+  const Q = [
+    { from: 'Nordvik Outdoor, Sweden', sec: 'Environment',
+      q: 'What share of your electricity came from renewable sources in 2025, and how is it measured?',
+      a: [['In 2025, ', 0], ['38% of our electricity came from our 1.2 MW rooftop solar array', 'solar'], ['. The rest came from the national grid, ', 0], ['shown on twelve monthly Ceylon Electricity Board bills', 'ceb'], ['. ', 0], ['Both figures are read monthly from the inverter and the utility meter', 'meter'], ['.', 0]],
+      t: { solar: ['Solar generation log', 'Inverter export · Jan–Dec 2025'], ceb: ['Electricity bills', 'CEB statements · 12 files'], meter: ['Meter reading sheet', 'Signed monthly · maintenance lead'] } },
+    { from: 'Maison Arlo, France', sec: 'Social',
+      q: 'How are overtime hours controlled, and did any worker exceed 60 hours in a week in the last year?',
+      a: [['', 0], ['Overtime is voluntary and approved by line supervisors in the time system', 'pol'], ['. ', 0], ['In the last 52 weeks, no worker went over 60 hours; the highest was 57.5', 'pay'], ['. ', 0], ['Our latest WRAP audit found no overtime issues', 'wrap'], ['.', 0]],
+      t: { pol: ['Overtime policy v4', 'Signed by HR director · 2024'], pay: ['Payroll export', '52 weeks · peak 57.5 h'], wrap: ['WRAP audit report', 'March 2026 · Platinum'] } },
+    { from: 'Brennan & Co, United Kingdom', sec: 'Chemicals',
+      q: 'Confirm your wet processing meets the ZDHC chemical list, and share your latest wastewater test.',
+      a: [['', 0], ['All 46 chemicals used in washing are listed on the ZDHC Gateway as conforming', 'inv'], ['. ', 0], ['Our latest wastewater test is attached', 'gap'], [', and ', 0], ['our effluent plant runs under a Central Environmental Authority licence', 'cea'], ['.', 0]],
+      t: { inv: ['Chemical inventory', 'ZDHC Gateway export · Nov 2026'], gap: null, cea: ['Environmental licence', 'CEA · renews in 23 days'] } }
+  ];
+
+  const desk = $('desk'), svg = $('threads'), qText = $('qText'), aText = $('aText'), tagsEl = $('tags');
+  let typing = 0, fixed = false, activeK = null;
+
+  function render(i) {
+    const d = Q[i];
+    $('qFrom').textContent = d.from; $('qSec').textContent = d.sec;
+    clearInterval(typing);
+    if (reduce) qText.textContent = d.q;
+    else { let n = 0; qText.innerHTML = '<span class="caret"></span>'; typing = setInterval(() => { n += 2; qText.innerHTML = d.q.slice(0, n) + (n < d.q.length ? '<span class="caret"></span>' : ''); if (n >= d.q.length) clearInterval(typing); }, 18); }
+    aText.classList.remove('in'); void aText.offsetWidth; aText.classList.add('in');
+    aText.innerHTML = d.a.map(([t, k]) => k ? `<span class="claim${k === 'gap' && !fixed ? ' gap' : ''}" tabindex="0" role="button" data-k="${k}">${t}</span>` : t).join('');
+    activeK = null;
+    tagsEl.innerHTML = Object.entries(d.t).map(([k, v], n) => {
+      if (!v && !fixed) return `<div class="tag missing in" data-k="${k}" style="--len:${18 + n * 10}px;animation-delay:${n * 120}ms"><div class="body"><b>Missing: wastewater test</b><small>None since April 2026. ZDHC asks for one every six months.</small><button class="btn copper sm" type="button" id="fixBtn">Ask Ruwan on WhatsApp</button></div></div>`;
+      const [b, s] = v || ['Wastewater test', 'Received from Ruwan · today'];
+      return `<div class="tag in" data-k="${k}" style="--len:${18 + n * 10}px;animation-delay:${n * 120}ms"><div class="body"><span class="eye"></span><b>${b}</b><small>${s}</small></div></div>`;
+    }).join('');
+    const fb = $('fixBtn');
+    if (fb) fb.addEventListener('click', () => { fb.disabled = true; fb.textContent = 'Asked · waiting for reply'; setTimeout(() => { fixed = true; render(2); }, reduce ? 200 : 1400); });
+    const total = d.a.filter(x => x[1]).length, done = total - (i === 2 && !fixed ? 1 : 0);
+    $('aStat').textContent = `${done} of ${total} stitched`;
+    aText.querySelectorAll('.claim').forEach(c => {
+      const hot = on => { aText.querySelectorAll('.claim').forEach(x => x.classList.toggle('hot', on && x === c)); tagsEl.querySelectorAll('.tag').forEach(t => t.classList.toggle('hot', on && t.dataset.k === c.dataset.k)); svg.querySelectorAll('.th').forEach(p => p.classList.toggle('hot', on && p.dataset.k === c.dataset.k)); };
+      c.addEventListener('mouseenter', () => hot(true)); c.addEventListener('mouseleave', () => hot(false));
+      c.addEventListener('focus', () => hot(true)); c.addEventListener('blur', () => hot(false));
+      const tug = () => { activeK = c.dataset.k; sew(false); const t = tagsEl.querySelector(`.tag[data-k="${c.dataset.k}"]`); if (t) { t.classList.remove('tug', 'in'); void t.offsetWidth; t.classList.add('tug'); } };
+      c.addEventListener('click', tug); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tug(); } });
+    });
+    setTimeout(() => sew(true), reduce ? 0 : 420);
+  }
+
+  /* Draw a stitched thread from each claim to its tag's eyelet */
+  function sew(animate) {
+    const D = desk.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${D.width} ${D.height}`);
+    let out = '';
+    aText.querySelectorAll('.claim').forEach(c => {
+      const rects = c.getClientRects(); const r = rects[rects.length - 1]; if (!r) return;
+      const A = aText.getBoundingClientRect(), wide = A.right < tagsEl.getBoundingClientRect().left - 10;
+      if (!wide && c.dataset.k !== activeK) return;
+      const x1 = wide ? A.right - D.left + 14 : r.right - D.left, y1 = wide ? r.top + r.height / 2 - D.top : r.bottom - D.top - 2;
+      const tag = tagsEl.querySelector(`.tag[data-k="${c.dataset.k}"]`);
+      const loose = !tag || tag.classList.contains('missing');
+      let d;
+      if (loose) d = `M${x1} ${y1} c 10 26, -18 40, -6 62 s 18 18, 4 30`;
+      else {
+        const e = (wide ? tag.querySelector('.body') : tag.querySelector('.eye')).getBoundingClientRect();
+        const x2 = wide ? e.left - D.left + 2 : e.left + e.width / 2 - D.left, y2 = wide ? e.top + 34 - D.top : e.top + e.height / 2 - D.top;
+        const dx = x2 - x1, dy = y2 - y1;
+        d = wide ? `M${x1} ${y1} C ${x1 + dx * 0.6} ${y1}, ${x2 - dx * 0.6} ${y2}, ${x2} ${y2}` : Math.abs(dx) > Math.abs(dy) ? `M${x1} ${y1} C ${x1 + dx * 0.45} ${y1 + 40}, ${x2 - dx * 0.35} ${y2 - 50}, ${x2} ${y2}` : `M${x1} ${y1} C ${x1 + 30} ${y1 + dy * 0.5}, ${x2 - 30} ${y2 - dy * 0.5}, ${x2} ${y2}`;
+      }
+      if (wide) out += `<circle cx="${x1}" cy="${y1}" r="3.5" fill="oklch(0.74 0.14 58)"/>`;
+      out += `<path class="sh" d="${d}"/><path class="th${loose ? ' loose' : ''}" data-k="${c.dataset.k}" d="${d}"/>`;
+    });
+    svg.innerHTML = out;
+    if (animate && !reduce) svg.querySelectorAll('path').forEach((p, n) => {
+      const delay = Math.floor(n / 2) * 260;
+      p.animate([{ clipPath: `inset(0 100% 0 0)` }, { clipPath: 'inset(0 0 0 0)' }], { duration: 900, delay, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'backwards' });
+    });
+  }
+  document.querySelectorAll('.picker button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.picker button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(+b.dataset.q); }));
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => sew(false), 120); });
+  if (document.fonts) document.fonts.ready.then(() => sew(false));
+
+  /* The evidence rail */
+  const R = [
+    ['Social', 'Payroll export', 'Monthly · 1,100 workers', 'Updated weekly'],
+    ['Environment', 'Solar generation log', 'Inverter export', 'Updated monthly'],
+    ['Certificates', 'WRAP certificate', 'Platinum · Katunayake', 'Valid to Mar 2027'],
+    ['Chemicals', 'Chemical inventory', 'ZDHC Gateway · 46 items', 'Updated Nov 2026'],
+    ['Social', 'Overtime policy v4', 'Signed by HR director', 'Review due 2027'],
+    ['Environment', 'Environmental licence', 'Central Environmental Authority', 'Renews in 23 days', 1],
+    ['Certificates', 'OEKO-TEX Standard 100', 'Class II · knit fabrics', 'Renews in 41 days', 1],
+    ['Environment', 'Water meter readings', 'Two borewells · monthly', 'Updated monthly'],
+    ['Social', 'Fire safety certificate', 'Fire service department', 'Valid to Aug 2027'],
+    ['Chemicals', 'Safety data sheets', '46 chemicals · English', 'Complete'],
+    ['Certificates', 'ISO 14001', 'Environmental management', 'Renews in 58 days', 1],
+    ['Social', 'Grievance committee minutes', 'Monthly · signed', 'Updated Oct 2026']
+  ];
+  $('hangers').innerHTML = R.map(([c, b, s, e, soon]) => `<div class="tag${soon ? ' soon' : ''}" data-c="${c}"><div class="body"><span class="eye"></span><span class="cat">${c}</span><b>${b}</b><small>${s}</small><span class="exp">${e}</span></div></div>`).join('');
+  document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('#hangers .tag').forEach(t => { t.hidden = b.dataset.c !== 'all' && t.dataset.c !== b.dataset.c; if (!t.hidden && !reduce) { t.classList.remove('tug'); void t.offsetWidth; t.classList.add('tug'); } });
+  }));
+
+  /* Loose threads get sewn by WhatsApp */
+  const ASK = [
+    ['R', 'Ruwan Perera', 'Environment, Health &amp; Safety', 'Hi Ruwan, Brennan &amp; Co need our latest wastewater test for the ZDHC question. Do we have one after April?', 'Yes, the lab sent it last week. Here it is.', 'Wastewater_test_Nov2026.pdf'],
+    ['N', 'Nadeesha Silva', 'Admin', 'Hi Nadeesha, could you share the November fire drill record? A buyer is asking for it.', 'Sending now, signed by the fire warden.', 'Fire_drill_Nov.pdf'],
+    ['K', 'Kasun Fernando', 'Human Resources', 'Hi Kasun, we need the grievance log for July to September for Maison Arlo.', 'Here you go. Two cases, both closed.', 'Grievance_log_Q3.xlsx']
+  ];
+  const msgs = $('msgs'), now = () => new Date().toTimeString().slice(0, 5);
+  document.querySelectorAll('#lthreads .btn').forEach(b => b.addEventListener('click', () => {
+    const [av, name, role, ask, reply, file] = ASK[+b.dataset.i], li = b.closest('li');
+    $('waAv').textContent = av; $('waName').textContent = name; $('waRole').innerHTML = role + ' · online';
+    msgs.innerHTML = `<div class="bub out">${ask}<time>${now()}</time></div>`;
+    b.disabled = true; b.textContent = 'Asked';
+    setTimeout(() => {
+      msgs.insertAdjacentHTML('beforeend', `<div class="bub in">${reply}<time>${now()}</time></div><div class="bub in file"><span>${file.split('.').pop().toUpperCase()}</span>${file}<time>${now()}</time></div>`);
+      li.classList.add('sewn'); li.querySelector('small').textContent = `Sewn in · received from ${name.split(' ')[0]}`; b.textContent = 'Sewn in';
+    }, reduce ? 100 : 1500);
+  }));
+
+  /* Seams sew in when reached */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('go'); io.unobserve(e.target); } }), { threshold: 0.5 });
+  document.querySelectorAll('.sewon').forEach(s => io.observe(s));
+
+  /* Needle follows scroll along the selvedge; nav marks the current panel */
+  const needle = $('needle'), links = [...document.querySelectorAll('.selv nav a[href^="#"]:not(.btn)')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  let raf = 0;
+  addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+    const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    needle.style.setProperty('--nx', (p * (needle.parentElement.clientWidth - 34)) + 'px');
+    let c = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.4) c = i; });
+    links.forEach((a, i) => a.setAttribute('aria-current', i === c));
+  }); }, { passive: true });
+
+  $('demoForm').addEventListener('submit', e => {
+    e.preventDefault(); const v = $('dEmail').value.trim(), m = $('dMsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { m.textContent = 'That email looks incomplete. Check it and try again.'; m.className = 'msg err'; $('dEmail').focus(); return; }
+    m.textContent = `Booked. A calendar link is on its way to ${v}.`; m.className = 'msg ok';
+  });
+
+  render(0);
+})();
+</script>
+</body>
+</html>

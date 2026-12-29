@@ -1,0 +1,8 @@
+{
+  "name": "hero-mesh-dashboard",
+  "title": "Hero: Gradient Mesh + Dashboard",
+  "description": "Hero over a slowly drifting gradient mesh with a perspective dashboard mock and a floating card. Loops pause off-screen.",
+  "category": "pro",
+  "tags": ["hero", "gradient", "mesh", "dashboard", "pro"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

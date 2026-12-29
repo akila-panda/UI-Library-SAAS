@@ -7,7 +7,7 @@
       "name": "motion-tokens",
       "type": "registry:lib",
       "title": "Motion Tokens",
-      "description": "Shared durations, easings, springs and reduced-motion values used by every component.",
+      "description": "Motion tokens v2: intent easings, feedback and scroll curves, spatial and effect springs, component presets, CSS spring curves, and a --tempo variable that scales every duration.",
       "files": [
         {
           "path": "packages/shared/src/motion.ts",
@@ -17,25 +17,49 @@
       ],
       "cssVars": {
         "theme": {
-          "duration-instant": "100ms",
-          "duration-fast": "150ms",
-          "duration-base": "250ms",
-          "duration-slow": "400ms",
-          "duration-hero": "700ms",
+          "duration-instant": "calc(100ms / var(--tempo, 1))",
+          "duration-fast": "calc(150ms / var(--tempo, 1))",
+          "duration-base": "calc(250ms / var(--tempo, 1))",
+          "duration-slow": "calc(400ms / var(--tempo, 1))",
+          "duration-hero": "calc(700ms / var(--tempo, 1))",
           "ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
           "ease-enter": "cubic-bezier(0, 0, 0.2, 1)",
           "ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
-          "stagger-base": "40ms",
+          "ease-emphasis": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          "ease-emphasis-enter": "cubic-bezier(0.05, 0.7, 0.1, 1)",
+          "ease-emphasis-exit": "cubic-bezier(0.3, 0, 0.8, 0.15)",
+          "ease-confirm": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+          "ease-reject": "cubic-bezier(0.36, 0, 0.66, -0.56)",
+          "ease-long-press": "cubic-bezier(0.3, 0, 0.7, 0.4)",
+          "ease-scrub": "cubic-bezier(0.45, 0, 0.55, 1)",
+          "ease-spring-snappy": "linear(0, 0.043, 0.14, 0.258, 0.376, 0.487, 0.584, 0.667, 0.736, 0.793, 0.838, 0.874, 0.903, 0.925, 0.943, 0.956, 0.967, 0.975, 0.981, 0.986, 0.989, 0.992, 0.994, 0.995, 1)",
+          "ease-spring-gentle": "linear(0, 0.044, 0.148, 0.276, 0.409, 0.533, 0.642, 0.734, 0.808, 0.866, 0.911, 0.943, 0.967, 0.983, 0.993, 1, 1.004, 1.006, 1.006, 1.006, 1.006, 1.005, 1.004, 1.003, 1)",
+          "ease-spring-playful": "linear(0, 0.046, 0.156, 0.298, 0.447, 0.589, 0.713, 0.816, 0.897, 0.957, 0.999, 1.025, 1.04, 1.045, 1.045, 1.041, 1.035, 1.028, 1.022, 1.016, 1.01, 1.006, 1.003, 1.001, 1)",
+          "duration-spring-snappy": "calc(375ms / var(--tempo, 1))",
+          "duration-spring-gentle": "calc(625ms / var(--tempo, 1))",
+          "duration-spring-playful": "calc(750ms / var(--tempo, 1))",
+          "stagger-base": "calc(40ms / var(--tempo, 1))",
           "distance-reveal": "14px"
         }
       },
       "css": {
+        "@layer tokens": {
+          ":root": {
+            "--tempo": "1"
+          }
+        },
         "@media (prefers-reduced-motion: reduce)": {
           ":root": {
             "--duration-instant": "0ms",
             "--duration-base": "150ms",
             "--duration-slow": "150ms",
             "--duration-hero": "150ms",
+            "--duration-spring-snappy": "150ms",
+            "--duration-spring-gentle": "150ms",
+            "--duration-spring-playful": "150ms",
+            "--ease-spring-snappy": "ease",
+            "--ease-spring-gentle": "ease",
+            "--ease-spring-playful": "ease",
             "--stagger-base": "0ms",
             "--distance-reveal": "0px"
           }
@@ -62,10 +86,10 @@
       ]
     },
     {
-      "name": "magnetic-button",
+      "name": "animated-button",
       "type": "registry:ui",
-      "title": "Magnetic Button",
-      "description": "Button and wrapper that spring toward the cursor, with press and loading states.",
+      "title": "Animated Button",
+      "description": "The core button: twenty skins, loading, success and error states, async actions, hold to confirm, ripple and burst click effects, and icons.",
       "dependencies": [
         "motion",
         "@radix-ui/react-slot",
@@ -79,13 +103,397 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/magnetic-button/index.tsx",
+          "path": "packages/react/src/buttons/animated-button/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/animated-button.tsx"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "state-buttons",
+      "type": "registry:ui",
+      "title": "State Buttons",
+      "description": "Nineteen stateful buttons on Animated Button, from copy and like to upload, subscribe and undo-delete.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button",
+        "@ui-library/click-effect-buttons"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/buttons/state-buttons/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/state-buttons.tsx"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "hold-buttons",
+      "type": "registry:ui",
+      "title": "Hold Buttons",
+      "description": "Press-and-hold and slide-to-confirm buttons, plus a useHold hook.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button",
+        "@ui-library/state-buttons"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/buttons/hold-buttons/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/hold-buttons.tsx"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "click-effect-buttons",
+      "type": "registry:ui",
+      "title": "Click Effect Buttons",
+      "description": "Buttons that play ripple, ring, shockwave, burst, sparkles, confetti, float or jelly where clicked.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/buttons/click-effect-buttons/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/click-effect-buttons.tsx"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "icon-buttons",
+      "type": "registry:ui",
+      "title": "Icon Buttons",
+      "description": "Buttons with animated icons: arrow, external, expand, spin, menu, theme, play/pause, copy, disclosure.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/buttons/icon-buttons/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/icon-buttons.tsx"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "flip-button",
+      "type": "registry:ui",
+      "title": "Flip Button",
+      "description": "A button that flips over on hover or focus to reveal its back face, from any side.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/buttons/flip-button/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/flip-button.tsx"
+        }
+      ],
+      "categories": [
+        "buttons"
+      ]
+    },
+    {
+      "name": "text-animate",
+      "type": "registry:ui",
+      "title": "Text Animate",
+      "description": "Animate text per character, word or line with nine presets or your own variants.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/text/text-animate/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/text-animate.tsx"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "text-effects",
+      "type": "registry:ui",
+      "title": "Text Effects",
+      "description": "Sixteen text effects: typewriter, scramble, shimmer, highlight, line reveal, rolling, hover wave, velocity marquee, glitch, circular, proximity, outline fill, spotlight, fancy links, media text, scroll reveal.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/text/text-effects/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/text-effects.tsx"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "name": "kinetic-text",
+      "type": "registry:ui",
+      "title": "Kinetic Text",
+      "description": "Fourteen display-type effects: variable weight, odometer, split-flap, tracking reveal, sliced, repel, stroke draw, distort, pixel reveal, echo, fit-to-width, 3D scroll lines, text on a path, footer wordmark.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/text/kinetic-text/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/kinetic-text.tsx"
+        }
+      ],
+      "categories": [
+        "text"
+      ]
+    },
+    {
+      "type": "registry:ui",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "categories": [
+        "backgrounds"
+      ],
+      "name": "background",
+      "title": "Background",
+      "description": "Shell for animated section backgrounds: layers, fade masks, pointer tracking, quality, pause off-screen.",
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/backgrounds/background/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/background.tsx"
+        }
+      ]
+    },
+    {
+      "type": "registry:ui",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "categories": [
+        "backgrounds"
+      ],
+      "name": "background-layers",
+      "title": "Background Layers",
+      "description": "Sixteen layers: grids, meteors, particles, starfield, noise, mesh, spotlight, beams, rays, ripple, guide lines, halftone, WebGL fluid gradient, AI glow.",
+      "registryDependencies": [
+        "utils",
+        "@ui-library/hooks",
+        "@ui-library/background"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/backgrounds/background-layers/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/background-layers.tsx"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "Card primitive: skins, pointer interactions, loading/empty/error states, live flash, slots.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge",
+        "@radix-ui/react-slot"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/cards/card/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/card.tsx"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "stat-cards",
+      "type": "registry:ui",
+      "title": "Stat Cards",
+      "description": "KPI, breakdown, goal ring, comparison, balance, payout, threshold and stat group cards.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/card",
+        "@ui-library/kinetic-text"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/cards/stat-cards/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/stat-cards.tsx"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "card-effects",
+      "type": "registry:ui",
+      "title": "Card Effects",
+      "description": "Holo tilt, flip, expandable, reveal, swipe stack, payment, pricing and feature cards.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/card",
+        "@ui-library/kinetic-text"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/cards/card-effects/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/card-effects.tsx"
+        }
+      ],
+      "categories": [
+        "cards"
+      ]
+    },
+    {
+      "name": "magnetic-button",
+      "type": "registry:ui",
+      "title": "Magnetic Button",
+      "description": "AnimatedButton plus a magnetic pull toward the cursor, optional 3D tilt and a pointer highlight. Also a Magnetic wrapper for any element.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/buttons/magnetic-button/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/magnetic-button.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "buttons"
       ]
     },
     {
@@ -131,13 +539,13 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/aurora-background/index.tsx",
+          "path": "packages/react/src/backgrounds/aurora-background/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/aurora-background.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "backgrounds"
       ]
     },
     {
@@ -157,13 +565,13 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/bento-grid/index.tsx",
+          "path": "packages/react/src/cards/bento-grid/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/bento-grid.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "cards"
       ]
     },
     {
@@ -234,13 +642,13 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/wavy-background/index.tsx",
+          "path": "packages/react/src/backgrounds/wavy-background/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/wavy-background.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "backgrounds"
       ]
     },
     {
@@ -312,13 +720,13 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/border-beam/index.tsx",
+          "path": "packages/react/src/cards/border-beam/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/border-beam.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "cards"
       ]
     },
     {
@@ -365,13 +773,13 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/sparkles/index.tsx",
+          "path": "packages/react/src/backgrounds/sparkles/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/sparkles.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "backgrounds"
       ]
     },
     {
@@ -443,13 +851,13 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/animated-beam/index.tsx",
+          "path": "packages/react/src/backgrounds/animated-beam/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/animated-beam.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "backgrounds"
       ]
     },
     {
@@ -468,13 +876,13 @@
       ],
       "files": [
         {
-          "path": "packages/react/src/landing/dot-pattern/index.tsx",
+          "path": "packages/react/src/backgrounds/dot-pattern/index.tsx",
           "type": "registry:ui",
           "target": "components/ui/dot-pattern.tsx"
         }
       ],
       "categories": [
-        "landing"
+        "backgrounds"
       ]
     },
     {
@@ -1022,6 +1430,1939 @@
         }
       ],
       "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "field",
+      "type": "registry:ui",
+      "title": "Field & Form",
+      "description": "Field wrapper with reward-early, punish-late validation, async checks, an error summary, drafts, an unsaved-changes guard and opt-in haptic and sound feedback.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/forms/field/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/field.tsx"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "inputs",
+      "type": "registry:ui",
+      "title": "Inputs",
+      "description": "TextField (floating label, prefix, suffix, clear, count), autosizing Textarea, PasswordField, OtpField and TagsInput, in eight skins.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button",
+        "@ui-library/field"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/forms/inputs/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/inputs.tsx"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "controls",
+      "type": "registry:ui",
+      "title": "Selection Controls",
+      "description": "Checkbox, RadioGroup, Switch, Slider, SegmentedControl, ToggleGroup, Rating and ColorPicker, all on native inputs.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/hooks",
+        "@ui-library/animated-button",
+        "@ui-library/field"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/forms/controls/index.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/controls.tsx"
+        }
+      ],
+      "categories": [
+        "forms"
+      ]
+    },
+    {
+      "name": "footer",
+      "type": "registry:block",
+      "title": "Footer",
+      "description": "4-column or minimal footer with newsletter, socials and a language switcher.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/footer/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/footer.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "cta",
+      "type": "registry:block",
+      "title": "CTA",
+      "description": "Banner or card call-to-action with a dot or wave backdrop and a magnetic button.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/cta/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/cta.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "logo-cloud",
+      "type": "registry:block",
+      "title": "Logo Cloud",
+      "description": "Logo grid or pausable marquee, grayscale until hovered.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/logo-cloud/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/logo-cloud.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "waitlist",
+      "type": "registry:block",
+      "title": "Newsletter / Waitlist",
+      "description": "Email sign-up as an inline card or a full page, with validation, a rolling counter and confetti on success.",
+      "dependencies": [
+        "motion",
+        "react-hook-form",
+        "zod",
+        "canvas-confetti",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "devDependencies": [
+        "@types/canvas-confetti"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/waitlist/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/waitlist.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "comparison",
+      "type": "registry:block",
+      "title": "Comparison Table",
+      "description": "Feature comparison as us-vs-them or a plan matrix, with check and cross icons and a sticky header.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/comparison/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/comparison.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "stats",
+      "type": "registry:block",
+      "title": "Stats",
+      "description": "Stats section with count-up numbers and trend badges, as an open row or as cards.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/stats/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/stats.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "auth",
+      "type": "registry:block",
+      "title": "Login + Signup",
+      "description": "Login and signup page with OAuth buttons, validation and a password strength meter. Card or split-screen layout.",
+      "dependencies": [
+        "motion",
+        "react-hook-form",
+        "zod",
+        "@hookform/resolvers",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pages/auth/index.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/auth.tsx"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "settings",
+      "type": "registry:block",
+      "title": "Settings Page",
+      "description": "Settings page with profile, account and notification tabs, in a tab-bar or sidebar layout. Includes avatar, password and delete-account flows.",
+      "dependencies": [
+        "motion",
+        "react-hook-form",
+        "zod",
+        "@hookform/resolvers",
+        "@radix-ui/react-tabs",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "dialog"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pages/settings/index.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/settings.tsx"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "contact",
+      "type": "registry:block",
+      "title": "Contact Form",
+      "description": "Validated contact section with a form beside contact details or a map. Honeypot, success state and no backend bundled.",
+      "dependencies": [
+        "motion",
+        "react-hook-form",
+        "zod",
+        "@hookform/resolvers",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/contact/index.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/contact.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "changelog",
+      "type": "registry:block",
+      "title": "Changelog",
+      "description": "Release notes as a timeline or cards, with version badges, change-type chips and a type filter.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pages/changelog/index.tsx",
+          "type": "registry:block",
+          "target": "components/pages/changelog.tsx"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "dashboard",
+      "type": "registry:block",
+      "title": "Dashboard Overview",
+      "description": "Analytics and SaaS-admin overview page: KPI cards, a trend or bar chart, a donut or activity feed, and a data table.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pages/dashboard/index.tsx",
+          "type": "registry:block",
+          "target": "components/pages/dashboard.tsx"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "error",
+      "type": "registry:block",
+      "title": "404 / Error",
+      "description": "404 and 500 pages with a dotted background, gradient status code and clear actions.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pages/error/index.tsx",
+          "type": "registry:block",
+          "target": "components/pages/error.tsx"
+        }
+      ],
+      "categories": [
+        "pages"
+      ]
+    },
+    {
+      "name": "team",
+      "type": "registry:block",
+      "title": "Team",
+      "description": "Team section as a responsive grid or an auto-scrolling carousel, with social links revealed on hover or focus.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/marquee"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/sections/team/index.tsx",
+          "type": "registry:block",
+          "target": "components/sections/team.tsx"
+        }
+      ],
+      "categories": [
+        "sections"
+      ]
+    },
+    {
+      "name": "logo-cloud-logos-stats",
+      "type": "registry:ui",
+      "title": "Logo Cloud C: Logos and stats",
+      "description": "Logo grid that goes from greyscale to colour on hover, with a stats strip that counts up when scrolled into view.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/logo-cloud/logos-stats/index.tsx",
+          "type": "registry:ui",
+          "target": "components/pro/logo-cloud-logos-stats.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "cta-gradient-border-card",
+      "type": "registry:ui",
+      "title": "CTA E: Gradient-border card",
+      "description": "Call-to-action card framed by a conic gradient border that turns on hover or in a loop. Static under reduced motion.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/cta/gradient-border-card/index.tsx",
+          "type": "registry:ui",
+          "target": "components/pro/cta-gradient-border-card.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "pro-faq-searchable",
+      "type": "registry:block",
+      "title": "FAQ C: Searchable",
+      "description": "FAQ with a live search box that filters and ranks questions, highlights matches and announces the result count.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-accordion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/faq/searchable/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pro-faq-searchable.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "pro-faq-categorised",
+      "type": "registry:block",
+      "title": "FAQ D: Categorised",
+      "description": "FAQ grouped into categories with an animated tab list, per-category counts and an optional All tab.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-accordion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/faq/categorised/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pro-faq-categorised.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "features-sticky-story",
+      "type": "registry:block",
+      "title": "Features D",
+      "description": " Sticky Scroll Story",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/features/sticky-story/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/features-sticky-story.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "features-tabs-screenshots",
+      "type": "registry:block",
+      "title": "Features C",
+      "description": " Tabs + Screenshots",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/features/tabs-screenshots/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/features-tabs-screenshots.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "pro-footer-mega",
+      "type": "registry:block",
+      "title": "Footer C: Mega footer",
+      "description": "Large footer with brand block, newsletter, up to five link columns that collapse into disclosures on mobile, socials, status pill and locale switcher.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/footer/mega/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pro-footer-mega.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "features-alternating-rows",
+      "type": "registry:block",
+      "title": "Features E: Alternating Rows",
+      "description": "Feature rows that alternate copy and visual left to right, stacking on mobile. Reveals once on scroll; visible without JavaScript.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/features/alternating-rows/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/features-alternating-rows.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "features"
+      ]
+    },
+    {
+      "name": "features-timeline",
+      "type": "registry:block",
+      "title": "Features F: Feature Timeline",
+      "description": "Vertical timeline of steps or capabilities; the line fills down to each marker as it is reached. Side or alternating layout.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/features/timeline/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/features-timeline.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "features"
+      ]
+    },
+    {
+      "name": "hero-waitlist",
+      "type": "registry:block",
+      "title": "Hero: Waitlist",
+      "description": "Hero with an email waitlist form, validation, a success state, a live count and an avatar stack.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/number-ticker"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/hero/waitlist/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/hero-waitlist.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "hero"
+      ]
+    },
+    {
+      "name": "hero-video-background",
+      "type": "registry:block",
+      "title": "Hero: Video Background",
+      "description": "Full-bleed muted looping video behind the hero copy, with a contrast scrim, pause control and off-screen handling.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/magnetic-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/hero/video-background/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/hero-video-background.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "hero"
+      ]
+    },
+    {
+      "name": "hero-mesh-dashboard",
+      "type": "registry:block",
+      "title": "Hero: Gradient Mesh + Dashboard",
+      "description": "Hero over a slowly drifting gradient mesh with a perspective dashboard mock and a floating card.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/magnetic-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/hero/mesh-dashboard/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/hero-mesh-dashboard.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "hero"
+      ]
+    },
+    {
+      "name": "hero-integrations-hub",
+      "type": "registry:block",
+      "title": "Hero: Integrations Hub",
+      "description": "Hero with your logo in the middle of an integrations ring, linked by Animated Beams that pause off-screen and on demand.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/animated-beam",
+        "@ui-library/magnetic-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/hero/integrations-hub/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/hero-integrations-hub.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "hero"
+      ]
+    },
+    {
+      "name": "logo-cloud-beam-hub",
+      "type": "registry:block",
+      "title": "Logo Cloud: Animated Beam Hub",
+      "description": "Logo cloud as a flow: source logos beam into your logo, which beams out to destination logos.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/animated-beam"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/logo-cloud/beam-hub/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/logo-cloud-beam-hub.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "logo-cloud"
+      ]
+    },
+    {
+      "name": "pricing-enterprise",
+      "type": "registry:block",
+      "title": "Pricing: Enterprise / Contact Sales",
+      "description": "Enterprise section with benefits, trust badges and a validated contact-sales form with a success state.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/border-beam"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/pricing/enterprise/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pricing-enterprise.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pricing"
+      ]
+    },
+    {
+      "name": "pricing-seat-calculator",
+      "type": "registry:block",
+      "title": "Pricing: Per-seat Calculator",
+      "description": "Per-seat pricing calculator with plans, seat stepper and slider, volume discounts, billing switch and live total.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/border-beam",
+        "@ui-library/number-ticker"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/pricing/seat-calculator/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pricing-seat-calculator.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pricing"
+      ]
+    },
+    {
+      "name": "pricing-usage-slider",
+      "type": "registry:block",
+      "title": "Pricing: Usage Slider",
+      "description": "Pricing card with a usage slider, ticking monthly price, unit cost and a contact-sales tier.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/border-beam",
+        "@ui-library/number-ticker"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/pricing/usage-slider/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pricing-usage-slider.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pricing"
+      ]
+    },
+    {
+      "name": "testimonials-video",
+      "type": "registry:block",
+      "title": "Testimonials: Video",
+      "description": "Video testimonial cards that play inline with native controls and captions, one at a time.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/testimonials/video/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/testimonials-video.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "testimonials"
+      ]
+    },
+    {
+      "name": "testimonials-quote-carousel",
+      "type": "registry:block",
+      "title": "Testimonials: Single-quote Carousel",
+      "description": "One large quote at a time with direction-aware transitions, arrows, dots, keyboard control and optional auto-advance.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/testimonials/quote-carousel/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/testimonials-quote-carousel.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "testimonials"
+      ]
+    },
+    {
+      "name": "cta-app-download",
+      "type": "registry:block",
+      "title": "CTA: App Download",
+      "description": "Call-to-action with store buttons, an optional QR code and rating beside a phone mock.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/cta/app-download/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/cta-app-download.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "cta"
+      ]
+    },
+    {
+      "name": "cta-split-image",
+      "type": "registry:block",
+      "title": "CTA: Split + Image",
+      "description": "Call-to-action card with copy and actions beside a photo, on a neutral or brand surface.",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens",
+        "@ui-library/magnetic-button"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/cta/split-image/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/cta-split-image.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "cta"
+      ]
+    },
+    {
+      "name": "social-post-wall",
+      "type": "registry:block",
+      "title": "Testimonials E: Social-post wall",
+      "description": "Masonry wall of social-post testimonials with source filters and Show more.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/testimonials/social-post-wall/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/social-post-wall.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "testimonials"
+      ]
+    },
+    {
+      "name": "auth-onboarding",
+      "type": "registry:block",
+      "title": "Auth D: Multi-step onboarding",
+      "description": "Four-step onboarding: account, workspace, goals and team invites, with per-step validation and a finish screen.",
+      "dependencies": [
+        "motion",
+        "react-hook-form",
+        "zod",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/auth/onboarding/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/auth-onboarding.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "contact-booking",
+      "type": "registry:block",
+      "title": "Contact C: Booking",
+      "description": "Booking flow: pick a date, pick a time, enter details, get a confirmation with an .ics download.",
+      "dependencies": [
+        "motion",
+        "date-fns",
+        "react-hook-form",
+        "zod",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/contact/booking/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/contact-booking.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "bento-showcase",
+      "type": "registry:block",
+      "title": "Bento Product Showcase",
+      "description": "Section header and a bento grid of product tiles in five sizes, with a pointer spotlight and optional tile links.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/premium/bento-showcase/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/bento-showcase.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "integrations-directory",
+      "type": "registry:block",
+      "title": "Integrations Directory",
+      "description": "Searchable, filterable grid of integration cards with connect and disconnect.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/premium/integrations-directory/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/integrations-directory.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "blog-post",
+      "type": "registry:block",
+      "title": "Blog Post",
+      "description": "Article page with progress bar, auto table of contents with scroll-spy, tags, copy link, author card and related posts.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/premium/blog-post/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/blog-post.tsx"
+        }
+      ]
+    },
+    {
+      "name": "public-roadmap",
+      "type": "registry:block",
+      "title": "Changelog C: Public roadmap",
+      "description": "Public roadmap in status columns with tag filters and one-click voting.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/changelog/public-roadmap/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/public-roadmap.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "changelog"
+      ]
+    },
+    {
+      "name": "about-page",
+      "type": "registry:block",
+      "title": "About Page",
+      "description": "Complete About page: intro, key numbers, mission, values, milestones, team and a closing call to action. Every part is optional, copy is yours, content reveals on scroll.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/pages/about/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/about-page.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pages"
+      ]
+    },
+    {
+      "name": "dashboard-crm",
+      "type": "registry:block",
+      "title": "Dashboard D: CRM",
+      "description": "CRM dashboard with KPI cards, a drag-and-drop pipeline board, a searchable deal list and an activity feed.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/dashboard/crm/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/dashboard-crm.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "dashboard-fintech-overview",
+      "type": "registry:block",
+      "title": "Dashboard E: Fintech Overview",
+      "description": "Money overview: counting total balance, account cards with sparklines, cash flow bars, spending split and recent transactions. No chart library.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/dashboard/fintech-overview/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/dashboard-fintech-overview.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "dashboard"
+      ]
+    },
+    {
+      "name": "product-tour",
+      "type": "registry:block",
+      "title": "Product tour",
+      "description": "Guided in-app tour: a spotlight that glides between elements with a step card, progress and keyboard control.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/product-tour/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/product-tour.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "security-trust",
+      "type": "registry:block",
+      "title": "Security & Trust",
+      "description": "Section for compliance badges, security practices and key facts. Status is always written out, content reveals on scroll, and nothing is claimed by default.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/sections/security-trust/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/security-trust.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "blog-index",
+      "type": "registry:block",
+      "title": "Blog Index",
+      "description": "Article listing with an optional featured post, category filter and Load more. Whole-card links with one real link per post, announced result count and focus handling.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge",
+        "tw-animate-css"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/sections/blog-index/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/blog-index.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "auth-magic-link-otp",
+      "type": "registry:block",
+      "title": "Auth C: Magic Link / OTP",
+      "description": "Passwordless sign-in: email, then a one-time code or an emailed link. Single-input code field with autofill and paste, resend cooldown, inline errors.",
+      "dependencies": [
+        "motion",
+        "react-hook-form",
+        "zod",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/auth/magic-link-otp/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/auth-magic-link-otp.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "auth"
+      ]
+    },
+    {
+      "name": "waitlist-countdown",
+      "type": "registry:block",
+      "title": "Waitlist C: Countdown Launch",
+      "description": "Launch teaser with a live countdown and an email capture. Digits roll as they change, the clock pauses off-screen, and the block swaps to a live state at zero.",
+      "dependencies": [
+        "motion",
+        "react-hook-form",
+        "zod",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/waitlist/countdown/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/waitlist-countdown.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "waitlist"
+      ]
+    },
+    {
+      "name": "pro-settings-team",
+      "type": "registry:block",
+      "title": "Settings D: Team members",
+      "description": "Team settings with an invite form, seat counter, per-member role select, pending invites and a confirmed remove flow.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-alert-dialog",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/settings/team/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pro-settings-team.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pages"
+      ]
+    },
+    {
+      "name": "pro-settings-billing",
+      "type": "registry:block",
+      "title": "Settings C: Billing",
+      "description": "Billing settings with current plan, usage meters, payment method, invoice table and a confirmed cancel flow.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-alert-dialog",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/settings/billing/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pro-settings-billing.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pages"
+      ]
+    },
+    {
+      "name": "settings-api-keys",
+      "type": "registry:block",
+      "title": "Settings F",
+      "description": " API Keys",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/settings/api-keys/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/settings-api-keys.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "settings"
+      ]
+    },
+    {
+      "name": "settings-notifications",
+      "type": "registry:block",
+      "title": "Settings E",
+      "description": " Notifications",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/settings/notifications/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/settings-notifications.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "settings"
+      ]
+    },
+    {
+      "name": "metric-bento",
+      "type": "registry:block",
+      "title": "Stats C: Metric bento",
+      "description": "Bento grid of metric tiles with count-up numbers, change chips and bar, line or segment visuals.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/stats/metric-bento/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/metric-bento.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "stats"
+      ]
+    },
+    {
+      "name": "collapsible-matrix",
+      "type": "registry:block",
+      "title": "Comparison C: Collapsible feature matrix",
+      "description": "Plan comparison table with collapsible feature groups, sticky plan header and expand-all.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/comparison/collapsible-matrix/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/collapsible-matrix.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "comparison"
+      ]
+    },
+    {
+      "name": "pro-product-detail",
+      "type": "registry:block",
+      "title": "Product detail page",
+      "description": "Product detail page: image gallery with zoom, swatch and size options, quantity stepper, add-to-cart with states, accordion details and a mobile sticky buy bar.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-accordion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/product-detail/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pro-product-detail.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "sections"
+      ]
+    },
+    {
+      "name": "pro-dashboard-ecommerce",
+      "type": "registry:block",
+      "title": "Dashboard C: E-commerce admin",
+      "description": "E-commerce admin overview: KPI cards with count-up and sparklines, interactive revenue chart with range switch, filterable orders, top products and low-stock alerts.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/dashboard/ecommerce/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/pro-dashboard-ecommerce.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pages"
+      ]
+    },
+    {
+      "name": "empty-states",
+      "type": "registry:block",
+      "title": "Empty States Pack",
+      "description": "Seven illustrated empty and edge states: no results, no data, inbox zero, error, offline, no permission and first run.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/premium/empty-states/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/empty-states.tsx"
+        }
+      ]
+    },
+    {
+      "name": "maintenance-page",
+      "type": "registry:block",
+      "title": "Error C: Maintenance page",
+      "description": "Maintenance page with an expected end time, a progress checklist and a notify-me form.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/error/maintenance-page/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/maintenance-page.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "error"
+      ]
+    },
+    {
+      "name": "kanban-board",
+      "type": "registry:block",
+      "title": "Kanban board",
+      "description": "Kanban board with drag and drop, keyboard moves, a column menu on every card and animated moves.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/kanban/kanban-board/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/kanban-board.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "kanban"
+      ]
+    },
+    {
+      "name": "careers-jobs",
+      "type": "registry:block",
+      "title": "Team C: Careers / jobs",
+      "description": "Open roles grouped by team, with search and team filters.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/team/careers-jobs/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/careers-jobs.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "team"
+      ]
+    },
+    {
+      "name": "inbox",
+      "type": "registry:block",
+      "title": "Inbox",
+      "description": "Three-pane mail app with folders, search, star, archive, delete and a reading pane.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/premium/inbox/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/inbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "onboarding-checklist",
+      "type": "registry:block",
+      "title": "Onboarding checklist",
+      "description": "Onboarding checklist card with segmented progress, a next step, actions and a done state.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/onboarding/onboarding-checklist/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/onboarding-checklist.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "onboarding"
+      ]
+    },
+    {
+      "name": "command-palette",
+      "type": "registry:block",
+      "title": "Command Palette",
+      "description": "Cmd/Ctrl+K launcher built on the native dialog. Ranked matching, grouped results, full ARIA combobox keyboard support, animated open and close.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/overlays/command-palette/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/command-palette.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "overlays"
+      ]
+    },
+    {
+      "name": "invoice-page",
+      "type": "registry:block",
+      "title": "Invoice Page",
+      "description": "Printable invoice view with parties, dates, status, line-item table, exact totals and Pay / Download / Print actions. Maths use whole minor units.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/pages/invoice/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/invoice-page.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "pages"
+      ]
+    },
+    {
+      "name": "notification-centre",
+      "type": "registry:block",
+      "title": "Notification centre",
+      "description": "Bell with unread badge and a notification panel: filter, mark read, dismiss and actions. Popover or inline.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-popover",
+        "tw-animate-css",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/notification-centre/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/notification-centre.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "transactions-list",
+      "type": "registry:block",
+      "title": "Transactions list",
+      "description": "Transactions grouped by day with summary totals, search, type and category filters, expandable details and load more.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/transactions-list/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/transactions-list.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "cart-drawer",
+      "type": "registry:block",
+      "title": "Cart drawer + checkout",
+      "description": "Slide-over cart with quantity controls, undo, promo code, free-shipping progress and a checkout form.",
+      "dependencies": [
+        "motion",
+        "@radix-ui/react-dialog",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/cart/cart-drawer/index.tsx",
+          "type": "registry:component",
+          "target": "components/sections/cart-drawer.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
+        "cart"
+      ]
+    },
+    {
+      "name": "order-history",
+      "type": "registry:block",
+      "title": "Order History",
+      "description": "Past orders with status filter, search, expandable details, tracking timeline and reorder, track and invoice actions.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/premium/order-history/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/order-history.tsx"
+        }
+      ]
+    },
+    {
+      "name": "footer-cta",
+      "type": "registry:block",
+      "title": "Footer D: CTA footer",
+      "description": "Footer with a large call-to-action panel (buttons or email capture), link columns, socials, status and an oversized wordmark.",
+      "dependencies": [
+        "motion",
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/footer/cta/index.tsx",
+          "type": "registry:block",
+          "target": "components/pro/footer-cta.tsx"
+        }
+      ],
+      "categories": [
+        "pro"
+      ]
+    },
+    {
+      "name": "usage-billing-meter",
+      "type": "registry:block",
+      "title": "Usage & Billing Meter",
+      "description": "Plan summary with animated usage meters, limit warnings, pace forecast, overage costs and an estimated next invoice. Money maths use whole minor units.",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@ui-library/motion-tokens"
+      ],
+      "files": [
+        {
+          "path": "packages/react/src/pro/sections/usage-billing-meter/index.tsx",
+          "type": "registry:block",
+          "target": "components/blocks/usage-billing-meter.tsx"
+        }
+      ],
+      "categories": [
+        "pro",
         "sections"
       ]
     }

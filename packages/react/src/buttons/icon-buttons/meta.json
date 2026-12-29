@@ -1,0 +1,12 @@
+{
+  "name": "icon-buttons",
+  "title": "Icon Buttons",
+  "description": "Buttons whose icons animate: arrow, external, expand on hover, spin, menu, theme, play/pause, copy and disclosure.",
+  "category": "buttons",
+  "tags": [
+    "button"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

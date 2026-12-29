@@ -38,3 +38,20 @@ An `<ol aria-label="Progress">`; the current step has `aria-current="step"` and 
 ## Reduced motion
 
 Connectors snap to their state and the check appears fully drawn. Connectors fill from the reading-start edge, so they mirror in RTL.
+
+## v2: step validation and errors
+
+- Each step accepts `optional` (shows "Optional") and `error` (red "!" badge, announced as "has errors").
+- The current step's indicator gets a soft ring that pops in.
+
+### useStepFlow
+
+```tsx
+const flow = useStepFlow({ count: 3, validate: async (i) => (i === 0 ? isEmail(email) || "Enter your email" : true) });
+<Stepper steps={flow.withErrors(steps)} current={flow.current} clickable onStepChange={flow.goTo} />
+<h2 {...flow.headingProps}>{steps[flow.current].title}</h2>
+<button onClick={flow.back} disabled={flow.isFirst}>Back</button>
+<button onClick={flow.next} disabled={flow.busy}>{flow.isLast ? "Finish" : "Continue"}</button>
+```
+
+`next()` validates the step you are leaving and stays there, marked with an error, if it fails. `goTo()` validates every step in between. When the step changes, focus moves to the new step's heading, so screen readers announce it.

@@ -1,0 +1,15 @@
+{
+  "name": "kinetic-text",
+  "title": "Kinetic Text",
+  "description": "Fourteen display-type effects inspired by award-winning sites: variable weight, odometer, split-flap, tracking reveal, sliced, repel, stroke draw, distort, pixel reveal, echo, fit-to-width, 3D scroll lines, text on a path and a footer wordmark.",
+  "category": "text",
+  "tags": [
+    "text",
+    "typography",
+    "kinetic",
+    "scroll"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

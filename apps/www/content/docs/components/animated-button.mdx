@@ -1,0 +1,25 @@
+---
+title: Animated Button
+description: "The core button: twenty skins, three shapes, loading, success and error states, async actions, hold to confirm, click effects and icons. Every other button builds on it."
+---
+
+<ComponentPreview name="animated-button" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/animated-button.json
+```
+
+## Animation
+
+- **Press:** scales to `tapScale` (0.97) on a snappy spring; releases back to `hoverScale` (1) or rest.
+- **State change:** the old label leaves up and blurred in 150 ms; the new one enters from below in 250 ms. Exits are faster than entrances.
+- **Success / error:** the check or cross draws its stroke in 400 ms. Error also shakes (5 px, 400 ms). Without a custom label the icon sits over the kept label, so width never changes.
+- **Hold to confirm:** a fill grows linearly for `holdToConfirm` ms and drains in 150 ms if released early.
+- **Skins:** beam and aurora rotate continuously and pause off-screen; shimmer sweeps every 1.8 s; gradient shifts on hover; liquid fills from the bottom.
+- **Tempo:** wrap an app in `<ButtonsProvider tempo={1.5}>` to speed every button up (or below 1 to slow down).
+
+## Reduced motion
+
+Labels and icons crossfade without moving or blurring; press and hover scale are off; beam, aurora and shimmer stop; click effects do not play. Loading spinners stop spinning but stay visible.

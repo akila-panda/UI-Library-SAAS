@@ -1,0 +1,8 @@
+{
+  "name": "kanban-board",
+  "title": "Kanban board",
+  "description": "Kanban board with drag and drop, keyboard moves, a column menu on every card and animated moves.",
+  "category": "pro/kanban",
+  "tags": ["pro", "kanban", "board", "drag-and-drop", "dashboard"],
+  "dependencies": ["motion"]
+}

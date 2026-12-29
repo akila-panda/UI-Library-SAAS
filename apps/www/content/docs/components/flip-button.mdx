@@ -1,0 +1,22 @@
+---
+title: Flip Button
+description: "A button that flips over on hover or focus to reveal its back face, from any side, on a bouncy spring."
+---
+
+<ComponentPreview name="flip-button" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/flip-button.json
+```
+
+## Animation
+
+- On hover or keyboard focus, the front face rotates 90° away and slides half its size while the back face rotates in from `from`, on a bouncy spring (stiffness 280, damping 20) that overshoots before settling.
+- Both faces share one grid cell, so the button always fits the larger face.
+- Press scales to `tapScale` (0.97). Pass `flipped` to flip from your own state instead of hover.
+
+## Reduced motion
+
+Faces crossfade in 150 ms without rotating or sliding; press does not scale.

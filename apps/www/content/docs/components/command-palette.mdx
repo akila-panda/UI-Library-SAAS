@@ -1,0 +1,62 @@
+---
+title: Command Palette
+description: Cmd/Ctrl+K launcher built on the native dialog, with ranked matching, grouped results and full keyboard support.
+---
+
+<ComponentPreview name="command-palette" layout="centered" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/command-palette.json
+```
+
+No extra dependencies. It uses the browser's native `<dialog>`, so focus trapping, Escape and the inert background come for free.
+
+## Components used
+
+None. It does not use the Dialog component.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| commands | `{ id, label, description?, group?, keywords?, shortcut?, icon?, href?, disabled?, onSelect? }[]` | — |
+| open / defaultOpen / onOpenChange | controlled and uncontrolled state | closed |
+| hotkey | `string \| false` | `"mod+k"` |
+| trigger | ReactNode | — |
+| placeholder | string | "Type a command or search…" |
+| onQueryChange | `(query) => void` | — |
+| labels | `Partial<CommandPaletteLabels>` | English |
+
+`mod` means Cmd on Mac and Ctrl elsewhere. Pass `hotkey={false}` to turn the shortcut off and control `open` yourself.
+
+## How matching works
+
+The query is checked against each command's label, keywords, description and group. Better matches come first: a label that starts with the query, then a word that starts with it, then text that contains it, then letters in order ("gst" finds "Go to settings"). With an empty query, commands appear in your order, under their group headings. `shortcut` is only a visual hint: the palette does not register those keys.
+
+## Examples
+
+```tsx
+import { CommandPalette } from "@/components/blocks/command-palette";
+
+<CommandPalette
+  trigger={<span>Search…</span>}
+  commands={[
+    { id: "new", group: "Create", label: "New document", shortcut: ["N"], onSelect: createDoc },
+    { id: "billing", group: "Go to", label: "Go to billing", href: "/billing" },
+  ]}
+/>
+```
+
+## Accessibility
+
+An ARIA combobox: the input has `role="combobox"` with `aria-expanded`, `aria-controls` and `aria-activedescendant`; results are a `listbox` of `option`s inside labelled groups. Arrow keys move the highlight and skip disabled commands, Enter runs it, Escape closes. The number of results is announced politely. Focus goes back to whatever opened the palette. The hover highlight only follows the pointer when it really moves, so it never fights the keyboard. Page scroll is locked while the palette is open.
+
+## Reduced motion
+
+The panel only fades (150 ms); it does not move.
+
+## RTL
+
+Layout mirrors with `dir`; shortcut keys stay left-to-right.

@@ -1,0 +1,16 @@
+{
+  "name": "cta-gradient-border-card",
+  "title": "CTA E: Gradient-border card",
+  "description": "Call-to-action card framed by a conic gradient border that turns on hover or in a loop. Static under reduced motion.",
+  "category": "pro",
+  "tags": [
+    "cta",
+    "gradient",
+    "border",
+    "card",
+    "pro"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

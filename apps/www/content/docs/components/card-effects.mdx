@@ -1,0 +1,27 @@
+---
+title: Card Effects
+description: "Eight interactive cards: holo tilt with foil and depth, flip, expandable to a panel, reveal, swipe stack, payment card, pricing and feature cards."
+---
+
+<ComponentPreview name="card-effects" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/card-effects.json
+```
+
+## Animation
+
+- **HoloCard:** tilts up to 12° toward the pointer with a moving glare; `foil` adds a colour sheen; children with `data-depth="1|2|3"` float 20–60 px above the surface.
+- **FlipCard:** turns over on a playful spring, on click (a toggle button) or hover/focus, around either axis.
+- **ExpandableCard:** morphs into a centred panel with shared layout (media and card move together on a panel spring); details fade in 150 ms later. Escape, the backdrop or Close returns it, and focus moves in and back.
+- **RevealCard:** a hidden layer slides up over the cover on hover or keyboard focus (400 ms, emphasis easing) while the cover dims.
+- **CardStack:** drag the top card past 110 px (or flick) to send it off with a tilt; the rest step up on a spring. Arrow keys and buttons do the same.
+- **PaymentCard:** tilts with a sheen and flips to its back; only the last four digits are ever shown.
+- **PricingCard:** switching billing period rolls the price per digit and pops a saving badge; features stagger in on view; the featured plan uses the halo skin with a pointer glow.
+- **FeatureCard:** passes `active` to your illustration, so it animates only while hovered or focused.
+
+## Reduced motion
+
+Tilt, glare, foil and depth are off; flips and expansion crossfade; the stack fades cards out instead of throwing them; reveal changes instantly; numbers jump.

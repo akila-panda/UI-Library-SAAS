@@ -1,0 +1,12 @@
+{
+  "name": "stat-cards",
+  "title": "Stat Cards",
+  "description": "Eight data cards: KPI, breakdown, goal ring, comparison, balance, payout countdown, threshold and stat group, with rolling numbers, scrubbable sparklines and range switches.",
+  "category": "cards",
+  "tags": [
+    "card"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

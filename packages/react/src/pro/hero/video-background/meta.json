@@ -1,0 +1,8 @@
+{
+  "name": "hero-video-background",
+  "title": "Hero: Video Background",
+  "description": "Full-bleed muted looping video behind the hero copy, with a contrast scrim, pause control, off-screen and save-data handling.",
+  "category": "pro",
+  "tags": ["hero", "video", "background", "landing", "pro"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

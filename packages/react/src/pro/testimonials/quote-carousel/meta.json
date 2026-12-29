@@ -1,0 +1,8 @@
+{
+  "name": "testimonials-quote-carousel",
+  "title": "Testimonials: Single-quote Carousel",
+  "description": "One large quote at a time with direction-aware transitions, arrows, dots, keyboard control and optional auto-advance with a pause button.",
+  "category": "pro",
+  "tags": ["testimonials", "carousel", "quote", "social proof", "pro"],
+  "dependencies": ["motion"]
+}

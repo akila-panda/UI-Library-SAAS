@@ -63,3 +63,31 @@ A static gradient hairline. For `hover` and `focus` triggers it appears only whi
 ## Performance cost
 
 Low for `beam` and `trail` (transform only). Medium for `shine` where `@property` is used, because the angle repaints the masked hairline each frame. Keep `shine` to a few cards on screen.
+
+## New in v2
+
+- **`offset`** (0–1): where the beam starts on its loop, so a grid of cards can be staggered.
+- Lap speed follows `MotionProvider` tempo.
+- In forced-colours (high contrast) mode the beam hides and the card's system border remains.
+
+## BorderTrace
+
+An SVG stroke traced along the parent's own rounded outline (its radius is measured, so pills, circles and rounded cards all work). It covers effects a rotating gradient cannot:
+
+| Variant | Behaviour |
+| --- | --- |
+| `comet` | A gradient segment loops; `count` spaces several evenly; `length` sets its size. |
+| `halo` | The comet plus a wide, faint companion stroke: glow without blur filters. |
+| `follow` | The border arc nearest the pointer lights up and glides along as it moves. No loop. |
+| `progress` | Indeterminate loop while `progress` is undefined; then draws to the value and fires `onComplete` at 1. |
+| `edge` | A short segment, for inputs and tab accents. |
+| `ink` (JP) | Draws once like a brush stroke, with a slightly rough edge. |
+| `kumihimo` (JP) | Three or more hairline threads at offset phases and speeds that weave around the shape. |
+| `red-thread` (JP) | One thin red thread draws around the card once and stays. |
+| `kintsugi` (JP) | Static gold seam segments with a slow glint travelling along them. |
+
+`trigger`: `always`, `hover` (parent hovered or focused) or `in-view` (draws once when scrolled into view). Loops pause off-screen and in hidden tabs.
+
+## Reduced motion (BorderTrace)
+
+Nothing moves: loops show a still segment, one-shot draws appear complete (and still fire `onComplete`), follow stays hidden.

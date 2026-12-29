@@ -1,0 +1,8 @@
+{
+  "name": "hero-integrations-hub",
+  "title": "Hero: Integrations Hub",
+  "description": "Hero with your logo in the middle of an integrations ring, linked by Animated Beams that pause off-screen and on demand.",
+  "category": "pro",
+  "tags": ["hero", "integrations", "beam", "hub", "pro"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

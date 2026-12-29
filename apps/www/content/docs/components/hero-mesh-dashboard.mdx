@@ -1,0 +1,49 @@
+---
+title: "Hero: Gradient Mesh + Dashboard"
+description: Hero over a slowly drifting gradient mesh with a perspective dashboard mock and a floating card.
+---
+
+<ComponentPreview name="hero-mesh-dashboard" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/hero-mesh-dashboard.json
+```
+
+Pro block. Components used: Magnetic Button.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| primaryAction / secondaryAction | \{ label, href?, target?, rel?, onClick? \} | — |
+| dashboard | \{ label?, title?, stats, series, seriesLabel?, chip? \} | built-in sample |
+| colors | string[] | ["var(--primary)", "var(--ring)", "var(--chart-5)"] |
+| duration | number (s per drift cycle) | 24 |
+| drift | number (px) | 40 |
+| labels | \{ pause, play \} | English |
+| children | ReactNode (slot below the actions) | — |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<HeroMeshDashboard
+  title="Every number you need, one calm screen"
+  colors={["var(--chart-2)", "var(--chart-3)", "var(--chart-1)"]}
+  dashboard={{ stats, series, chip: { title: "New signup" } }}
+/>
+```
+
+## Accessibility
+
+One `h1`. The mesh and floating card are decorative and `aria-hidden`; the dashboard mock is a single `role="img"` with a label. The drift loop pauses off-screen and when the tab is hidden, and a Pause animation button stops it for good (WCAG 2.2.2). Only `transform` is animated and there is no blur filter.
+
+## Reduced motion
+
+The mesh and chip are static, the Pause button is hidden, and entrance is a 150 ms fade.

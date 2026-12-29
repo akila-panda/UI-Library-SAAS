@@ -1,0 +1,63 @@
+---
+title: About Page
+description: Complete About page with intro, key numbers, mission, values, milestones, team and a closing call to action. Every part is optional and the copy is yours.
+---
+
+<ComponentPreview name="about-page" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/about-page.json
+```
+
+No extra dependencies.
+
+## Components used
+
+None.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow / title / description | ReactNode | — |
+| image | `{ src, alt } \| ReactNode` | soft placeholder |
+| stats | `{ value, label }[]` | — |
+| mission | `{ title, body }` | — |
+| values | `{ title, description, icon? }[]` | — |
+| milestones | `{ year, title, description? }[]` | — |
+| team | `{ name, role, avatar?, bio? }[]` | — |
+| cta | `{ title, description?, action: { label, href } }` | — |
+| labels | `Partial<AboutLabels>` | English |
+| headingLevel | 1 \| 2 | 1 |
+
+Leave out any prop and its section disappears. Only `title` is required.
+
+## Examples
+
+```tsx
+import { AboutPage } from "@/components/blocks/about-page";
+
+<AboutPage
+  eyebrow="About us"
+  title="We build tools that make teams calmer"
+  image={{ src: "/team.jpg", alt: "The team at our 2026 offsite" }}
+  stats={[{ value: "2019", label: "Founded" }]}
+  mission={{ title: "Our mission", body: "…" }}
+  team={[{ name: "Maya Chen", role: "Co-founder, CEO", avatar: "/maya.jpg" }]}
+  cta={{ title: "Want to build with us?", action: { label: "See open roles", href: "/careers" } }}
+/>
+```
+
+## Accessibility
+
+The title is the page's only `h1`; each section is a labelled region with an `h2`, and items use `h3`. Stats are a definition list, milestones an ordered list. Team members without a photo show decorative initials. Images need `alt` text.
+
+## Reduced motion
+
+Nothing moves; reveals are at most a 150 ms fade.
+
+## RTL
+
+Spacing, alignment and the call-to-action arrow use logical properties and mirror.

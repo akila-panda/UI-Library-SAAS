@@ -1,0 +1,49 @@
+---
+title: Newsletter / Waitlist
+description: Email sign-up as an inline card or a full page, with validation, a rolling counter and confetti on success.
+---
+
+<ComponentPreview name="waitlist" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/waitlist.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "inline" \| "page" | "inline" |
+| title / description / eyebrow / brand / footnote | ReactNode | — |
+| label / placeholder | string | "Email address" / "you@example.com" |
+| buttonLabel / pendingLabel | string | "Join the waitlist" / "Joining…" |
+| successTitle / successMessage / resetLabel | ReactNode / ReactNode / string | English |
+| requiredMessage / invalidMessage / errorMessage | string | English |
+| count / countLabel | number / string | — / "people already joined" |
+| locale | string (BCP 47) | user locale |
+| onSubmit | (email: string) => void \| Promise\&lt;void\> | — |
+| celebrate | boolean | true |
+| confettiColors | string[] | var(--primary), var(--ring), var(--chart-3..5) |
+| className | string | — |
+
+No backend is bundled: `onSubmit` is yours. Throw or reject to show `errorMessage`.
+
+## Examples
+
+```tsx
+import { Waitlist } from "@/components/sections/waitlist";
+
+<Waitlist title="Get early access" count={2481} onSubmit={(email) => api.join(email)} />
+
+<Waitlist variant="page" brand="Acme" eyebrow="Launching soon" title="Something good is coming" />
+```
+
+## Accessibility
+
+A labelled email field (label is visually hidden) with validation by react-hook-form and zod. Errors are linked with `aria-describedby`, marked `aria-invalid` and announced with `role="alert"`. On success, focus moves to the confirmation heading; "Use a different email" returns focus to the field. Confetti is decorative and is never the only success signal.
+
+## Reduced motion
+
+Confetti does not fire. The form, success state and counter change with a short fade only; the counter does not roll.

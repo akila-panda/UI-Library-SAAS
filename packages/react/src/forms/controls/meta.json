@@ -1,0 +1,13 @@
+{
+  "name": "controls",
+  "title": "Selection Controls",
+  "description": "Checkbox, RadioGroup, Switch, Slider, SegmentedControl, ToggleGroup, Rating and ColorPicker, all on native inputs.",
+  "category": "forms",
+  "tags": [
+    "controls",
+    "form"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

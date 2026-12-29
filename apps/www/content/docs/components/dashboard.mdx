@@ -1,0 +1,46 @@
+---
+title: Dashboard Overview
+description: "Analytics and SaaS-admin overview page: KPI cards, a trend or bar chart, a donut or activity feed, and a data table."
+---
+
+<ComponentPreview name="dashboard" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/dashboard.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "analytics" \| "saas-admin" | "analytics" |
+| title / description / actions | ReactNode | — |
+| kpis | \{ id, label, value, change?, sparkline?, format?, icon? \}[] | — |
+| chart | \{ data, index, categories, valueFormatter? \} | — |
+| breakdown | \{ label, value \}[] | [] |
+| activity | \{ id, title, detail?, time \}[] | [] |
+| columns / rows | table definition / rows | — |
+| emptyState / loading | ReactNode / boolean | — / false |
+
+## Examples
+
+```tsx
+<DashboardOverview title="Overview" kpis={kpis} chart={series} breakdown={sources} columns={columns} rows={rows} />
+<DashboardOverview variant="saas-admin" title="Admin" kpis={kpis} chart={series} activity={feed} columns={columns} rows={rows} />
+```
+
+Place it inside your app shell's content area.
+
+## Components used
+
+KPI cards (animated value + sparkline), area / bar chart, donut and a data table, all built in so the page installs on its own. You can swap in the `shell`, `stat-card`, `charts` and `data-table` items for their richer versions.
+
+## Accessibility
+
+Charts are focusable groups: left / right arrows read values into a live region, and every chart has a hidden data table. The donut has a text label and a legend. Trend direction is stated in text, not colour alone.
+
+## Reduced motion
+
+Counters show their final value, charts and sparklines fade in instead of drawing, rows appear without movement.

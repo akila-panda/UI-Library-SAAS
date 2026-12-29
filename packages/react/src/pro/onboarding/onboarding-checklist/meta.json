@@ -1,0 +1,8 @@
+{
+  "name": "onboarding-checklist",
+  "title": "Onboarding checklist",
+  "description": "Onboarding checklist card with segmented progress, a next step, actions and a done state.",
+  "category": "pro/onboarding",
+  "tags": ["pro", "onboarding", "checklist", "progress", "dashboard"],
+  "dependencies": ["motion"]
+}

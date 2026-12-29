@@ -1,0 +1,8 @@
+{
+  "name": "waitlist-countdown",
+  "title": "Waitlist C: Countdown Launch",
+  "description": "Launch teaser with a live countdown and an email capture. Digits roll as they change, the clock pauses off-screen, and the block swaps to a live state at zero.",
+  "category": "pro",
+  "tags": ["waitlist", "countdown", "launch", "form", "pro", "section"],
+  "dependencies": ["motion", "react-hook-form", "zod"]
+}

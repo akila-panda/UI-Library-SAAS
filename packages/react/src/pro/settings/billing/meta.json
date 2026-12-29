@@ -1,0 +1,16 @@
+{
+  "name": "pro-settings-billing",
+  "title": "Settings C: Billing",
+  "description": "Billing settings with current plan, usage meters, payment method, invoice table and a confirmed cancel flow.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "settings",
+    "page"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-alert-dialog"
+  ],
+  "registryDependencies": []
+}

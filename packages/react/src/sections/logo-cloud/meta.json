@@ -1,0 +1,8 @@
+{
+  "name": "logo-cloud",
+  "title": "Logo Cloud",
+  "description": "Customer logos as a reveal-on-scroll grid or a pausable marquee, grayscale until hovered.",
+  "category": "sections",
+  "tags": ["section","logos","social-proof","marquee"],
+  "dependencies": ["motion"]
+}

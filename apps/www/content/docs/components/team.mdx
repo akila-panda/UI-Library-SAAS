@@ -1,0 +1,49 @@
+---
+title: Team
+description: Team section as a responsive grid or an auto-scrolling carousel, with social links revealed on hover or focus.
+---
+
+<ComponentPreview name="team" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/team.json
+```
+
+## Components used
+
+[Marquee](/docs/components/marquee) (carousel variant). Hover-reveal social links are built in.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "grid" \| "carousel" | "grid" |
+| members | \{ name, role, image?, bio?, socials? \}[] | — (required) |
+| title / description | ReactNode | — |
+| columns | 3 \| 4 | 4 |
+| marqueeProps | Marquee props (no children) | — |
+
+`socials` is `{ label, href, icon? }[]`. Without `image`, tinted initials are shown. All copy comes from props.
+
+## Examples
+
+```tsx
+<Team title="Meet the team" members={members} />
+
+<Team
+  variant="carousel"
+  title="The people behind it"
+  members={members}
+  marqueeProps={{ speed: 50, direction: "right" }}
+/>
+```
+
+## Accessibility
+
+A `<section>` labelled by its heading; members are list items with an `h3` name. Each social link is named "&lt;Name> on &lt;Label>" and the icon is `aria-hidden`. Links appear on hover **and** keyboard focus (`:focus-within`), and are always visible on touch devices. In the carousel, duplicated copies are inert and `aria-hidden`, hover and focus pause the loop, and Marquee shows a pause button because the cards contain links.
+
+## Reduced motion
+
+Grid cards fade in (150 ms) with no travel or stagger; social links fade without moving. The carousel becomes a static, keyboard-scrollable row (Marquee). The loop also pauses off-screen and when the tab is hidden.

@@ -1,0 +1,59 @@
+---
+title: Security & Trust
+description: Section for compliance badges, security practices and key facts. Status is always written out, content reveals on scroll, and nothing is claimed by default.
+---
+
+<ComponentPreview name="security-trust" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/security-trust.json
+```
+
+No extra dependencies.
+
+## Components used
+
+None.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| badges | `{ name, description?, status?, icon?, href? }[]` (`status`: "certified" \| "in-progress") | — |
+| practices | `{ title, description, icon? }[]` | — |
+| facts | `{ label, value }[]` | — |
+| eyebrow / title / description | ReactNode | — |
+| action | `{ label, href }` | — |
+| note | ReactNode | — |
+| labels | `Partial<SecurityTrustLabels>` | English |
+| headingLevel | 2 \| 3 \| 4 \| 5 | 2 |
+
+All content is yours to supply. The block makes no claims of its own, so only list certifications and practices that are true for your product.
+
+## Examples
+
+```tsx
+import { SecurityTrust } from "@/components/blocks/security-trust";
+
+<SecurityTrust
+  title="Built to keep your data yours"
+  badges={[{ name: "SOC 2 Type II", status: "certified", href: "/trust/soc2" }]}
+  practices={[{ title: "Encryption everywhere", description: "TLS in transit, AES-256 at rest." }]}
+  facts={[{ label: "Uptime, last 12 months", value: "99.98%" }]}
+  action={{ label: "Visit the trust centre", href: "/trust" }}
+/>
+```
+
+## Accessibility
+
+The section is labelled by its title. Badges and practices are lists. Certification status is written out ("Certified", "In progress") next to a symbol, so it never depends on colour. Icons are decorative. Badges with an `href` are real links with a visible focus ring.
+
+## Reduced motion
+
+Nothing moves; reveals are at most a 150 ms fade.
+
+## RTL
+
+Grids, icon placement and the arrow on the action link use logical properties and mirror.

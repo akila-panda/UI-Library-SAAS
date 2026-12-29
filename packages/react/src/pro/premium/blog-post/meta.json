@@ -1,0 +1,11 @@
+{
+  "name": "blog-post",
+  "title": "Blog Post",
+  "category": "pro/premium",
+  "description": "Article page with progress bar, auto table of contents with scroll-spy, tags, copy link, author card and related posts.",
+  "tier": "pro",
+  "motion": ["reveal", "reading-progress"],
+  "dependencies": ["motion", "clsx", "tailwind-merge"],
+  "rtl": true,
+  "reducedMotion": true
+}

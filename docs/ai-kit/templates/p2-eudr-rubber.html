@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overstory · From orbit to every rubber tree, proof for EU buyers</title>
+<meta name="description" content="Overstory maps Sri Lankan smallholder rubber plots and checks each one against 2020 forest cover, so EU buyers get deforestation-free proof for every lot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700&family=Figtree:ital,wght@0,400..700;1,400&family=Ubuntu+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* An exporter's sustainability lead in Colombo, night before an EU buyer call, watching a satellite pass over their suppliers' plots. */
+  --background: oklch(0.155 0.022 172);
+  --night-2: oklch(0.2 0.028 168);
+  --foreground: oklch(0.95 0.015 150);
+  --muted-foreground: oklch(0.78 0.03 160);
+  --primary: oklch(0.88 0.18 128);
+  --primary-foreground: oklch(0.2 0.05 135);
+  --risk: oklch(0.72 0.17 45);
+  --card: oklch(0.21 0.03 168);
+  --border: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.88 0.18 128);
+  --display: 'Unbounded', system-ui, sans-serif;
+  --body: 'Figtree', system-ui, sans-serif;
+  --mono: 'Ubuntu Sans Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --z-stage: 1; --z-gauge: 30;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 18px/1.6 var(--body); overflow-x: clip; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 600; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--ring); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 3.4vw, 48px); }
+.mono { font-family: var(--mono); }
+
+/* Top bar */
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-gauge); }
+.top .wrap { max-width: none; display: flex; align-items: center; justify-content: space-between; height: 68px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 600 17px/1 var(--display); letter-spacing: -0.01em; text-decoration: none; }
+.logo svg { width: 26px; height: 26px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; font-weight: 650; font-size: 16.5px; text-decoration: none; cursor: pointer; transition: transform 0.25s var(--ease), background-color 0.2s; }
+.btn.lime { background: var(--primary); color: var(--primary-foreground); }
+.btn.lime:hover { transform: translateY(-1px); background: oklch(0.92 0.17 128); }
+.btn.ghost { box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.35); background: oklch(0.155 0.022 172 / 0.4); }
+.btn.ghost:hover { background: oklch(1 0 0 / 0.08); }
+.btn.sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Altitude gauge: right-edge navigation */
+.gauge { position: fixed; right: clamp(12px, 2vw, 28px); top: 50%; transform: translateY(-50%); z-index: var(--z-gauge); display: flex; gap: 12px; align-items: stretch; }
+.gauge ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; text-align: right; }
+.gauge a { display: block; font: 500 12.5px/1.2 var(--mono); color: var(--muted-foreground); text-decoration: none; padding: 2px 0; transition: color 0.2s; }
+.gauge a:hover, .gauge a[aria-current="true"] { color: var(--foreground); }
+.gauge a[aria-current="true"]::after { content: " ◂"; color: var(--primary); }
+.gauge .bar { position: relative; width: 10px; background: repeating-linear-gradient(to bottom, oklch(1 0 0 / 0.35) 0 1px, transparent 1px 8px); }
+.gauge .bar i { position: absolute; left: -4px; right: -4px; height: 3px; top: calc(var(--g, 0) * 100%); background: var(--primary); border-radius: 2px; box-shadow: 0 0 12px var(--primary); transition: top 0.2s linear; }
+
+/* THE DIVE: sticky stage, scroll drives zoom from orbit to one tree */
+.dive { position: relative; height: 560vh; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; z-index: var(--z-stage); background: radial-gradient(120% 90% at 60% 40%, oklch(0.21 0.03 168), var(--background) 60%); }
+.stars { position: absolute; inset: 0; opacity: calc(1 - var(--p, 0) * 0.9); background-image: radial-gradient(1.2px 1.2px at 12% 22%, oklch(1 0 0 / 0.7), transparent), radial-gradient(1px 1px at 68% 14%, oklch(1 0 0 / 0.6), transparent), radial-gradient(1.4px 1.4px at 84% 62%, oklch(1 0 0 / 0.55), transparent), radial-gradient(1px 1px at 32% 78%, oklch(1 0 0 / 0.5), transparent), radial-gradient(1px 1px at 52% 46%, oklch(1 0 0 / 0.4), transparent), radial-gradient(1.2px 1.2px at 92% 28%, oklch(1 0 0 / 0.6), transparent), radial-gradient(1px 1px at 22% 52%, oklch(1 0 0 / 0.45), transparent); background-size: 420px 420px; }
+.layer { position: absolute; left: 50%; top: 50%; width: min(92vmin, 900px); aspect-ratio: 1; translate: -50% -50%; transform: scale(var(--s, 1)); opacity: var(--o, 0); will-change: transform, opacity; pointer-events: none; }
+.layer svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.layer { left: 60%; width: min(84vmin, 860px); transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.layer.l0 { left: 64%; width: min(92vmin, 900px); --ox: 59%; --oy: 56.5%; }
+.layer.l1 { --ox: 38%; --oy: 76%; }
+.layer.l2 { --ox: 54%; --oy: 47%; }
+.hud { position: absolute; left: clamp(18px, 3.4vw, 48px); bottom: clamp(24px, 5vh, 56px); width: min(440px, calc(100% - 36px)); }
+.alt { font: 500 13px/1.3 var(--mono); color: var(--muted-foreground); display: flex; gap: 18px; margin-bottom: 14px; }
+.alt b { display: block; font: 600 clamp(26px, 3vw, 36px)/1.05 var(--display); color: var(--foreground); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.alt b small { font: 500 14px/1 var(--mono); color: var(--primary); margin-left: 4px; letter-spacing: 0; }
+.cap { position: relative; min-height: 150px; }
+.cap div { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(10px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+.cap div.on { opacity: 1; transform: none; }
+.cap h2 { font-size: clamp(1.3rem, 2vw, 1.75rem); margin-bottom: 8px; }
+.cap p { margin: 0; color: var(--muted-foreground); font-size: 17px; max-width: 40ch; }
+.intro { position: absolute; left: clamp(18px, 3.4vw, 48px); top: 50%; transform: translateY(calc(-58% - var(--p, 0) * 160px)); opacity: calc(1 - var(--p, 0) * 3); width: min(620px, 52vw); }
+.intro h1 { font-size: clamp(2.6rem, 5.6vw, 5.2rem); }
+.intro h1 em { font-style: normal; color: var(--primary); }
+.intro p { margin: 22px 0 26px; font-size: clamp(17.5px, 1.4vw, 20px); color: var(--muted-foreground); max-width: 44ch; }
+.intro .doors { display: flex; flex-wrap: wrap; gap: 10px; }
+.intro .cue { margin-top: 34px; display: inline-flex; align-items: center; gap: 10px; font: 500 13px/1 var(--mono); color: var(--muted-foreground); }
+.intro .cue i { width: 1.5px; height: 34px; background: linear-gradient(var(--primary), transparent); animation: cue 1.8s var(--ease) infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+.intro[data-gone] { pointer-events: none; }
+.hud[data-hidden] { opacity: 0; }
+.hud { transition: opacity 0.4s; }
+.pulse { animation: pulse 2.2s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes pulse { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(2.6); } }
+.drip { animation: drip 2.6s cubic-bezier(0.5, 0, 0.75, 0) infinite; }
+@keyframes drip { 0%, 30% { transform: translateY(0) scaleY(0.6); opacity: 0; } 40% { opacity: 1; } 85% { transform: translateY(34px) scaleY(1.2); opacity: 1; } 100% { transform: translateY(40px); opacity: 0; } }
+
+/* Sections after the dive */
+.sec { position: relative; padding: clamp(96px, 11vw, 150px) 0; }
+.sec h2 { font-size: clamp(2rem, 4.2vw, 3.6rem); max-width: 17ch; }
+.lede { margin: 22px 0 0; font-size: clamp(17.5px, 1.4vw, 20px); color: var(--muted-foreground); max-width: 58ch; }
+
+/* Time scrubber */
+.timebox { margin-top: 52px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.6fr); gap: 24px; align-items: start; }
+.map { position: relative; border-radius: 20px; overflow: hidden; background: oklch(0.3 0.05 150); box-shadow: 0 40px 70px -40px oklch(0 0 0 / 0.9); }
+.map svg { display: block; width: 100%; height: auto; }
+.map .year { position: absolute; left: 18px; top: 16px; font: 600 clamp(28px, 4vw, 48px)/1 var(--display); letter-spacing: -0.03em; color: white; text-shadow: 0 2px 20px oklch(0 0 0 / 0.6); font-variant-numeric: tabular-nums; }
+.map .year small { display: block; margin-top: 6px; font: 500 13px/1.2 var(--mono); letter-spacing: 0; color: oklch(0.92 0.02 150); }
+.scrub { margin-top: 20px; }
+.scrub label { display: flex; justify-content: space-between; font: 500 13.5px/1.3 var(--mono); color: var(--muted-foreground); margin-bottom: 10px; }
+.scrub .track { position: relative; }
+.scrub input[type=range] { width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: grab; }
+.scrub input[type=range]:active { cursor: grabbing; }
+.scrub input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--primary) 0 var(--fill, 0%), oklch(1 0 0 / 0.16) var(--fill, 0%)); }
+.scrub input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--primary) 0 var(--fill, 0%), oklch(1 0 0 / 0.16) var(--fill, 0%)); }
+.scrub input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 50%; background: var(--foreground); box-shadow: 0 0 0 6px oklch(0.88 0.18 128 / 0.35), 0 6px 16px oklch(0 0 0 / 0.5); }
+.scrub input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--foreground); box-shadow: 0 0 0 6px oklch(0.88 0.18 128 / 0.35); }
+.scrub .cut { position: absolute; top: -4px; bottom: -4px; left: calc(var(--cx) * 1%); width: 2px; background: var(--risk); pointer-events: none; }
+.scrub .cut span { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 12.5px/1 var(--mono); color: var(--risk); }
+.scrub .years { display: flex; justify-content: space-between; margin-top: 30px; font: 500 12.5px/1 var(--mono); color: var(--muted-foreground); }
+.verdicts { display: grid; gap: 12px; }
+.verdict { padding: 18px 20px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); transition: box-shadow 0.3s; }
+.verdict .who { display: flex; justify-content: space-between; gap: 10px; font: 500 13px/1.3 var(--mono); color: var(--muted-foreground); }
+.verdict b { display: block; margin-top: 8px; font: 600 19px/1.2 var(--display); letter-spacing: -0.015em; }
+.verdict p { margin: 6px 0 0; font-size: 15.5px; color: var(--muted-foreground); }
+.verdict.ok b { color: var(--primary); }
+.verdict.bad { box-shadow: inset 0 0 0 1.5px var(--risk); }
+.verdict.bad b { color: var(--risk); }
+.method { margin-top: 6px; font-size: 14.5px; color: var(--muted-foreground); }
+
+/* Lot assembly */
+.lot { margin-top: 52px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(24px, 4vw, 64px); align-items: center; }
+.plots { display: grid; grid-template-columns: repeat(auto-fill, minmax(14px, 1fr)); gap: 4px; transition: gap 0.6s var(--ease); }
+.plots i { aspect-ratio: 1; border-radius: 3px; background: oklch(0.88 0.18 128 / 0.75); transition: opacity 0.5s, transform 0.6s var(--ease), background-color 0.4s; }
+.plots i.flag { background: var(--risk); }
+.plots.built i.flag { opacity: 0.15; transform: scale(0.5); }
+.plots.built i:not(.flag) { background: var(--primary); }
+.lotside h3 { font-size: clamp(1.3rem, 2vw, 1.7rem); }
+.lotside .meta { margin: 14px 0 20px; display: flex; flex-wrap: wrap; gap: 8px 22px; font: 500 14px/1.4 var(--mono); color: var(--muted-foreground); }
+.lotside .meta b { color: var(--foreground); }
+.dds { margin-top: 20px; border-radius: 16px; background: oklch(0.12 0.02 172); padding: 18px 20px; font: 400 13.5px/1.6 var(--mono); color: oklch(0.86 0.04 150); overflow-x: auto; box-shadow: inset 0 0 0 1px var(--border); }
+.dds[hidden] { display: none; }
+.dds .k { color: var(--primary); }
+.dds .ref { display: block; margin-bottom: 8px; font: 600 15px/1.3 var(--display); color: var(--foreground); letter-spacing: -0.01em; }
+.dds.in { animation: rise 0.6s var(--ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+
+/* Flight levels: pricing as altitude bands */
+.levels { margin-top: 52px; border-top: 1px solid var(--border); }
+.lvl { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 18px 28px; align-items: center; padding: 28px 0; border-bottom: 1px solid var(--border); transition: background-color 0.3s; }
+.lvl:hover { background: oklch(1 0 0 / 0.025); }
+.lvl .fl { font: 500 13px/1.3 var(--mono); color: var(--muted-foreground); }
+.lvl .fl b { display: block; font: 600 22px/1.1 var(--display); color: var(--foreground); letter-spacing: -0.015em; margin-top: 4px; }
+.lvl .amt { font: 600 clamp(28px, 3vw, 40px)/1 var(--display); letter-spacing: -0.03em; }
+.lvl .amt small { font: 500 14px/1 var(--mono); color: var(--muted-foreground); letter-spacing: 0; }
+.lvl p { margin: 0; font-size: 16px; color: var(--muted-foreground); }
+.lvl.feat .fl b { color: var(--primary); }
+.voices { margin-top: 96px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 5vw, 80px); }
+.voices figure { margin: 0; }
+.voices .was { margin: 0 0 10px; font: 500 13.5px/1.4 var(--mono); color: var(--muted-foreground); }
+.voices blockquote { margin: 0; font: 500 clamp(1.15rem, 1.7vw, 1.45rem)/1.4 var(--display); letter-spacing: -0.015em; }
+.voices figcaption { margin-top: 14px; font-size: 15.5px; color: var(--muted-foreground); }
+.voices figcaption b { color: var(--foreground); }
+.faq { margin-top: 96px; display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 16px clamp(28px, 5vw, 80px); }
+.faq h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.faq details { border-bottom: 1px solid var(--border); }
+.faq summary { list-style: none; display: flex; justify-content: space-between; gap: 18px; padding: 18px 0; font-weight: 650; font-size: 18px; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 400 24px/0.9 var(--mono); color: var(--primary); transition: transform 0.35s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; max-width: 62ch; color: var(--muted-foreground); }
+
+/* Footer: back to orbit */
+.foot { position: relative; padding: 120px 0 40px; overflow: hidden; background: radial-gradient(80% 120% at 50% 120%, oklch(0.26 0.05 160), var(--background) 70%); }
+.foot .globe { position: absolute; left: 50%; bottom: -62vmin; width: 110vmin; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 50% 30%, oklch(0.32 0.06 160), oklch(0.16 0.025 170) 70%); box-shadow: 0 -2px 0 oklch(0.88 0.18 128 / 0.6), 0 -30px 80px oklch(0.88 0.18 128 / 0.18); }
+.foot .wrap { position: relative; text-align: center; }
+.foot h2 { font-size: clamp(2.2rem, 5vw, 4.4rem); max-width: 16ch; margin: 0 auto; }
+.foot p { margin: 20px auto 26px; max-width: 46ch; color: var(--muted-foreground); font-size: 18px; }
+.foot form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; max-width: 520px; margin: 0 auto; }
+.foot input { flex: 1 1 240px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1.5px solid oklch(1 0 0 / 0.25); background: oklch(0.12 0.02 172 / 0.8); font-size: 16px; }
+.foot input::placeholder { color: oklch(0.72 0.03 160); }
+.foot .msg { min-height: 1.5em; margin: 12px 0 0; font: 500 14px/1.4 var(--mono); }
+.foot .msg.err { color: var(--risk); } .foot .msg.ok { color: var(--primary); }
+.foot .base { margin-top: 160px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 30px; font-size: 14.5px; color: oklch(0.85 0.03 160); }
+.foot .base nav { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+.foot .base a { text-decoration: none; } .foot .base a:hover { text-decoration: underline; }
+
+@media (max-width: 1000px) {
+  .timebox, .lot { grid-template-columns: minmax(0, 1fr); }
+  .lvl { grid-template-columns: minmax(0, 1fr) auto; }
+  .lvl p { grid-column: 1 / -1; }
+  .voices, .faq { grid-template-columns: minmax(0, 1fr); }
+  .gauge ol { display: none; }
+}
+@media (max-width: 760px) {
+  .layer.l0 { left: 50%; top: 34%; width: 120vmin; }
+  .layer { top: 40%; left: 50%; width: 90vmin; }
+  .intro { width: auto; right: 18px; top: auto; bottom: 7vh; transform: translateY(calc(var(--p, 0) * -120px)); }
+  .intro h1 { font-size: clamp(2.2rem, 10vw, 3rem); }
+  .intro .cue { display: none; }
+  .hud { bottom: 20px; }
+  .cap { min-height: 130px; }
+  .cap p { font-size: 16px; }
+  .gauge { right: 6px; }
+  .lvl { grid-template-columns: minmax(0, 1fr); }
+  .lvl .btn { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Overstory, home"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="oklch(0.88 0.18 128)" stroke-width="1.6"/><ellipse cx="13" cy="13" rx="11" ry="4" fill="none" stroke="oklch(0.88 0.18 128 / 0.5)" stroke-width="1.2" transform="rotate(-24 13 13)"/><circle cx="17" cy="11" r="2.4" fill="oklch(0.88 0.18 128)"/></svg>Overstory</a>
+    <a class="btn lime sm" href="#pilot" data-ui="Button|button">Start a pilot</a>
+  </div>
+</header>
+
+<nav class="gauge" aria-label="Sections" data-ui="NavigationMenu|navigation-menu">
+  <ol id="gaugeList">
+    <li><a href="#top" data-g="0">Orbit</a></li>
+    <li><a href="#top" data-g="1" data-lv="1">Island</a></li>
+    <li><a href="#top" data-g="2" data-lv="2">District</a></li>
+    <li><a href="#top" data-g="3" data-lv="3">Plot</a></li>
+    <li><a href="#top" data-g="4" data-lv="4">Tree</a></li>
+    <li><a href="#check" data-g="5">2020 check</a></li>
+    <li><a href="#lot" data-g="6">The lot</a></li>
+    <li><a href="#price" data-g="7">Price</a></li>
+  </ol>
+  <span class="bar" aria-hidden="true"><i id="gaugeI"></i></span>
+</nav>
+
+<main>
+  <section class="dive" id="top" aria-labelledby="h1">
+    <div class="stage" id="stage">
+      <div class="stars" aria-hidden="true"></div>
+
+      <!-- Level 0: orbit -->
+      <div class="layer l0" aria-hidden="true">
+        <svg viewBox="0 0 800 800">
+          <defs>
+            <radialGradient id="gG" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="oklch(0.34 0.06 165)"/><stop offset="0.7" stop-color="oklch(0.18 0.03 170)"/><stop offset="1" stop-color="oklch(0.12 0.02 172)"/></radialGradient>
+            <clipPath id="gC"><circle cx="400" cy="400" r="300"/></clipPath>
+          </defs>
+          <circle cx="400" cy="400" r="318" fill="none" stroke="oklch(0.88 0.18 128 / 0.12)" stroke-width="18"/>
+          <circle cx="400" cy="400" r="300" fill="url(#gG)"/>
+          <g clip-path="url(#gC)" fill="none" stroke="oklch(0.88 0.18 128 / 0.16)" stroke-width="1">
+            <ellipse cx="400" cy="400" rx="300" ry="90"/><ellipse cx="400" cy="400" rx="300" ry="190"/><line x1="100" y1="400" x2="700" y2="400"/>
+            <ellipse cx="400" cy="400" rx="90" ry="300"/><ellipse cx="400" cy="400" rx="190" ry="300"/><ellipse cx="400" cy="400" rx="260" ry="300"/><line x1="400" y1="100" x2="400" y2="700"/>
+          </g>
+          <g fill="none" stroke="oklch(0.88 0.18 128 / 0.35)" stroke-width="1.2">
+            <ellipse cx="400" cy="400" rx="380" ry="120" transform="rotate(-28 400 400)" id="orbitA"/>
+            <ellipse cx="400" cy="400" rx="370" ry="150" transform="rotate(18 400 400)" stroke-dasharray="3 6"/>
+            <ellipse cx="400" cy="400" rx="390" ry="70" transform="rotate(62 400 400)" stroke-opacity="0.5"/>
+          </g>
+          <circle r="5" fill="oklch(0.95 0.05 128)"><animateMotion dur="14s" repeatCount="indefinite" path="M20 400 a380 120 0 1 0 760 0 a380 120 0 1 0 -760 0" rotate="auto"/></circle>
+          <g transform="translate(474 452)"><circle r="16" fill="none" stroke="oklch(0.88 0.18 128)" stroke-width="2" class="pulse"/><circle r="5" fill="oklch(0.88 0.18 128)"/><text x="14" y="-12" font-family="Ubuntu Sans Mono" font-size="15" fill="oklch(0.95 0.015 150)">Sri Lanka</text></g>
+        </svg>
+      </div>
+
+      <!-- Level 1: the island -->
+      <div class="layer l1" aria-hidden="true">
+        <svg viewBox="0 0 400 600" style="padding:4%">
+          <path id="island" data-pts="150,28 186,40 178,74 204,104 246,166 274,212 304,272 330,332 340,392 326,452 296,502 252,546 200,566 158,550 128,514 108,458 97,400 91,340 88,282 95,230 82,180 62,152 96,138 120,100 134,60" fill="oklch(0.24 0.04 165)" stroke="oklch(0.88 0.18 128)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M120 380 C 150 360, 210 370, 215 420 S 190 520, 140 520 C 112 500, 104 430, 120 380 Z" fill="oklch(0.88 0.18 128 / 0.16)" stroke="oklch(0.88 0.18 128 / 0.5)" stroke-dasharray="4 4"/>
+          <g font-family="Ubuntu Sans Mono" font-size="11" fill="oklch(0.95 0.015 150)">
+            <circle cx="175" cy="395" r="3.5" fill="oklch(0.88 0.18 128)"/><text x="182" y="392">Kegalle</text>
+            <circle cx="190" cy="462" r="3.5" fill="oklch(0.88 0.18 128)"/><text x="197" y="466">Ratnapura</text>
+            <circle cx="128" cy="456" r="5" fill="oklch(0.88 0.18 128)"/><circle cx="128" cy="456" r="12" fill="none" stroke="oklch(0.88 0.18 128)" class="pulse"/><text x="54" y="478">Kalutara</text>
+            <circle cx="98" cy="402" r="2.5" fill="oklch(0.95 0.015 150)"/><text x="40" y="406">Colombo</text>
+          </g>
+          <text x="214" y="510" font-family="Ubuntu Sans Mono" font-size="10" fill="oklch(0.78 0.03 160)">wet-zone rubber belt</text>
+        </svg>
+      </div>
+
+      <!-- Level 2: the district, hundreds of plots -->
+      <div class="layer l2" aria-hidden="true">
+        <svg viewBox="0 0 800 800" id="distSvg">
+          <defs>
+            <filter id="tex"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.28  0 0 0 0 0.18  0 0 0 0.9 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+            <clipPath id="dC"><rect x="40" y="40" width="720" height="720" rx="24"/></clipPath>
+          </defs>
+          <g clip-path="url(#dC)">
+            <rect x="40" y="40" width="720" height="720" fill="oklch(0.33 0.07 150)"/>
+            <rect x="40" y="40" width="720" height="720" fill="white" filter="url(#tex)"/>
+            <path d="M40 520 C 180 470, 260 560, 380 520 S 600 420, 760 470" fill="none" stroke="oklch(0.55 0.06 230)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M120 40 C 160 200, 300 260, 330 420 S 420 700, 470 760" fill="none" stroke="oklch(0.78 0.04 80 / 0.7)" stroke-width="3"/>
+            <g id="plotGrid" fill="none" stroke="oklch(0.88 0.18 128 / 0.55)" stroke-width="1.2"></g>
+          </g>
+          <rect x="40" y="40" width="720" height="720" rx="24" fill="none" stroke="oklch(1 0 0 / 0.15)"/>
+        </svg>
+      </div>
+
+      <!-- Level 3: one plot -->
+      <div class="layer l3" aria-hidden="true">
+        <svg viewBox="0 0 800 800">
+          <defs>
+            <clipPath id="pC"><path id="plotPath" d="M180 210 L520 160 L650 330 L610 590 L330 650 L150 520 Z"/></clipPath>
+            <radialGradient id="crown"><stop offset="0" stop-color="oklch(0.62 0.13 140)"/><stop offset="1" stop-color="oklch(0.36 0.08 150)"/></radialGradient>
+          </defs>
+          <rect x="60" y="60" width="680" height="680" rx="28" fill="oklch(0.3 0.06 150)"/>
+          <g clip-path="url(#pC)" id="crowns"></g>
+          <path d="M180 210 L520 160 L650 330 L610 590 L330 650 L150 520 Z" fill="none" stroke="oklch(0.88 0.18 128)" stroke-width="3" stroke-dasharray="10 7" stroke-linejoin="round"/>
+          <g fill="oklch(0.95 0.015 150)" stroke="oklch(0.2 0.05 135)" stroke-width="2">
+            <circle cx="180" cy="210" r="7"/><circle cx="520" cy="160" r="7"/><circle cx="650" cy="330" r="7"/><circle cx="610" cy="590" r="7"/><circle cx="330" cy="650" r="7"/><circle cx="150" cy="520" r="7"/>
+          </g>
+          <g font-family="Ubuntu Sans Mono" font-size="15" fill="oklch(0.95 0.015 150)">
+            <rect x="420" y="96" width="290" height="52" rx="10" fill="oklch(0.12 0.02 172 / 0.85)" stroke="none"/>
+            <text x="436" y="118">Sunil Perera · 1.45 ha</text><text x="436" y="138" fill="oklch(0.88 0.18 128)">612 trees · walked, 14 GPS points</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Level 4: one tree -->
+      <div class="layer l4" aria-hidden="true">
+        <svg viewBox="0 0 800 800">
+          <defs>
+            <linearGradient id="bark" x1="0" x2="1"><stop offset="0" stop-color="oklch(0.3 0.03 70)"/><stop offset="0.45" stop-color="oklch(0.5 0.03 75)"/><stop offset="1" stop-color="oklch(0.26 0.03 70)"/></linearGradient>
+          </defs>
+          <rect x="310" y="0" width="180" height="800" fill="url(#bark)"/>
+          <g stroke="oklch(0.2 0.02 70 / 0.5)" stroke-width="2" fill="none"><path d="M330 0 C 335 200, 325 500, 334 800"/><path d="M372 0 C 368 300, 380 600, 370 800"/><path d="M452 0 C 458 260, 446 560, 456 800"/></g>
+          <g fill="none" stroke-linecap="round">
+            <path d="M312 300 L488 380" stroke="oklch(0.86 0.03 85)" stroke-width="7"/>
+            <path d="M312 330 L488 410" stroke="oklch(0.7 0.03 80)" stroke-width="3" opacity="0.6"/>
+            <path d="M312 360 L488 440" stroke="oklch(0.7 0.03 80)" stroke-width="3" opacity="0.4"/>
+            <path d="M486 380 L486 470" stroke="oklch(0.97 0.01 95)" stroke-width="5"/>
+          </g>
+          <ellipse cx="486" cy="486" rx="8" ry="11" fill="oklch(0.97 0.01 95)" class="drip"/>
+          <path d="M440 520 h92 l-10 54 a36 12 0 0 1 -72 0 z" fill="oklch(0.36 0.02 60)" stroke="oklch(0.2 0.02 60)" stroke-width="2"/>
+          <ellipse cx="486" cy="520" rx="46" ry="10" fill="oklch(0.95 0.01 95)"/>
+          <g font-family="Ubuntu Sans Mono" font-size="16" fill="oklch(0.95 0.015 150)">
+            <rect x="540" y="250" width="226" height="74" rx="10" fill="oklch(0.12 0.02 172 / 0.88)"/>
+            <text x="556" y="276">Tree 214, row 9</text><text x="556" y="298" fill="oklch(0.88 0.18 128)">Tapped every other day</text><text x="556" y="316" font-size="13" fill="oklch(0.78 0.03 160)">Sold to collector, 14 Dec</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="intro" id="intro">
+        <h1 id="h1">From orbit to <em>every rubber tree.</em></h1>
+        <p>Overstory maps your smallholders' plots and checks each one against 2020 forest cover, so your EU buyers get proof with every lot, not promises.</p>
+        <div class="doors"><a class="btn lime" href="#pilot" data-ui="Button|button">Start a 30-day pilot</a><a class="btn ghost" href="#check">Try the 2020 check</a></div>
+        <span class="cue"><i></i>Scroll to descend</span>
+      </div>
+
+      <div class="hud" id="hud" data-hidden aria-live="polite">
+        <div class="alt"><div>Altitude<b id="altV">20,200<small>km</small></b></div><div>Looking at<b id="altW" style="font-size:clamp(18px,1.8vw,22px)">Earth</b></div></div>
+        <div class="cap" id="cap">
+          <div data-c="1"><h2>Sri Lanka's rubber belt</h2><p>Most smallholder rubber grows in the wet zone: Kalutara, Ratnapura, Kegalle. Your suppliers are spread across it.</p></div>
+          <div data-c="2"><h2>Hundreds of small plots</h2><p>The average plot is under two hectares. The EU regulation wants every one of them located, not just the factory.</p></div>
+          <div data-c="3"><h2>One plot, walked on foot</h2><p>A field officer walks the boundary with the app. It works offline and saves the shape until there's signal.</p></div>
+          <div data-c="4"><h2>Down to the tree that was tapped</h2><p>The latex from this tree joins a lot you can trace back to its plot, and the plot to its satellite record.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="check" aria-labelledby="h-check">
+    <div class="wrap">
+      <h2 id="h-check">Drag time back to 2020. Watch what changed.</h2>
+      <p class="lede">The EU rule is simple: no forest cleared after 31 December 2020. Overstory compares each plot's canopy before and after that date. Drag the handle and see two neighbouring plots.</p>
+      <div class="timebox">
+        <div>
+          <div class="map" data-ui="Card|card">
+            <svg viewBox="0 0 1000 560" id="timeSvg" role="img" aria-label="Satellite view of two rubber plots changing over time">
+              <defs><filter id="soil"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="9"/><feColorMatrix values="0 0 0 0 0.55 0 0 0 0 0.4 0 0 0 0 0.28 0 0 0 1 0"/></filter></defs>
+              <rect width="1000" height="560" fill="oklch(0.34 0.07 148)"/>
+              <path id="clearing" d="M610 150 L780 120 L860 240 L800 380 L660 360 Z" fill="oklch(0.55 0.08 60)" filter="url(#soil)" opacity="0"/>
+              <g id="trees"></g>
+              <path d="M120 120 L440 90 L500 300 L430 470 L150 450 L90 300 Z" fill="none" stroke="oklch(0.88 0.18 128)" stroke-width="3" stroke-dasharray="10 7"/>
+              <path d="M560 110 L900 90 L940 300 L880 470 L590 440 L540 260 Z" fill="none" stroke="white" stroke-width="2.5" stroke-dasharray="10 7" id="nbLine"/>
+              <g font-family="Ubuntu Sans Mono" font-size="17" fill="white"><text x="140" y="500">Sunil · 1.45 ha</text><text x="600" y="500">Neighbour · 2.2 ha</text></g>
+            </svg>
+            <div class="year"><span id="yearV">2026</span><small id="yearS">Sentinel-2 composite, dry season</small></div>
+          </div>
+          <div class="scrub" data-ui="Slider|slider">
+            <label for="yr"><span>Drag to change the year</span><span id="yrNote">after the cut-off</span></label>
+            <div class="track"><input type="range" id="yr" min="2018" max="2026" step="0.05" value="2026"><span class="cut" style="--cx:37.5"><span>31 Dec 2020 cut-off</span></span></div>
+            <div class="years"><span>2018</span><span>2020</span><span>2022</span><span>2024</span><span>2026</span></div>
+          </div>
+        </div>
+        <div class="verdicts" aria-live="polite">
+          <div class="verdict ok" id="vA"><div class="who"><span>Sunil Perera</span><span>KL-0412</span></div><b>No canopy loss since the cut-off</b><p>Rubber canopy steady in every dry-season image from 2019 to today.</p></div>
+          <div class="verdict" id="vB"><div class="who"><span>Neighbouring plot</span><span>KL-0413</span></div><b id="vBb">No change yet</b><p id="vBp">Drag past 2023 to see what happened here.</p></div>
+          <p class="method">Forest baseline: the EU forest map for 2020, cross-checked with Global Forest Watch tree-cover loss. Every flagged plot is reviewed by a person before a lot is closed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="lot" aria-labelledby="h-lot" style="background:var(--night-2)">
+    <div class="wrap">
+      <h2 id="h-lot">Every plot in a lot, in one statement for the buyer.</h2>
+      <div class="lot">
+        <div class="plots" id="plots" aria-hidden="true"></div>
+        <div class="lotside">
+          <h3>Lot SL-RSS1-0318 · 18.4 tonnes</h3>
+          <p class="meta"><span><b>212</b> plots</span><span><b>3</b> flagged</span><span>Ribbed smoked sheet, grade 1</span></p>
+          <button class="btn lime" type="button" id="buildBtn" data-ui="Button|button">Build the EU statement</button>
+          <div class="dds" id="dds" hidden>
+            <span class="ref">Ready for EU TRACES · 209 plots</span>
+            <span class="k">"type"</span>: "FeatureCollection",<br>
+            <span class="k">"lot"</span>: "SL-RSS1-0318",<br>
+            <span class="k">"commodity"</span>: "rubber, HS 4001",<br>
+            <span class="k">"plots"</span>: 209, <span class="k">"excluded"</span>: 3,<br>
+            <span class="k">"cutoff_check"</span>: "passed",<br>
+            <span class="k">"features"</span>: [ … 209 polygons … ]
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="price" aria-labelledby="h-price">
+    <div class="wrap">
+      <h2 id="h-price">Priced by how many plots you map.</h2>
+      <div class="levels">
+        <div class="lvl"><div class="fl">Up to 500 plots<b>Cooperative</b></div><div class="amt">$300<small> /month</small></div><p>Field app, 2020 check, one export lot a month.</p><a class="btn ghost sm" href="#pilot">Start a pilot</a></div>
+        <div class="lvl feat"><div class="fl">Up to 3,000 plots<b>Exporter</b></div><div class="amt">$650<small> /month</small></div><p>Unlimited lots, buyer portal, statements ready for TRACES.</p><a class="btn lime sm" href="#pilot" data-ui="Button|button">Start a pilot</a></div>
+        <div class="lvl"><div class="fl">More than 3,000<b>Processor</b></div><div class="amt">Ask</div><p>Several factories, your own field team, API access.</p><a class="btn ghost sm" href="#pilot">Talk to us</a></div>
+      </div>
+      <div class="voices">
+        <figure><p class="was">Was worried: “Our smallholders don't have maps, or smartphones.”</p><blockquote>“Our field officers walked 400 plots in five weeks. The farmers just showed them the boundary.”</blockquote><figcaption><b>Chaminda Rajapaksha</b>, rubber cooperative manager, Kalutara</figcaption></figure>
+        <figure><p class="was">Was worried: “The buyer will reject the whole shipment over one plot.”</p><blockquote>“Three plots were flagged and kept out. The rest of the lot shipped to Hamburg with its statement.”</blockquote><figcaption><b>Ayesha Marikar</b>, export manager, sheet rubber processor, Ratnapura</figcaption></figure>
+      </div>
+      <div class="faq">
+        <h3>Before you sign up</h3>
+        <div data-ui="Accordion|accordion">
+          <details><summary>When does the EU regulation apply to us?</summary><p>The dates have moved more than once. We keep a dated note of the current timeline, checked with a lawyer, and tell pilot customers when it changes.</p></details>
+          <details><summary>Does the field app need internet?</summary><p>No. It records the boundary offline and uploads when the phone finds signal, even days later.</p></details>
+          <details><summary>What happens to a flagged plot?</summary><p>A person on our team reviews the images. If the loss is real, the plot is kept out of the lot and you get a note explaining why, to share with the farmer.</p></details>
+          <details><summary>Who owns the plot data?</summary><p>You do. Farmers can see their own plot. Buyers only see what is in a statement you send.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="pilot" aria-labelledby="h-pilot">
+  <div class="globe" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 id="h-pilot">Map your first 50 plots this month.</h2>
+    <p>A 30-day pilot with your own field officers. We set up the app, train the team and check every plot against 2020.</p>
+    <form id="pilotForm" novalidate data-ui="Form|form">
+      <label for="pEmail" style="position:absolute;left:-9999px">Work email</label>
+      <input id="pEmail" type="email" autocomplete="email" placeholder="you@yourcompany.lk" data-ui="Input|input">
+      <button class="btn lime" type="submit">Request a pilot</button>
+    </form>
+    <p class="msg" id="pMsg" aria-live="polite"></p>
+    <div class="base">
+      <span>Overstory (Pvt) Ltd · Colombo · Not legal advice</span>
+      <nav aria-label="Footer"><a href="#top">Back to orbit ↑</a><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="mailto:pilot@overstory.example">pilot@overstory.example</a></nav>
+    </div>
+  </div>
+</footer>
+
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) document.querySelectorAll('animateMotion').forEach(a => a.remove());
+
+  /* Seeded random so the art is the same every visit */
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  /* Smooth the island outline (Catmull-Rom to Bezier) */
+  { const P = $('island').dataset.pts.split(' ').map(q => q.split(',').map(Number)), n = P.length; let d = `M${P[0]}`;
+    for (let i = 0; i < n; i++) { const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      d += ` C ${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`; }
+    $('island').setAttribute('d', d + 'Z'); }
+
+  /* District plots */
+  let g = '';
+  for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) {
+    if (rnd() < 0.18) continue;
+    const x = 60 + c * 58 + rnd() * 10, y = 60 + r * 58 + rnd() * 10, w = 40 + rnd() * 14, h = 38 + rnd() * 14;
+    const pts = [[x, y + rnd() * 8], [x + w, y + rnd() * 6], [x + w - rnd() * 6, y + h], [x + rnd() * 6, y + h - rnd() * 6]].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+    const me = r === 5 && c === 6;
+    g += `<polygon points="${pts}"${me ? ' fill="oklch(0.88 0.18 128 / 0.35)" stroke="oklch(0.88 0.18 128)" stroke-width="3"' : ''}/>`;
+  }
+  $('plotGrid').innerHTML = g;
+
+  /* Tree crowns inside the plot, in planting rows */
+  let cr = '';
+  for (let y = 150; y < 680; y += 34) for (let x = 130; x < 680; x += 34) cr += `<circle cx="${x + (rnd() - 0.5) * 8 + ((y / 34) % 2) * 17}" cy="${y + (rnd() - 0.5) * 8}" r="${14 + rnd() * 5}" fill="url(#crown)"/>`;
+  $('crowns').innerHTML = cr;
+
+  /* The dive: five levels, each zooms through to the next */
+  const dive = document.querySelector('.dive'), stage = $('stage'), layers = [...document.querySelectorAll('.layer')], intro = $('intro'), hud = $('hud');
+  const caps = [...document.querySelectorAll('#cap div')];
+  const ALT = [[20200, 'km', 'Earth'], [400, 'km', 'Sri Lanka'], [12, 'km', 'Kalutara district'], [300, 'm', 'Plot KL-0412'], [2, 'm', 'Tree 214']];
+  const gaugeLinks = [...document.querySelectorAll('.gauge a')], gi = $('gaugeI');
+  let lastLv = -1;
+  function frame() {
+    const R = dive.getBoundingClientRect(), span = dive.offsetHeight - innerHeight;
+    const t = Math.min(1, Math.max(0, -R.top / span)), p = t * 4.2;
+    stage.style.setProperty('--p', Math.min(1, p).toFixed(3));
+    layers.forEach((L, i) => {
+      const d = p - i; let s, o;
+      if (d < -1) { s = 0.2; o = 0; }
+      else if (d < 0) { s = 0.2 + 0.8 * (d + 1); o = Math.min(1, (d + 1) * 1.4); }
+      else if (d < 1 || i === layers.length - 1) { const k = i === layers.length - 1 ? 0 : d; s = 1 + k * k * 9; o = 1 - Math.max(0, (k - 0.55) / 0.45); }
+      else { s = 10; o = 0; }
+      L.style.setProperty('--s', s.toFixed(3)); L.style.setProperty('--o', o.toFixed(3));
+    });
+    const lv = Math.min(4, Math.round(p));
+    if (lv !== lastLv) {
+      lastLv = lv;
+      caps.forEach(c => c.classList.toggle('on', +c.dataset.c === lv));
+      if (lv === 0) hud.setAttribute('data-hidden', ''); else hud.removeAttribute('data-hidden');
+      $('altW').textContent = ALT[lv][2];
+    }
+    /* altitude interpolates on a log scale between levels */
+    const a = Math.min(4, Math.floor(p)), f = Math.min(1, p - a), b = Math.min(4, a + 1);
+    const toM = ([v, u]) => u === 'km' ? v * 1000 : v;
+    const m = Math.exp(Math.log(toM(ALT[a])) * (1 - f) + Math.log(toM(ALT[b])) * f);
+    $('altV').innerHTML = m >= 1000 ? `${Math.round(m / 1000).toLocaleString('en')}<small>km</small>` : `${Math.round(m).toLocaleString('en')}<small>m</small>`;
+    intro.toggleAttribute('data-gone', p > 0.3);
+    /* gauge position across the whole page */
+    const doc = document.documentElement, all = scrollY / Math.max(1, doc.scrollHeight - innerHeight);
+    gi.parentElement.style.setProperty('--g', all.toFixed(3));
+    let cur = lv;
+    [['check', 5], ['lot', 6], ['price', 7]].forEach(([id, n]) => { if ($(id).getBoundingClientRect().top < innerHeight * 0.5) cur = n; });
+    gaugeLinks.forEach(l => l.setAttribute('aria-current', +l.dataset.g === cur));
+  }
+  let raf = 0; addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }, { passive: true });
+  addEventListener('resize', frame);
+  gaugeLinks.forEach(l => l.addEventListener('click', e => {
+    if (l.dataset.lv == null && l.dataset.g !== '0') return;
+    e.preventDefault();
+    const span = dive.offsetHeight - innerHeight, lv = +(l.dataset.lv || 0);
+    scrollTo({ top: dive.offsetTop + (lv / 4.2) * span + 2, behavior: reduce ? 'auto' : 'smooth' });
+  }));
+  frame();
+
+  /* 2020 check: trees vanish from the neighbour's clearing during 2023 */
+  const clearPts = [[610, 150], [780, 120], [860, 240], [800, 380], [660, 360]];
+  const inside = (x, y) => { let c = false; for (let i = 0, j = clearPts.length - 1; i < clearPts.length; j = i++) { const [xi, yi] = clearPts[i], [xj, yj] = clearPts[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; };
+  let tr = '';
+  for (let y = 20; y < 560; y += 26) for (let x = 14; x < 1000; x += 26) {
+    const cx = x + (rnd() - 0.5) * 10 + ((y / 26) % 2) * 13, cy = y + (rnd() - 0.5) * 10, inC = inside(cx, cy);
+    tr += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(10 + rnd() * 4).toFixed(1)}" fill="oklch(${(0.42 + rnd() * 0.14).toFixed(2)} 0.1 145)"${inC ? ` data-cut="${(2022.7 + rnd() * 0.6).toFixed(2)}"` : ''}/>`;
+  }
+  $('trees').innerHTML = tr;
+  const cut = [...document.querySelectorAll('#trees [data-cut]')], yr = $('yr'), clearing = $('clearing');
+  function setYear() {
+    const v = +yr.value;
+    yr.style.setProperty('--fill', ((v - 2018) / 8 * 100) + '%');
+    $('yearV').textContent = Math.floor(v);
+    $('yrNote').textContent = v < 2021 ? 'before the cut-off' : 'after the cut-off';
+    let gone = 0; cut.forEach(c => { const off = v >= +c.dataset.cut; c.style.opacity = off ? 0 : 1; if (off) gone++; });
+    clearing.setAttribute('opacity', (gone / cut.length).toFixed(2));
+    const bad = gone > cut.length * 0.5;
+    $('vB').classList.toggle('bad', bad); $('nbLine').setAttribute('stroke', bad ? 'oklch(0.72 0.17 45)' : 'white');
+    $('vBb').textContent = bad ? 'About 1 ha cleared in 2023' : (v < 2021 ? 'Forest canopy, 2020 baseline' : 'No change yet');
+    $('vBp').textContent = bad ? 'Flagged after the cut-off. Kept out of every lot until a person reviews it.' : 'Drag past 2023 to see what happened here.';
+  }
+  yr.addEventListener('input', setYear); setYear();
+
+  /* Lot: 212 plots, three flagged, build the statement */
+  $('plots').innerHTML = Array.from({ length: 212 }, (_, i) => `<i${[37, 118, 171].includes(i) ? ' class="flag"' : ''}></i>`).join('');
+  $('buildBtn').addEventListener('click', e => {
+    $('plots').classList.add('built'); e.target.disabled = true; e.target.textContent = 'Statement built · 3 plots excluded';
+    setTimeout(() => { const d = $('dds'); d.hidden = false; d.classList.add('in'); }, reduce ? 0 : 700);
+  });
+
+  $('pilotForm').addEventListener('submit', e => {
+    e.preventDefault(); const v = $('pEmail').value.trim(), m = $('pMsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { m.textContent = 'That email looks incomplete. Check it and try again.'; m.className = 'msg err'; $('pEmail').focus(); return; }
+    m.textContent = `Thanks. We'll email ${v} within one working day to plan the pilot.`; m.className = 'msg ok';
+  });
+})();
+</script>
+</body>
+</html>

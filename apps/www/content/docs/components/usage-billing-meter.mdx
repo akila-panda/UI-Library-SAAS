@@ -1,0 +1,61 @@
+---
+title: Usage & Billing Meter
+description: Plan summary with usage meters, limit warnings, a pace forecast, overage costs and an estimated next invoice.
+---
+
+<ComponentPreview name="usage-billing-meter" layout="centered" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/usage-billing-meter.json
+```
+
+No extra dependencies.
+
+## Components used
+
+None.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| plan | `{ name, price, interval: "month" \| "year", currency, periodStart, renewsAt }` | — |
+| meters | `{ id, label, description?, used, included: number \| null, unit?, overageRate?, overagePer? }[]` | — |
+| onUpgrade / onManage | `() => void` (each button shows only when given) | — |
+| onAddMore | `(meterId) => void` (shown on meters that are near or over their limit) | — |
+| warnAt | number (0–1) | `0.8` |
+| now | Date \| string \| number | current time |
+| locale | string | browser |
+| labels | `Partial<UsageBillingLabels>` | English |
+| headingLevel | 1 \| 2 \| 3 | 2 |
+
+`price` and `overageRate` are in major units (49 means $49.00). `included: null` means unlimited. A meter with no `overageRate` is a hard limit: at 100% it reads "Limit reached". A meter with an `overageRate` keeps counting and adds to the estimate: `overageRate` is the price for each `overagePer` units over (for example `0.4` per `1000` requests).
+
+Pass `now` if the page is rendered on the server, so the days left and the forecast match on the client.
+
+## Exports
+
+`calculateUsage(plan, meters, locale?)` returns the base price, overage per meter and the estimated total. `projectUsage(used, periodStart, renewsAt, now)` returns the straight-line forecast for the period, or `null` in the first 10% of the period. `meterStatus(meter, warnAt?)` returns `"ok"`, `"warning"`, `"over"` or `"limit"`.
+
+## Examples
+
+```tsx
+<UsageBillingMeter
+  plan={{ name: "Pro", price: 49, interval: "month", currency: "USD", periodStart: "2026-12-01", renewsAt: "2026-12-31" }}
+  meters={[{ id: "api", label: "API requests", used: 41200, included: 50000, unit: "requests", overageRate: 0.4, overagePer: 1000 }]}
+  onUpgrade={() => router.push("/pricing")}
+/>
+```
+
+## Accessibility
+
+- Each bar is `role="meter"` with a label and a text value such as "41,200 of 50,000 requests, 82% used".
+- Status is a word plus a symbol, never colour alone.
+- A polite status line announces how many meters need attention when data changes.
+- Money and numbers stay left-to-right in right-to-left layouts.
+
+## Motion
+
+Bars fill from the start edge once, when the block scrolls into view (`scale` only, `duration.slow`, `ease.enter`, staggered). Later changes animate the same way. Content is visible without JavaScript. With reduced motion, bars appear at their value with no animation.

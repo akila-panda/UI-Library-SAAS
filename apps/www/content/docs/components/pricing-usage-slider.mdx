@@ -1,0 +1,53 @@
+---
+title: "Pricing: Usage Slider"
+description: Pricing card with a usage slider, ticking monthly price, unit cost and a contact-sales tier.
+---
+
+<ComponentPreview name="pricing-usage-slider" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pricing-usage-slider.json
+```
+
+Pro block. Components used: Border Beam, Number Ticker.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title / description | ReactNode | — |
+| stops | number[] | — (required) |
+| tiers | \{ upTo, price: number \| null \}[] | — (required) |
+| unit | string | "requests" |
+| value / defaultValue | number (stop index) | — / 1 |
+| onValueChange | (usage, price) => void | — |
+| currency / locale | string | "$" / browser |
+| showUnitCost | boolean | true |
+| features | string[] | — |
+| cta / customCta | \{ label, href?, target?, rel?, onClick? \} | — (cta required) |
+| note | ReactNode | — |
+| beamProps | BorderBeam props | — |
+| labels | \{ usage, perMonth, custom, perThousand, announce \} | English |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<PricingUsageSlider
+  stops={[10_000, 50_000, 100_000]}
+  tiers={[{ upTo: 10_000, price: 0 }, { upTo: 50_000, price: 19 }, { upTo: 100_000, price: null }]}
+  cta={{ label: "Start free trial", href: "/start" }}
+  customCta={{ label: "Talk to sales", href: "/contact" }}
+/>
+```
+
+## Accessibility
+
+The slider is a native `input type=range` with a visible label, full keyboard support (arrows, Home, End) and an `aria-valuetext` that reads the usage and the price, for example "100,000 requests, $39/month". The price exposes its final value (Number Ticker). The call to action switches to the contact action when a tier has no price.
+
+## Reduced motion
+
+The price shows its final value with no counting, the Border Beam is a static gradient border, and entrance is a 150 ms fade with no travel.

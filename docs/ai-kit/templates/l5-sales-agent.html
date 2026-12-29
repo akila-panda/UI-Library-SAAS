@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postscript · outbound email that shows its homework (L5 prototype)</title>
+<meta name="description" content="Postscript researches each prospect, writes one email citing what it found, follows up and books the meeting. Every fact links to its source. Sending is capped so your domain stays healthy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Piazzolla:opsz,wght@8..30,400..800&family=Hanken+Grotesk:wght@400..800&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Postscript","applicationCategory":"BusinessApplication","offers":[{"@type":"Offer","price":"45","priceCurrency":"USD","description":"Per meeting held"},{"@type":"Offer","price":"390","priceCurrency":"USD","description":"Per seat per month"}]}
+</script>
+<style>
+/* L5 prototype. Organising object: one email thread.
+   Left inbox list = navigation (sections arrive as unread mail and turn read as you reach them).
+   Hero = the reply being written live in a narrow centred column. Replies indent.
+   Footer = the signature block. White, ink, one marker green. shadcn names throughout. */
+:root {
+  --radius: 8px;
+  --background: oklch(0.995 0 0);
+  --foreground: oklch(0.2 0.012 150);
+  --card: oklch(0.975 0.004 150);
+  --muted: oklch(0.955 0.006 150);
+  --muted-foreground: oklch(0.44 0.012 150);
+  --border: oklch(0.9 0.006 150);
+  --primary: oklch(0.2 0.012 150);
+  --primary-foreground: oklch(0.995 0 0);
+  --accent: oklch(0.91 0.19 124);          /* marker green */
+  --accent-soft: oklch(0.95 0.11 124);
+  --accent-foreground: oklch(0.4 0.12 140); /* green ink for text on white */
+  --destructive: oklch(0.55 0.2 27);
+  --serif: "Piazzolla", Georgia, serif;
+  --mono: "Red Hat Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --inbox: 312px;
+  --z-bar: 10; --z-inbox: 20; --z-toast: 40;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 17px/1.6 "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--foreground); outline-offset: 2px; border-radius: 4px; }
+.mono { font-family: var(--mono); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: var(--radius); border: 1px solid var(--foreground); background: var(--foreground); color: var(--background); font-weight: 650; font-size: 15.5px; text-decoration: none; white-space: nowrap; transition: transform 0.2s var(--ease), background-color 0.2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn.line { background: transparent; color: var(--foreground); }
+mark { background: none; color: inherit; }
+
+/* ---------- Inbox (navigation) ---------- */
+.inbox { position: fixed; z-index: var(--z-inbox); inset: 0 auto 0 0; width: var(--inbox); display: flex; flex-direction: column; border-right: 1px solid var(--border); background: var(--background); }
+.ib-top { padding: 22px 20px 14px; display: flex; align-items: center; justify-content: space-between; }
+.logo { display: inline-flex; align-items: baseline; gap: 2px; font: 700 24px/1 var(--serif); text-decoration: none; letter-spacing: -0.02em; }
+.logo span { font: 500 13px/1 var(--mono); color: var(--accent-foreground); letter-spacing: 0; margin-left: 4px; }
+.ib-x { display: none; border: 0; background: none; width: 40px; height: 40px; border-radius: 8px; font-size: 20px; }
+.ib-head { padding: 4px 20px 10px; display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 15px; }
+.ib-head span { font: 500 13px/1 var(--mono); color: var(--muted-foreground); }
+.ib-list { list-style: none; margin: 0; padding: 0 10px; overflow-y: auto; flex: 1; }
+.ib-list a { display: grid; grid-template-columns: 10px 1fr auto; column-gap: 10px; row-gap: 1px; padding: 11px 12px 12px 10px; border-radius: 10px; text-decoration: none; transition: background-color 0.25s; }
+.ib-list a:hover { background: var(--muted); }
+.ib-list a[aria-current="true"] { background: var(--accent-soft); }
+.ib-list .dot { grid-row: 1; align-self: center; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-foreground); transition: transform 0.35s var(--ease), opacity 0.35s; }
+.ib-list a.read .dot { transform: scale(0); opacity: 0; }
+.ib-list .from { font-size: 14.5px; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-list a.read .from { font-weight: 500; }
+.ib-list .when { font: 400 12.5px/1.9 var(--mono); color: var(--muted-foreground); }
+.ib-list .subj { grid-column: 2 / 4; font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-list a.read .subj { font-weight: 450; }
+.ib-list .prev { grid-column: 2 / 4; font-size: 13.5px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ib-foot { padding: 14px 20px 20px; border-top: 1px solid var(--border); display: grid; gap: 8px; }
+.ib-foot .btn { width: 100%; }
+.ib-foot small { font-size: 13px; color: var(--muted-foreground); text-align: center; }
+
+.mbar { display: none; }
+.scrim { display: none; }
+
+/* ---------- Thread column ---------- */
+.thread { margin-left: var(--inbox); padding: 56px 0 0; }
+.col { width: min(680px, calc(100% - 80px)); margin: 0 auto; }
+.thread-subj { font: 500 14px/1.4 var(--mono); color: var(--muted-foreground); display: flex; gap: 10px; align-items: center; margin-bottom: 26px; }
+.thread-subj b { font-weight: 500; color: var(--foreground); }
+.msg { padding: 44px 0 64px; border-top: 1px solid var(--border); }
+.msg:first-of-type { border-top: 0; padding-top: 0; }
+.mh { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; margin-bottom: 22px; }
+.av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 750; font-size: 15px; background: var(--muted); }
+.av.me { background: var(--foreground); color: var(--background); }
+.av.g { background: var(--accent); }
+.mh b { display: block; font-size: 15.5px; }
+.mh span { font-size: 14px; color: var(--muted-foreground); }
+.mh time, .mh .st { font: 400 13px/1 var(--mono); color: var(--muted-foreground); white-space: nowrap; }
+.msg h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.1; margin-bottom: 18px; }
+.msg .body > p + p { margin-top: 14px; }
+.msg .body > p { max-width: 64ch; }
+.reply { margin-left: 52px; padding-left: 24px; border-left: 1px solid var(--border); }
+.reply .mh { margin-left: -2px; }
+.quote { margin-top: 22px; font-size: 15px; color: var(--muted-foreground); }
+.quote summary { cursor: pointer; list-style: none; display: inline-flex; padding: 0 10px; height: 22px; align-items: center; border-radius: 6px; background: var(--muted); font: 500 13px/1 var(--mono); }
+.quote summary::-webkit-details-marker { display: none; }
+.quote p { margin-top: 10px; padding-left: 14px; border-left: 1px solid var(--border); }
+
+/* ---------- Hero: the draft ---------- */
+.hero h1 { font-size: clamp(42px, 4.8vw, 66px); line-height: 1.02; letter-spacing: -0.02em; margin-bottom: 16px; }
+.hero h1 em { font-style: normal; background: linear-gradient(transparent 58%, var(--accent) 58%, var(--accent) 92%, transparent 92%); padding: 0 2px; }
+.hero .lede { font-size: 18.5px; max-width: 54ch; }
+.pick { margin: 30px 0 0; }
+.pick > p { font-size: 14px; font-weight: 650; margin-bottom: 10px; }
+.people { display: flex; gap: 8px; flex-wrap: wrap; }
+.person { display: grid; grid-template-columns: 34px 1fr; gap: 0 10px; align-items: center; text-align: left; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--background); transition: border-color 0.2s, background-color 0.2s; }
+.person .av { width: 34px; height: 34px; font-size: 13px; grid-row: span 2; }
+.person b { font-size: 14.5px; line-height: 1.2; }
+.person span { font-size: 13px; color: var(--muted-foreground); line-height: 1.3; }
+.person[aria-pressed="true"] { border-color: var(--foreground); background: var(--card); }
+.person[aria-pressed="true"] .av { background: var(--foreground); color: var(--background); }
+
+.work { margin-top: 26px; display: grid; gap: 16px; }
+.notes { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; background: var(--card); }
+.notes-h { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.notes-h span { font: 400 13px/1.5 var(--mono); color: var(--muted-foreground); font-weight: 400; }
+.notes ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-height: 96px; }
+.note { display: grid; grid-template-columns: 22px 1fr; gap: 10px; padding: 6px 8px; margin: 0 -8px; border-radius: 8px; font-size: 15px; line-height: 1.45; animation: rise 0.45s var(--ease) both; transition: background-color 0.2s; }
+.note i { font: 500 12px/22px var(--mono); font-style: normal; width: 22px; height: 22px; text-align: center; border-radius: 6px; background: var(--background); border: 1px solid var(--border); }
+.note a { display: block; font: 400 12.5px/1.5 var(--mono); color: var(--accent-foreground); text-decoration: none; }
+.note a:hover { text-decoration: underline; }
+.note.lit { background: var(--accent-soft); }
+.note.checking { color: var(--muted-foreground); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+
+.draft { border: 1px solid var(--foreground); border-radius: 12px; overflow: hidden; background: var(--background); box-shadow: 0 1px 0 var(--foreground), 0 20px 40px -28px oklch(0.2 0.02 150 / 0.35); }
+.df { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 15px; }
+.df span:first-child { color: var(--muted-foreground); }
+.df b { font-weight: 600; }
+.dbody { padding: 18px 18px 6px; min-height: 236px; font-family: var(--serif); font-size: 17.5px; line-height: 1.6; }
+.dbody p { margin: 0 0 12px; }
+.sn { transition: color 0.3s, opacity 0.5s; }
+.sn mark { background-image: linear-gradient(var(--accent), var(--accent)); background-repeat: no-repeat; background-size: 0% 100%; background-position: 0 0; transition: background-size 0.6s var(--ease); border-radius: 2px; padding: 0 1px; cursor: help; }
+.sn.done mark { background-size: 100% 100%; }
+.sn mark.lit { outline: 1.5px solid var(--foreground); }
+.sn sup { font: 500 10.5px/1 var(--mono); color: var(--accent-foreground); margin-left: 1px; }
+.sn.gone { color: var(--destructive); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.sn.gone mark { background-size: 0% 100%; }
+.sn.new { animation: ink 1.6s var(--ease); }
+@keyframes ink { from { background: var(--accent-soft); } to { background: transparent; } }
+.caret { display: inline-block; width: 2px; height: 1.05em; vertical-align: -0.15em; background: var(--foreground); margin-left: 1px; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.dfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid var(--border); background: var(--card); }
+.dfoot .say { font: 400 13px/1.4 var(--mono); color: var(--muted-foreground); }
+.dfoot .say b { color: var(--accent-foreground); font-weight: 500; }
+
+.rails { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: grid; gap: 14px; }
+.rails-h { font-size: 14px; font-weight: 700; }
+.rail { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.rail > span { font-size: 15px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--muted); }
+.seg button { border: 0; background: none; height: 32px; padding: 0 13px; border-radius: 7px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background-color 0.2s, box-shadow 0.2s; }
+.seg button[aria-pressed="true"] { background: var(--background); box-shadow: 0 0 0 1px var(--border), 0 1px 2px oklch(0.2 0.02 150 / 0.12); }
+.switch { display: inline-flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; font-size: 14px; font-weight: 600; }
+.switch i { width: 40px; height: 24px; border-radius: 12px; background: var(--border); position: relative; transition: background-color 0.25s; }
+.switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--background); box-shadow: 0 1px 2px oklch(0 0 0 / 0.2); transition: transform 0.3s var(--ease); }
+.switch[aria-checked="true"] i { background: var(--foreground); }
+.switch[aria-checked="true"] i::after { transform: translateX(16px); }
+
+/* ---------- Pipeline digest ---------- */
+.feed { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.feed li { display: grid; grid-template-columns: 92px 1fr auto; gap: 14px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 15.5px; }
+.feed li.in { animation: rise 0.5s var(--ease); }
+.feed .k { font: 500 12.5px/1 var(--mono); padding: 5px 8px; border-radius: 6px; background: var(--muted); text-align: center; white-space: nowrap; }
+.feed .k.booked { background: var(--accent); }
+.feed .k.replied { background: var(--accent-soft); }
+.feed .t { font: 400 13px/1 var(--mono); color: var(--muted-foreground); white-space: nowrap; }
+.feed q { font-family: var(--serif); font-style: italic; quotes: "“" "”"; }
+.weeks { margin-top: 26px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; align-items: end; height: 150px; }
+.wk { display: grid; grid-template-rows: 1fr auto; gap: 6px; height: 100%; text-align: center; }
+.wk div { align-self: end; height: 100%; border-radius: 6px 6px 2px 2px; background: var(--muted); transform-origin: bottom; transform: scaleY(var(--v)); transition: transform 0.6s var(--ease); position: relative; }
+.wk.now div { background: var(--accent); }
+.wk span { font: 400 12px/1 var(--mono); color: var(--muted-foreground); }
+.wk b { position: absolute; left: 0; right: 0; top: -20px; font: 500 12.5px/1 var(--mono); transform: scaleY(calc(1 / var(--v))); transform-origin: bottom; }
+.digest-line { margin-top: 18px; font-size: 16px; }
+.digest-line strong { font-family: var(--serif); font-size: 22px; font-weight: 700; }
+
+/* ---------- Domain health ---------- */
+.ctl { margin-top: 18px; }
+.ctl label { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.ctl output { font: 500 14px/1.6 var(--mono); }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--border); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--border); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--background); border: 2px solid var(--foreground); margin-top: -8px; }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--background); border: 2px solid var(--foreground); }
+.warn { margin-top: 8px; font-size: 14px; color: var(--muted-foreground); min-height: 1.6em; }
+.warn.on { color: var(--destructive); }
+.ramp { margin-top: 20px; }
+.ramp-h { display: flex; gap: 10px; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.ramp-h span { white-space: nowrap; font: 400 13px/1.5 var(--mono); color: var(--muted-foreground); font-weight: 400; }
+.days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; height: 64px; align-items: end; }
+.days i { height: 100%; border-radius: 3px; background: var(--foreground); transform-origin: bottom; transform: scaleY(var(--v)); transition: transform 0.5s var(--ease); }
+.days i.cap { background: var(--accent-foreground); }
+.monitors { margin-top: 26px; display: grid; gap: 14px; }
+.mon { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; }
+.mon b { font-size: 15px; font-weight: 600; }
+.mon output { font: 500 14px/1.5 var(--mono); text-align: right; }
+.gauge { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 5px; background: var(--muted); overflow: hidden; }
+.gauge i { position: absolute; inset: 0; background: var(--foreground); transform-origin: left; transform: scaleX(var(--v)); transition: transform 0.8s var(--ease), background-color 0.3s; }
+.gauge.bad i { background: var(--destructive); }
+.gauge s { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--destructive); left: var(--at); }
+.mon small { grid-column: 1 / -1; font-size: 13px; color: var(--muted-foreground); }
+.status { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft); font-size: 15.5px; transition: background-color 0.3s; }
+.status.paused { background: oklch(0.95 0.04 27); }
+.status b { font-weight: 700; }
+
+/* ---------- Approvals ---------- */
+.queue { list-style: none; margin: 20px 0 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.queue li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: center; padding: 13px 16px; }
+.queue li + li { border-top: 1px solid var(--border); }
+.queue b { font-size: 15.5px; }
+.queue span.m { display: block; font-size: 13.5px; color: var(--muted-foreground); }
+.queue .chip { font: 500 12.5px/1 var(--mono); padding: 7px 10px; border-radius: 6px; white-space: nowrap; transition: background-color 0.3s; }
+.queue .chip.wait { background: var(--foreground); color: var(--background); }
+.queue .chip.go { background: var(--muted); }
+.rule { margin-top: 14px; font-size: 15px; color: var(--muted-foreground); min-height: 3.2em; }
+
+/* ---------- CRM ---------- */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-top: 20px; overflow-x: auto; }
+.tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 650; font-size: 15px; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--muted-foreground); white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--foreground); border-bottom-color: var(--foreground); }
+.map { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+.map th { text-align: left; font-size: 13.5px; font-weight: 600; color: var(--muted-foreground); padding: 10px 8px 8px 0; }
+.map td { padding: 11px 8px 11px 0; border-top: 1px solid var(--border); vertical-align: top; }
+.map td:nth-child(2) { width: 28px; color: var(--muted-foreground); }
+.map td:last-child { font-family: var(--mono); font-size: 13.5px; }
+.map td:last-child span { animation: rise 0.4s var(--ease); display: inline-block; }
+
+/* ---------- ROI reply ---------- */
+.compare { margin-top: 22px; display: grid; gap: 12px; }
+.cmp { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; font-size: 15px; }
+.cmp .bar { height: 34px; border-radius: 6px; background: var(--muted); overflow: hidden; position: relative; }
+.cmp .bar i { position: absolute; inset: 0; background: var(--foreground); transform-origin: left; transform: scaleX(var(--v)); transition: transform 0.6s var(--ease); }
+.cmp.us .bar i { background: var(--accent); }
+.cmp .bar span { position: absolute; left: 10px; top: 50%; translate: 0 -50%; font: 500 13.5px/1 var(--mono); color: var(--background); mix-blend-mode: normal; white-space: nowrap; }
+.cmp.us .bar span { color: var(--foreground); }
+.roi-out { margin-top: 18px; font-family: var(--serif); font-size: 21px; line-height: 1.45; }
+.roi-out mark { background: var(--accent); padding: 0 3px; border-radius: 2px; }
+
+/* ---------- Quote ---------- */
+.quote-t { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 15.5px; }
+.quote-t th { text-align: left; font-weight: 600; font-size: 14px; color: var(--muted-foreground); padding: 0 0 8px; }
+.quote-t th:not(:first-child), .quote-t td:not(:first-child) { text-align: right; }
+.quote-t td { padding: 12px 0; border-top: 1px solid var(--border); }
+.quote-t tfoot td { border-top: 1.5px solid var(--foreground); font-weight: 700; font-family: var(--serif); font-size: 22px; }
+.quote-t td.win { background: linear-gradient(transparent 12%, var(--accent) 12%, var(--accent) 88%, transparent 88%); }
+.quote-t td { font-variant-numeric: tabular-nums; }
+.quote-t td:not(:first-child) { padding-left: 16px; padding-right: 6px; }
+.fine { margin-top: 12px; font-size: 14.5px; color: var(--muted-foreground); }
+.acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+/* ---------- FAQ as collapsed messages ---------- */
+.faq details { border-top: 1px solid var(--border); }
+.faq details:last-child { border-bottom: 1px solid var(--border); }
+.faq summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .av { width: 32px; height: 32px; font-size: 12.5px; }
+.faq summary b { font-size: 16px; font-weight: 650; }
+.faq summary span { font: 400 12.5px/1 var(--mono); color: var(--muted-foreground); }
+.faq details[open] summary b { font-weight: 700; }
+.faq .ans { display: grid; grid-template-columns: 32px 1fr; gap: 12px; margin: 0 0 18px 44px; padding-left: 16px; border-left: 1px solid var(--border); }
+.faq .ans .av { width: 32px; height: 32px; font-size: 12.5px; }
+.faq .ans p { font-family: var(--serif); font-size: 17px; }
+.faq .ans small { display: block; font-size: 13px; color: var(--muted-foreground); font-family: "Hanken Grotesk", sans-serif; margin-bottom: 2px; }
+.faq details[open] .ans { animation: rise 0.4s var(--ease); }
+
+/* ---------- Signature footer ---------- */
+.sig { padding: 40px 0 90px; }
+.sig .dash { font: 400 15px/1 var(--mono); color: var(--muted-foreground); }
+.sig .name { margin-top: 14px; font: 700 34px/1 var(--serif); letter-spacing: -0.02em; }
+.sig .role { margin-top: 6px; font-size: 16px; color: var(--muted-foreground); }
+.sig nav { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 15px; }
+.sig nav a { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
+.sig nav a:hover { text-decoration-color: currentColor; }
+.ps { margin-top: 30px; font-family: var(--serif); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.3; }
+.ps b { font-weight: 700; }
+.legal { margin-top: 28px; font-size: 13.5px; color: var(--muted-foreground); display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.link { border: 0; background: none; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
+
+.toast { position: fixed; z-index: var(--z-toast); bottom: 20px; left: calc(50% + var(--inbox) / 2); translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 10px; background: var(--foreground); color: var(--background); font-size: 14.5px; font-weight: 600; opacity: 0; transform: translateY(10px); transition: opacity 0.25s, transform 0.4s var(--ease); pointer-events: none; max-width: calc(100vw - 24px); }
+.toast i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+.toast.on { opacity: 1; transform: none; }
+
+@media (max-width: 980px) {
+  :root { --inbox: 0px; }
+  .inbox { width: min(340px, 88vw); transform: translateX(-102%); transition: transform 0.4s var(--ease); box-shadow: 0 0 60px oklch(0.2 0.02 150 / 0.2); }
+  .inbox.open { transform: none; }
+  .ib-x { display: grid; place-items: center; }
+  .scrim { display: block; position: fixed; z-index: calc(var(--z-inbox) - 1); inset: 0; border: 0; background: oklch(0.2 0.02 150 / 0.35); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .mbar { display: flex; position: sticky; z-index: var(--z-bar); top: 0; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; background: var(--background); border-bottom: 1px solid var(--border); }
+  .mbar button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--background); font-weight: 650; font-size: 14.5px; }
+  .mbar button i { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--accent-foreground); color: var(--background); font: 500 12px/22px var(--mono); font-style: normal; }
+  .thread { padding-top: 32px; }
+  .toast { left: 50%; }
+}
+@media (max-width: 640px) {
+  .col { width: calc(100% - 40px); }
+  .reply { margin-left: 14px; padding-left: 14px; }
+  .feed li { grid-template-columns: 78px 1fr; }
+  .feed .t { grid-column: 2; }
+  .mh { grid-template-columns: 40px 1fr; }
+  .mh time, .mh .st { grid-column: 2; }
+  .cmp { grid-template-columns: 1fr; gap: 4px; }
+  .faq .ans { margin-left: 0; }
+  .rail { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .days { gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<div class="mbar"><a class="logo" href="#draft">Postscript</a><button type="button" id="ibOpen" aria-controls="inbox" aria-expanded="false">Inbox <i id="ibCountM">7</i></button></div>
+<button class="scrim" id="scrim" type="button" tabindex="-1" aria-label="Close inbox"></button>
+
+<aside class="inbox" id="inbox" aria-label="Sections">
+  <div class="ib-top"><a class="logo" href="#draft">Postscript<span>P.S.</span></a><button class="ib-x" type="button" id="ibClose" aria-label="Close inbox">✕</button></div>
+  <div class="ib-head">Inbox<span id="ibCount">7 unread</span></div>
+  <ul class="ib-list" id="ibList">
+    <li><a href="#draft" class="read"><span class="dot"></span><span class="from">You</span><span class="when">Draft</span><span class="subj">Outreach that shows its homework</span><span class="prev">Pick a prospect and watch it write</span></a></li>
+    <li><a href="#pipeline"><span class="dot"></span><span class="from">Weekly digest</span><span class="when">Mon</span><span class="subj" id="ibPipe">14 meetings booked</span><span class="prev">From 380 emails, all researched</span></a></li>
+    <li><a href="#health"><span class="dot"></span><span class="from">Domain health</span><span class="when">Mon</span><span class="subj" id="ibHealth">All clear</span><span class="prev" id="ibHealthP">Bounces 0.6%, capped at 40 a day</span></a></li>
+    <li><a href="#approve"><span class="dot"></span><span class="from">Approval queue</span><span class="when">Mon</span><span class="subj">2 drafts waiting for you</span><span class="prev">You choose what needs a look</span></a></li>
+    <li><a href="#crm"><span class="dot"></span><span class="from">CRM sync</span><span class="when">Sun</span><span class="subj">Logged 380 activities</span><span class="prev">HubSpot, Salesforce, Pipedrive, Attio</span></a></li>
+    <li><a href="#roi"><span class="dot"></span><span class="from">Maya Okafor</span><span class="when">Sun</span><span class="subj">Re: is it worth it?</span><span class="prev">I ran the numbers against hiring</span></a></li>
+    <li><a href="#pricing"><span class="dot"></span><span class="from">Postscript billing</span><span class="when">Sat</span><span class="subj">Your quote, two ways to pay</span><span class="prev">Per meeting held, or per seat</span></a></li>
+    <li><a href="#faq"><span class="dot"></span><span class="from">You, Postscript</span><span class="when">Sat</span><span class="subj">Questions before we start</span><span class="prev">Five replies</span></a></li>
+  </ul>
+  <div class="ib-foot"><a class="btn" href="#pricing">Start free</a><small>First 10 meetings free. No card.</small></div>
+</aside>
+
+<main class="thread" id="main">
+  <div class="col">
+    <p class="thread-subj"><b>Outbound, done properly</b> · 8 messages</p>
+
+    <article class="msg hero" id="draft" aria-labelledby="h1">
+      <div class="mh"><span class="av g" aria-hidden="true">P</span><span><b>Postscript</b><span>to you, on behalf of your sales team</span></span><span class="st">Draft</span></div>
+      <h1 id="h1">Outreach that <em>shows its homework</em>.</h1>
+      <p class="lede">Postscript reads up on each prospect, writes one email that cites what it found, follows up, and books the meeting into your calendar. Every fact links to where it came from.</p>
+
+      <div class="pick">
+        <p id="pickL">Pick who to write to</p>
+        <div class="people" role="group" aria-labelledby="pickL" id="people" data-ui="Toggle group|toggle-group"></div>
+      </div>
+
+      <div class="work">
+        <section class="notes" aria-label="Research notes" data-ui="Activity feed|transactions-list">
+          <div class="notes-h">What it found<span id="notesSt">reading…</span></div>
+          <ol id="notes" aria-live="polite"></ol>
+        </section>
+
+        <section class="draft" aria-label="Email draft">
+          <div class="df"><span>To</span><b id="dTo"></b></div>
+          <div class="df"><span>Subject</span><b id="dSubj"></b></div>
+          <div class="dbody" id="dBody" data-ui="Text animate|text-animate"></div>
+          <div class="dfoot"><span class="say" id="dSay">Writing…</span><button class="btn line" type="button" id="dSend" style="height:36px">Approve and schedule</button></div>
+        </section>
+
+        <section class="rails" aria-label="Guardrails" data-ui="Switch|switch">
+          <p class="rails-h">Your rules. Change one and the draft rewrites.</p>
+          <div class="rail"><span>Tone</span><div class="seg" role="group" aria-label="Tone" id="rTone"><button type="button" aria-pressed="true" data-v="warm">Warm</button><button type="button" aria-pressed="false" data-v="direct">Direct</button></div></div>
+          <div class="rail"><span>Length</span><div class="seg" role="group" aria-label="Length" id="rLen"><button type="button" aria-pressed="false" data-v="short">Short</button><button type="button" aria-pressed="true" data-v="full">Full</button></div></div>
+          <div class="rail"><span>Never mention price</span><button class="switch" type="button" role="switch" aria-checked="false" id="rPrice"><i aria-hidden="true"></i><span class="sr">Never mention price</span></button></div>
+        </section>
+      </div>
+    </article>
+
+    <article class="msg" id="pipeline" aria-labelledby="pipeH">
+      <div class="mh"><span class="av" aria-hidden="true">W</span><span><b>Weekly digest</b><span>to you and Sam</span></span><time>Mon</time></div>
+      <h2 id="pipeH">Your pipeline this week, as it happened</h2>
+      <div class="body">
+        <p>Every line is a real step for a real prospect: researched, sent, replied, booked. Replies about scheduling it handles itself. Anything else lands in your inbox.</p>
+        <ul class="feed" id="feed" aria-live="off"></ul>
+        <div class="weeks" id="weeks" aria-hidden="true" data-ui="Bar chart|bar-chart"></div>
+        <p class="digest-line">Booked this week: <strong id="booked" data-ui="Number ticker|number-ticker">14</strong> meetings, from 380 emails.</p>
+      </div>
+    </article>
+
+    <article class="msg reply" id="health" aria-labelledby="healthH">
+      <div class="mh"><span class="av" aria-hidden="true">D</span><span><b>Domain health</b><span>replying to the digest</span></span><time>Mon</time></div>
+      <h2 id="healthH">It won’t burn your domain. Here’s how we stop it.</h2>
+      <div class="body" data-ui="Slider|slider">
+        <p>Cold email never goes out from your main domain. We set up sending mailboxes on a second domain you own, warm each one for two weeks, cap how much it sends, and stop sending the moment a number looks wrong.</p>
+        <div class="ctl"><label for="hBox">Sending mailboxes <output id="oBox">3</output></label><input type="range" id="hBox" min="1" max="10" value="3"></div>
+        <div class="ctl"><label for="hCap">Emails a day, per mailbox <output id="oCap">40</output></label><input type="range" id="hCap" min="10" max="100" step="5" value="40"></div>
+        <p class="warn" id="hWarn" aria-live="polite"></p>
+        <div class="ramp"><div class="ramp-h">First two weeks, one mailbox<span id="rampT">ramps to 40 a day</span></div><div class="days" id="days" aria-hidden="true"></div></div>
+        <div class="monitors">
+          <div class="mon"><b>Bounce rate</b><output id="mBounce">0.6%</output><div class="gauge" id="gBounce"><i style="--v:0.15"></i><s style="--at:50%"></s></div><small>Sending stops at 2%.</small></div>
+          <div class="mon"><b>Spam complaints</b><output id="mSpam">0.02%</output><div class="gauge" id="gSpam"><i style="--v:0.1"></i><s style="--at:50%"></s></div><small>Sending stops at 0.1%.</small></div>
+          <div class="mon"><b>Landing in the inbox</b><output id="mInbox">96%</output><div class="gauge" id="gInbox"><i style="--v:0.96"></i><s style="--at:85%"></s></div><small>Checked daily with seed accounts at Gmail and Outlook. Stops under 85%.</small></div>
+        </div>
+        <div class="status" id="hStatus" aria-live="polite"><span id="hStatusT"><b>All clear.</b> Sending up to 120 emails a day.</span><button class="btn line" type="button" id="hBad" style="height:36px">Simulate a bad day</button></div>
+      </div>
+    </article>
+
+    <article class="msg" id="approve" aria-labelledby="approveH">
+      <div class="mh"><span class="av" aria-hidden="true">A</span><span><b>Approval queue</b><span>to you</span></span><time>Mon</time></div>
+      <h2 id="approveH">Read every email, some of them, or none</h2>
+      <div class="body">
+        <p>Most teams start by approving everything, then let it send on its own once they trust it. You can change this any time.</p>
+        <div class="seg" role="group" aria-label="Approval mode" id="mode" style="margin-top:20px" data-ui="Segmented control|toggle-group"><button type="button" aria-pressed="false" data-m="all">Review every email</button><button type="button" aria-pressed="true" data-m="some">Review some</button><button type="button" aria-pressed="false" data-m="none">Send on its own</button></div>
+        <ul class="queue" id="queue"></ul>
+        <p class="rule" id="rule"></p>
+      </div>
+    </article>
+
+    <article class="msg" id="crm" aria-labelledby="crmH">
+      <div class="mh"><span class="av" aria-hidden="true">C</span><span><b>CRM sync</b><span>to you</span></span><time>Sun</time></div>
+      <h2 id="crmH">Everything lands in your CRM, where your team already looks</h2>
+      <div class="body">
+        <p>No second inbox to check. Here’s exactly what it writes, and where.</p>
+        <div class="tabs" role="tablist" aria-label="CRM" id="crmTabs" data-ui="Tabs|tabs"></div>
+        <table class="map" id="crmMap" role="tabpanel"><thead><tr><th scope="col">When this happens</th><th scope="col"><span class="sr">writes to</span></th><th scope="col">It writes</th></tr></thead><tbody></tbody></table>
+        <p class="fine">It never overwrites a field a person on your team has edited.</p>
+      </div>
+    </article>
+
+    <article class="msg reply" id="roi" aria-labelledby="roiH">
+      <div class="mh"><span class="av" aria-hidden="true">MO</span><span><b>Maya Okafor</b><span>finance, replying to all</span></span><time>Sun</time></div>
+      <h2 id="roiH">Re: is it worth it?</h2>
+      <div class="body">
+        <p>I put it next to hiring more reps for the same number of meetings. Change my numbers if yours are different.</p>
+        <div class="ctl"><label for="rNeed">Meetings you want a month <output id="oNeed">30</output></label><input type="range" id="rNeed" min="5" max="120" step="5" value="30"></div>
+        <div class="ctl"><label for="rCost">What a rep costs a month, with tools <output id="oCost">$7,500</output></label><input type="range" id="rCost" min="3000" max="15000" step="250" value="7500"></div>
+        <div class="ctl"><label for="rRate">Meetings a rep books a month <output id="oRate">12</output></label><input type="range" id="rRate" min="4" max="30" value="12"></div>
+        <div class="compare" aria-hidden="true">
+          <div class="cmp"><span id="cHumL">3 reps</span><div class="bar"><i id="cHum"></i><span id="cHumV"></span></div></div>
+          <div class="cmp us"><span>Postscript</span><div class="bar"><i id="cUs"></i><span id="cUsV"></span></div></div>
+        </div>
+        <p class="roi-out" id="roiOut" aria-live="polite"></p>
+        <details class="quote"><summary>···</summary><p>Sam wrote: “Is it worth it, or are we paying for spam with extra steps?”</p></details>
+      </div>
+    </article>
+
+    <article class="msg" id="pricing" aria-labelledby="priceH">
+      <div class="mh"><span class="av g" aria-hidden="true">P</span><span><b>Postscript billing</b><span>to you</span></span><time>Sat</time></div>
+      <h2 id="priceH">Your quote, two ways to pay</h2>
+      <div class="body" data-ui="Pricing calculator|pricing-seat-calculator">
+        <p>Pay only when a meeting happens, or pay per seat and book as many as you like. We mark the cheaper one for your volume.</p>
+        <div class="ctl"><label for="qMeet">Meetings held a month <output id="oMeet">30</output></label><input type="range" id="qMeet" min="2" max="120" value="30"></div>
+        <div class="ctl"><label for="qSeat">Seats (each sends from 3 mailboxes) <output id="oSeat">1</output></label><input type="range" id="qSeat" min="1" max="6" value="1"></div>
+        <table class="quote-t">
+          <thead><tr><th scope="col"></th><th scope="col">Per meeting</th><th scope="col">Per seat</th></tr></thead>
+          <tbody>
+            <tr><td>Price</td><td>$45 a meeting</td><td>$390 a seat</td></tr>
+            <tr><td>This month</td><td id="qA1"></td><td id="qB1"></td></tr>
+            <tr><td>No-shows</td><td>Free</td><td>Included</td></tr>
+          </tbody>
+          <tfoot><tr><td>Total</td><td id="qA"></td><td id="qB"></td></tr></tfoot>
+        </table>
+        <p class="fine" id="qNote"></p>
+        <div class="acts"><a class="btn" href="#">Start free, first 10 meetings on us</a><button class="btn line" type="button" id="qCopy">Copy this quote</button></div>
+      </div>
+    </article>
+
+    <article class="msg faq" id="faq" aria-labelledby="faqH">
+      <div class="mh"><span class="av me" aria-hidden="true">Y</span><span><b>You, Postscript</b><span>five replies</span></span><time>Sat</time></div>
+      <h2 id="faqH">Questions before we start</h2>
+      <div class="body" data-ui="FAQ|faq">
+        <details open><summary><span class="av me" aria-hidden="true">Y</span><b>Will this burn my domain?</b><span>you</span></summary><div class="ans"><span class="av g" aria-hidden="true">P</span><p><small>Postscript</small>No. Cold email goes out from mailboxes on a second domain, each warmed for two weeks and capped. If bounces, complaints or inbox placement cross a line, sending stops and we email you.</p></div></details>
+        <details><summary><span class="av me" aria-hidden="true">Y</span><b>What if it gets a fact wrong?</b><span>you</span></summary><div class="ans"><span class="av g" aria-hidden="true">P</span><p><small>Postscript</small>Every fact in an email links to its source, and a fact with no source isn’t used. In review mode you see the sources next to the draft before anything is sent.</p></div></details>
+        <details><summary><span class="av me" aria-hidden="true">Y</span><b>When does a meeting count?</b><span>you</span></summary><div class="ans"><span class="av g" aria-hidden="true">P</span><p><small>Postscript</small>When it’s held: the prospect turns up. No-shows, cancellations and meetings you move yourself are free.</p></div></details>
+        <details><summary><span class="av me" aria-hidden="true">Y</span><b>Does it answer replies?</b><span>you</span></summary><div class="ans"><span class="av g" aria-hidden="true">P</span><p><small>Postscript</small>Only to find a time. Questions about price, objections and anything it isn’t sure about come to you, with a suggested answer you can send or ignore.</p></div></details>
+        <details><summary><span class="av me" aria-hidden="true">Y</span><b>Who does it write as?</b><span>you</span></summary><div class="ans"><span class="av g" aria-hidden="true">P</span><p><small>Postscript</small>As a person on your team, with their name and signature, from their sending mailbox. Replies go to their real inbox too.</p></div></details>
+      </div>
+    </article>
+  </div>
+
+  <footer class="sig" aria-label="Signature">
+    <div class="col">
+      <p class="dash">--</p>
+      <p class="name">Postscript</p>
+      <p class="role">Outbound email that shows its homework</p>
+      <nav aria-label="Footer"><a href="#">Help</a><a href="#">Sending policy</a><a href="#">Privacy</a><a href="#">Security</a><a href="#">Status</a></nav>
+      <p class="ps"><b>P.S.</b> Your first 10 meetings are free, and you can read every email before it goes. <a href="#">Start here</a>.</p>
+      <p class="legal"><span>© 2026 Postscript Labs</span><button class="link" type="button" id="copyMd">Copy this page as Markdown for your AI</button></p>
+    </div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" data-ui="Toast|toast"><i aria-hidden="true"></i><span id="toastT"></span></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const money = v => '$' + Math.round(v).toLocaleString('en-US');
+  const toast = m => { $('#toastT').textContent = m; const t = $('#toast'); t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2800); };
+  const copy = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(msg), () => toast(msg));
+
+  // ---------- Hero: research, write, guardrails ----------
+  // You sell "Tandem", scheduling for teams on the road. [n|text] marks a cited fact.
+  const P = [
+    { ini: 'DR', name: 'Dana Ruiz', role: 'Head of Ops, Hollis Freight', to: 'Dana Ruiz <dana@hollisfreight.example>', subj: 'Two depots, one board',
+      notes: [['Hollis opened a second depot in Reno in March.', 'hollisfreight.example/news'], ['Dana posted that dispatch still runs on spreadsheets.', 'LinkedIn post, 3 weeks ago'], ['Hollis is hiring four dispatchers.', 'hollisfreight.example/careers']],
+      parts: { greet: 'Hi Dana,',
+        open: { warm: 'Congratulations on the [1|new Reno depot]. Two depots usually means two dispatch boards that don’t talk to each other.', direct: 'You [1|opened Reno in March], so you now run two dispatch boards.' },
+        bridge: { warm: 'You mentioned [2|dispatch still lives in spreadsheets], and you’re [3|hiring four more dispatchers], so I imagine training is on your mind.', direct: '[2|Dispatch is still in spreadsheets] and you’re [3|hiring four dispatchers].' },
+        offer: { warm: 'Tandem puts both depots on one board, so a new dispatcher is useful in a day rather than a month.', direct: 'Tandem runs both depots from one board. New dispatchers are useful on day one.' },
+        price: 'Plans start at $29 per driver a month.',
+        ask: { warm: 'Would 20 minutes next week be worth it, to see it with your own routes?', direct: 'Worth 20 minutes on Thursday?' },
+        sign: '— Sam, Tandem' } },
+    { ini: 'PN', name: 'Priya Nair', role: 'Director, Bloom Physio', to: 'Priya Nair <priya@bloomphysio.example>', subj: 'Home visits across four clinics',
+      notes: [['Bloom added home visits at all four clinics this year.', 'bloomphysio.example/home-visits'], ['A review mentions waiting two weeks for a home visit.', 'Google review, 5 days ago'], ['Priya spoke about therapist burnout on a podcast.', 'Allied Health Talk, episode 48']],
+      parts: { greet: 'Hi Priya,',
+        open: { warm: 'I saw Bloom now offers [1|home visits at all four clinics]. That’s a lot of driving to plan.', direct: 'You run [1|home visits from four clinics].' },
+        bridge: { warm: 'One patient wrote about [2|waiting two weeks for a visit], and you’ve spoken about [3|therapist burnout], which I suspect are connected.', direct: 'Patients are [2|waiting two weeks], and you’ve said [3|burnout is a problem].' },
+        offer: { warm: 'Tandem plans each therapist’s day so they see more patients and spend less time in the car.', direct: 'Tandem plans routes so each therapist fits in more visits and drives less.' },
+        price: 'It’s $29 per therapist a month.',
+        ask: { warm: 'Could I show you what last Tuesday would have looked like? It takes 20 minutes.', direct: 'Open to 20 minutes this week?' },
+        sign: '— Sam, Tandem' } },
+    { ini: 'LG', name: 'Leo Grant', role: 'Owner, Grant & Sons HVAC', to: 'Leo Grant <leo@grantandsons.example>', subj: 'Winter callouts',
+      notes: [['Grant & Sons runs a fleet of 14 vans.', 'grantandsons.example/about'], ['They advertise same-day heating repairs.', 'grantandsons.example'], ['Leo told the local paper winter is “chaos”.', 'Valley Courier, January']],
+      parts: { greet: 'Hi Leo,',
+        open: { warm: 'You promise [2|same-day heating repairs], which is a brave thing to promise in January.', direct: 'You offer [2|same-day heating repairs].' },
+        bridge: { warm: 'With [1|14 vans] on the road, I can see why you told the paper [3|winter is chaos].', direct: '[1|Fourteen vans] and, in your words, [3|winter is chaos].' },
+        offer: { warm: 'Tandem slots urgent callouts into the right van’s day without wrecking everyone else’s schedule.', direct: 'Tandem fits urgent callouts into the nearest van’s day automatically.' },
+        price: 'It costs $29 per van a month.',
+        ask: { warm: 'Worth a quick look before the cold sets in?', direct: '15 minutes this week?' },
+        sign: '— Sam, Tandem' } }
+  ];
+  const ORDER = ['greet', 'open', 'bridge', 'offer', 'price', 'ask', 'sign'];
+  const BLOCK = { greet: 0, open: 1, bridge: 1, offer: 1, price: 1, ask: 2, sign: 3 };
+  const state = { p: 0, tone: 'warm', len: 'full', noPrice: false };
+  let timers = [], touchedRails = false, writing = false;
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const body = $('#dBody');
+
+  $('#people').innerHTML = P.map((p, i) => `<button class="person" type="button" aria-pressed="${i === 0}" data-i="${i}"><span class="av" aria-hidden="true">${p.ini}</span><b>${p.name}</b><span>${p.role}</span></button>`).join('');
+
+  function texts() {
+    const pp = P[state.p].parts, out = {};
+    ORDER.forEach(k => {
+      if (k === 'bridge' && state.len === 'short') return;
+      if (k === 'price' && state.noPrice) return;
+      const v = pp[k]; out[k] = typeof v === 'string' ? v : v[state.tone];
+    });
+    return out;
+  }
+  const plain = t => t.replace(/\[(\d)\|([^\]]+)\]/g, '$2');
+  const rich = t => t.replace(/\[(\d)\|([^\]]+)\]/g, '<mark data-n="$1" tabindex="0">$2</mark><sup>$1</sup>');
+  function blocks() { body.innerHTML = '<p></p><p></p><p></p><p></p>'; return [...body.children]; }
+  function makeSpan(k, t) { const s = document.createElement('span'); s.className = 'sn'; s.dataset.k = k; s.dataset.t = t; return s; }
+  function placeSpan(s) {
+    const bl = body.children[BLOCK[s.dataset.k]], idx = ORDER.indexOf(s.dataset.k);
+    const next = [...bl.querySelectorAll('.sn:not(.gone)')].find(x => ORDER.indexOf(x.dataset.k) > idx);
+    if (next) bl.insertBefore(s, next); else bl.appendChild(s);
+    if (s.previousSibling && s.previousSibling.nodeType === 1) s.before(' ');
+  }
+  function finish(s) { s.innerHTML = rich(s.dataset.t) + ' '; requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('done'))); }
+
+  function write() {
+    timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; writing = true;
+    const p = P[state.p];
+    $('#dTo').textContent = p.to; $('#dSubj').textContent = p.subj; $('#dSay').textContent = 'Reading up…';
+    blocks(); const ol = $('#notes'); ol.innerHTML = ''; $('#notesSt').textContent = 'reading…';
+    let t = reduce ? 0 : 250;
+    p.notes.forEach(([fact, src], i) => {
+      later(() => {
+        const li = document.createElement('li'); li.className = 'note checking'; li.dataset.n = i + 1;
+        li.innerHTML = `<i>${i + 1}</i><span>Checking ${src.split('/')[0].split(',')[0]}…</span>`;
+        ol.appendChild(li);
+        later(() => { li.classList.remove('checking'); li.innerHTML = `<i>${i + 1}</i><span>${fact}<a href="#" onclick="return false">${src}</a></span>`; }, reduce ? 0 : 420);
+      }, t);
+      t += reduce ? 0 : 620;
+    });
+    later(() => { $('#notesSt').textContent = `${p.notes.length} facts, all sourced`; $('#dSay').innerHTML = 'Writing…'; }, t);
+    t += reduce ? 0 : 200;
+    const tx = texts(), keys = ORDER.filter(k => tx[k]), run = ++write.run;
+    const done = () => {
+      writing = false; say();
+      if (!touchedRails && !state.noPrice) later(() => { if (!touchedRails && run === write.run) { setRail('price', true); toast('Rule applied: never mention price'); } }, 1400);
+    };
+    const typeNext = n => {
+      if (run !== write.run) return;
+      if (n >= keys.length) { done(); return; }
+      const k = keys[n], str = plain(tx[k]), s = makeSpan(k, tx[k]); placeSpan(s);
+      if (reduce) { finish(s); typeNext(n + 1); return; }
+      const caret = '<span class="caret"></span>', t0 = performance.now(); let i = 0;
+      const iv = setInterval(() => {
+        if (run !== write.run) { clearInterval(iv); return; }
+        i = Math.floor((performance.now() - t0) / 8); s.innerHTML = str.slice(0, i) + caret;
+        if (i >= str.length) { clearInterval(iv); finish(s); later(() => typeNext(n + 1), 140); }
+      }, 16);
+      timers.push(iv);
+    };
+    later(() => typeNext(0), t);
+  }
+  write.run = 0;
+  function say() {
+    const facts = new Set([...body.querySelectorAll('.sn:not(.gone) mark')].map(m => m.dataset.n)).size;
+    $('#dSay').innerHTML = `<b>${facts} of ${P[state.p].notes.length} facts</b> cited · ${body.textContent.trim().split(/\s+/).length} words`;
+  }
+  // rewrite: strike what changes, ink in what's new
+  function rewrite() {
+    if (writing) { write(); return; }
+    const tx = texts();
+    ORDER.forEach(k => {
+      const cur = body.querySelector(`.sn[data-k="${k}"]:not(.gone)`);
+      const want = tx[k];
+      if (cur && want === cur.dataset.t) return;
+      if (cur) { cur.classList.add('gone'); setTimeout(() => { const prev = cur.previousSibling; if (prev && prev.nodeType === 3) prev.remove(); cur.remove(); }, reduce ? 0 : 1100); }
+      if (want) {
+        const s = makeSpan(k, want);
+        if (cur) { cur.after(s); cur.after(' '); } else placeSpan(s);
+        finish(s); s.classList.add('new');
+      }
+    });
+    setTimeout(say, reduce ? 0 : 1150);
+  }
+  function setRail(which, v) {
+    if (which === 'price') { state.noPrice = v; $('#rPrice').setAttribute('aria-checked', v); }
+    rewrite();
+  }
+  $('#people').addEventListener('click', e => { const b = e.target.closest('.person'); if (!b) return; state.p = +b.dataset.i; $$('.person').forEach(x => x.setAttribute('aria-pressed', x === b)); write(); });
+  [['#rTone', 'tone'], ['#rLen', 'len']].forEach(([sel, key]) => $(sel).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    touchedRails = true; state[key] = b.dataset.v; $$(sel + ' button').forEach(x => x.setAttribute('aria-pressed', x === b)); rewrite();
+  }));
+  $('#rPrice').addEventListener('click', () => { touchedRails = true; setRail('price', !state.noPrice); });
+  $('#dSend').addEventListener('click', () => toast(`Scheduled for ${P[state.p].name.split(' ')[0]}, Tuesday at 9:40 their time`));
+  // cross-highlight facts and notes
+  const lite = (n, on) => { $$(`#notes .note[data-n="${n}"]`).forEach(x => x.classList.toggle('lit', on)); $$(`#dBody mark[data-n="${n}"]`).forEach(x => x.classList.toggle('lit', on)); };
+  ['mouseover', 'focusin'].forEach(ev => document.addEventListener(ev, e => { const m = e.target.closest('#dBody mark, #notes .note'); if (m) lite(m.dataset.n, true); }));
+  ['mouseout', 'focusout'].forEach(ev => document.addEventListener(ev, e => { const m = e.target.closest('#dBody mark, #notes .note'); if (m) lite(m.dataset.n, false); }));
+  write();
+
+  // ---------- Pipeline feed ----------
+  const EV = [
+    ['researched', 'Researched', 'Omar Haddad, Cobalt Labs: new office in Austin'], ['sent', 'Sent', 'Two depots, one board → Dana Ruiz'],
+    ['replied', 'Replied', 'Priya Nair: <q>Tuesday afternoon works</q>'], ['booked', 'Booked', 'Priya Nair, Bloom Physio · Tue 2 pm'],
+    ['sent', 'Follow-up', 'Day 4 nudge → Leo Grant'], ['researched', 'Researched', 'Hana Ito, Fernway: hiring field techs'],
+    ['replied', 'Replied', 'Marta Silva: <q>not this quarter</q> · closed politely'], ['booked', 'Booked', 'Omar Haddad, Cobalt Labs · Wed 9:30 am'],
+    ['sent', 'Sent', 'Winter callouts → Leo Grant'], ['replied', 'Replied', 'Leo Grant: <q>what does it cost?</q> · sent to you'],
+    ['researched', 'Researched', 'June Park, Tidal Dental: opened a fourth site'], ['booked', 'Booked', 'Hana Ito, Fernway · Thu 4 pm']
+  ];
+  const feed = $('#feed'); let ei = 0, booked = 14, mins = 2;
+  const row = (e, m, anim) => `<li${anim ? ' class="in"' : ''}><span class="k ${e[0]}">${e[1]}</span><span>${e[2]}</span><span class="t">${m === 0 ? 'now' : m + ' min ago'}</span></li>`;
+  feed.innerHTML = EV.slice(0, 6).map((e, i) => row(e, 3 + i * 7)).join(''); ei = 6;
+  const W = [6, 8, 7, 9, 11, 10, 12, 14];
+  const weeks = $('#weeks');
+  function drawWeeks() { const mx = Math.max(...W, 16); weeks.innerHTML = W.map((v, i) => `<div class="wk${i === W.length - 1 ? ' now' : ''}"><div style="--v:${(v / mx).toFixed(3)}"><b>${v}</b></div><span>${i === W.length - 1 ? 'now' : 'w' + (i + 1)}</span></div>`).join(''); }
+  drawWeeks();
+  let feedT = null;
+  function tickFeed() {
+    const e = EV[ei % EV.length]; ei++;
+    feed.insertAdjacentHTML('afterbegin', row(e, 0, true));
+    [...feed.children].slice(1).forEach((li, i) => { li.querySelector('.t').textContent = (2 + i * 6) + ' min ago'; });
+    while (feed.children.length > 6) feed.lastElementChild.remove();
+    if (e[0] === 'booked') {
+      booked++; W[W.length - 1] = booked; drawWeeks();
+      const el = $('#booked'); if (window.ticker) window.ticker(el, booked); else el.textContent = booked;
+      $('#ibPipe').textContent = booked + ' meetings booked';
+    }
+  }
+  new IntersectionObserver(([en]) => { clearInterval(feedT); if (en.isIntersecting && !reduce) feedT = setInterval(tickFeed, 2200); }, { threshold: 0.3 }).observe($('#pipeline'));
+
+  // ---------- Domain health ----------
+  const days = $('#days'); let bad = false;
+  function health() {
+    const box = +$('#hBox').value, capRaw = +$('#hCap').value, cap = Math.min(capRaw, 80);
+    $('#oBox').textContent = box; $('#oCap').textContent = capRaw > 80 ? '80 (max)' : cap;
+    const w = $('#hWarn');
+    if (capRaw > 80) { w.textContent = 'We stop each mailbox at 80 a day. Past that, Gmail and Outlook start treating it as bulk mail.'; w.classList.add('on'); }
+    else if (cap > 50) { w.textContent = 'Above 50 a day per mailbox, providers start to notice. Add mailboxes instead if you can.'; w.classList.add('on'); }
+    else { w.textContent = 'A safe level. Most of our customers send 30 to 50 a day per mailbox.'; w.classList.remove('on'); }
+    $('#rampT').textContent = `ramps to ${cap} a day`;
+    days.innerHTML = Array.from({ length: 14 }, (_, i) => { const v = Math.min(cap, Math.round(5 + (cap - 5) * (i / 11))); return `<i class="${v >= cap ? 'cap' : ''}" style="--v:${(v / 80).toFixed(3)}" title="Day ${i + 1}: ${v}"></i>`; }).join('');
+    if (!bad) $('#hStatusT').innerHTML = `<b>All clear.</b> Sending up to ${box * cap} emails a day.`;
+    $('#ibHealth').textContent = bad ? 'Paused sending' : 'All clear'; $('#ibHealthP').textContent = bad ? 'Bounces 2.3% on mailbox 2' : `Bounces 0.6%, capped at ${cap} a day`;
+  }
+  ['hBox', 'hCap'].forEach(id => $('#' + id).addEventListener('input', health)); health();
+  const setG = (id, v, txt, isBad) => { const g = $('#g' + id); g.querySelector('i').style.setProperty('--v', v); g.classList.toggle('bad', isBad); $('#m' + id).textContent = txt; };
+  $('#hBad').addEventListener('click', () => {
+    bad = !bad;
+    if (bad) {
+      setG('Bounce', 0.58, '2.3%', true); setG('Spam', 0.14, '0.03%', false); setG('Inbox', 0.91, '91%', false);
+      $('#hStatus').classList.add('paused'); $('#hStatusT').innerHTML = '<b>Paused.</b> Bounces hit 2.3% on mailbox 2. We emailed you the list to clean.';
+      $('#hBad').textContent = 'Clean the list and resume';
+      const a = $('#ibList a[href="#health"]'); a.classList.remove('read'); updateCount();
+      toast('New mail: Domain health paused sending');
+    } else {
+      setG('Bounce', 0.15, '0.6%', false); setG('Spam', 0.1, '0.02%', false); setG('Inbox', 0.96, '96%', false);
+      $('#hStatus').classList.remove('paused'); $('#hBad').textContent = 'Simulate a bad day';
+    }
+    health();
+  });
+
+  // ---------- Approvals ----------
+  const Q = [
+    ['Dana Ruiz', 'Head of Ops, Hollis Freight', 'New prospect · deal about $14k', false, false],
+    ['Marcus Bell', 'VP Operations, Northline Couriers', 'New prospect · deal about $40k', true, true],
+    ['Priya Nair', 'Director, Bloom Physio', 'Follow-up to a reply', false, false],
+    ['June Park', 'Founder, Tidal Dental', 'New prospect · deal about $9k', true, false],
+    ['Leo Grant', 'Owner, Grant & Sons HVAC', 'Day 4 nudge', false, false]
+  ];
+  const RULE = {
+    all: 'Every draft waits for you. You approve with one click, or edit it first. Nothing is sent without you.',
+    some: 'Drafts wait for you when the prospect is a VP or founder, or the deal looks bigger than $20k. Follow-ups to people you already approved send on their own.',
+    none: 'Everything sends on its own, inside your rules and send caps. You get the weekly digest and can pause at any time.'
+  };
+  const times = ['Tue 9:40', 'Tue 10:05', 'Tue 11:20', 'Tue 1:15 pm', 'Tue 2:50 pm'];
+  function queue(m) {
+    $('#queue').innerHTML = Q.map(([n, r, d, senior, big], i) => {
+      const wait = m === 'all' || (m === 'some' && (senior || big));
+      return `<li><span><b>${n}</b><span class="m">${r} · ${d}</span></span><span class="chip ${wait ? 'wait' : 'go'}">${wait ? 'Waits for you' : 'Sends ' + times[i]}</span></li>`;
+    }).join('');
+    $('#rule').textContent = RULE[m];
+  }
+  $('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); queue(b.dataset.m); });
+  queue('some');
+
+  // ---------- CRM ----------
+  const CRM = {
+    HubSpot: ['Email activity on the contact', 'Lead status → “Replied”', 'Meeting + deal in “Meeting booked”', 'Contact property “Do not email”'],
+    Salesforce: ['Task on the lead, type Email', 'Lead status → “Working – Replied”', 'Event + opportunity, stage “Meeting”', 'Email Opt Out checked'],
+    Pipedrive: ['Email in the person’s timeline', 'Person label → “Replied”', 'Activity + deal in your first stage', 'Marketing status “Unsubscribed”'],
+    Attio: ['Email on the person record', 'Stage → “Replied”', 'Meeting + deal record created', 'Attribute “Do not contact”']
+  };
+  const WHEN = ['An email is sent', 'Someone replies', 'A meeting is booked', 'Someone opts out'];
+  $('#crmTabs').innerHTML = Object.keys(CRM).map((k, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-k="${k}">${k}</button>`).join('');
+  function crm(k) { $('#crmMap tbody').innerHTML = WHEN.map((w, i) => `<tr><td>${w}</td><td aria-hidden="true">→</td><td><span>${CRM[k][i]}</span></td></tr>`).join(''); }
+  $('#crmTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#crmTabs button').forEach(x => x.setAttribute('aria-selected', x === b)); crm(b.dataset.k); });
+  crm('HubSpot');
+
+  // ---------- ROI ----------
+  function roi() {
+    const need = +$('#rNeed').value, cost = +$('#rCost').value, rate = +$('#rRate').value;
+    $('#oNeed').textContent = need; $('#oCost').textContent = money(cost); $('#oRate').textContent = rate;
+    const reps = Math.ceil(need / rate), hum = reps * cost;
+    const usCost = Math.min(need * 45, Math.max(390, Math.ceil(need / 40) * 390));
+    const mx = Math.max(hum, usCost);
+    $('#cHumL').textContent = reps + (reps === 1 ? ' rep' : ' reps');
+    $('#cHum').style.setProperty('--v', (hum / mx).toFixed(3)); $('#cHumV').textContent = money(hum);
+    $('#cUs').style.setProperty('--v', Math.max(0.06, usCost / mx).toFixed(3)); $('#cUsV').textContent = money(usCost);
+    $('#roiOut').innerHTML = `For ${need} meetings a month you’d need ${reps} ${reps === 1 ? 'rep' : 'reps'}, about ${money(hum / need)} a meeting. Postscript comes to <mark>${money(usCost / need)} a meeting</mark>. Keep your reps for the calls.`;
+  }
+  ['rNeed', 'rCost', 'rRate'].forEach(id => $('#' + id).addEventListener('input', roi)); roi();
+
+  // ---------- Quote ----------
+  function quote() {
+    const m = +$('#qMeet').value, s = +$('#qSeat').value;
+    $('#oMeet').textContent = m; $('#oSeat').textContent = s;
+    const a = m * 45, b = s * 390;
+    $('#qA1').textContent = `${m} × $45`; $('#qB1').textContent = `${s} × $390`;
+    $('#qA').textContent = money(a); $('#qB').textContent = money(b);
+    $('#qA').classList.toggle('win', a <= b); $('#qB').classList.toggle('win', b < a);
+    const be = Math.ceil(b / 45);
+    $('#qNote').textContent = a <= b ? `Per meeting is cheaper for you until about ${be} meetings a month.` : `Per seat is cheaper for you. You’d save ${money(a - b)} this month.`;
+  }
+  ['qMeet', 'qSeat'].forEach(id => $('#' + id).addEventListener('input', quote)); quote();
+  $('#qCopy').addEventListener('click', () => copy(`Postscript quote: ${$('#oMeet').textContent} meetings a month. Per meeting ${$('#qA').textContent}, per seat ${$('#qB').textContent}. First 10 meetings free.`, 'Quote copied'));
+  $('#copyMd').addEventListener('click', () => copy(['# Postscript', 'AI outbound email: researches each prospect, cites its sources, follows up, books meetings.', '', '## Pricing', '- $45 per meeting held (no-shows free), or $390 per seat a month', '- First 10 meetings free', '', '## Domain safety', '- Sends from warmed mailboxes on a second domain, capped at 80 a day each', '- Stops at 2% bounces, 0.1% complaints, or under 85% inbox placement'].join('\n'), 'Page copied as Markdown'));
+
+  // ---------- Inbox: read state + current ----------
+  const links = $$('#ibList a'), secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  function updateCount() { const n = links.filter(a => !a.classList.contains('read')).length; $('#ibCount').textContent = n ? n + ' unread' : 'All read'; $('#ibCountM').textContent = n; }
+  let ticking = false;
+  function onScroll() {
+    ticking = false; let cur = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) cur = i; });
+    if (onScroll.cur !== cur) { onScroll.cur = cur; const ul = $('#ibList'), a = links[cur]; if (ul.scrollHeight > ul.clientHeight) ul.scrollTo({ top: a.offsetTop - ul.clientHeight / 2 + a.offsetHeight / 2, behavior: reduce ? 'auto' : 'smooth' }); }
+    links.forEach((a, i) => { a.setAttribute('aria-current', i === cur); if (i === cur && !a.classList.contains('read')) a.classList.add('read'); });
+    updateCount();
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  // mobile drawer
+  const inbox = $('#inbox'), scrim = $('#scrim');
+  const drawer = open => { inbox.classList.toggle('open', open); scrim.classList.toggle('on', open); $('#ibOpen').setAttribute('aria-expanded', open); if (open) links[0].focus(); };
+  $('#ibOpen').addEventListener('click', () => drawer(true));
+  $('#ibClose').addEventListener('click', () => drawer(false));
+  scrim.addEventListener('click', () => drawer(false));
+  links.forEach(a => a.addEventListener('click', () => drawer(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && inbox.classList.contains('open')) { drawer(false); $('#ibOpen').focus(); } });
+})();
+</script>
+</body>
+</html>

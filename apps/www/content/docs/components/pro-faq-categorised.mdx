@@ -1,0 +1,43 @@
+---
+title: "FAQ D: Categorised"
+description: FAQ grouped into categories with an animated tab list, per-category counts and an optional All tab.
+---
+
+<ComponentPreview name="pro-faq-categorised" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pro-faq-categorised.json
+```
+
+## Spec
+
+Category tabs (horizontal and scrollable on small screens, a sticky vertical list from `lg`) beside an accordion. The active tab has a sliding pill; switching category cross-fades the list. Each tab shows its question count; `allLabel` adds an All tab.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| categories | \{ id, label, icon?, items: \{ id?, question, answer \}[] \}[] | — (required) |
+| title / description | ReactNode | — |
+| defaultCategory | string (category id) | first tab |
+| allLabel | string (adds an All tab) | — |
+| multiple | boolean | false |
+| openFirst | boolean | true |
+| categoriesLabel | string | "Categories" |
+
+## Examples
+
+```tsx
+<FaqCategorised title="Questions, sorted" categories={categories} allLabel="All" />
+<FaqCategorised categories={categories} defaultCategory="billing" multiple openFirst={false} />
+```
+
+## Accessibility
+
+APG tabs pattern: `tablist` / `tab` / `tabpanel`, roving `tabindex`, `aria-selected`, `aria-controls`. Arrow keys follow the orientation (Left/Right on small screens with RTL flipped, Up/Down from `lg`), Home/End jump. Activation follows focus. The panel is an accordion (Radix).
+
+## Reduced motion
+
+The pill does not slide and the list cross-fades (150 ms) without travel. Answers fade with no clip reveal and items do not slide.

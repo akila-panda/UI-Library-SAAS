@@ -49,3 +49,9 @@ The dropzone is a real `<button>` that opens a visually hidden file input, so En
 ## Reduced motion
 
 The drag-over glow fades, progress bars update without easing movement, and new rows fade in without travelling. The success check fades instead of popping.
+
+## v2: drag feedback, paste and retry
+
+- **While dragging:** the dropzone checks the dragged files' types against `accept`. Files that will be added get a blue tint and a lift ("Release to add"). Files that won't get a red tint and a short shake. Extension-only rules (`.pdf`) can only be checked on drop.
+- **Paste:** with the dropzone focused, ⌘/Ctrl+V adds copied files or screenshots.
+- **Retry:** a failed file keeps its row with a red border and a Retry button that re-uploads just that file.

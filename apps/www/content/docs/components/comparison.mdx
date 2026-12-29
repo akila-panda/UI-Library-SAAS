@@ -1,0 +1,50 @@
+---
+title: Comparison Table
+description: Feature comparison as us-vs-them or a plan matrix, with check and cross icons and a sticky header.
+---
+
+<ComponentPreview name="comparison" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/comparison.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "versus" \| "matrix" | "versus" |
+| columns | \{ key, title, subtitle?, badge?, highlighted?, action? \}[] | — |
+| groups | \{ title?, rows: \{ feature, hint?, values \}[] \}[] | — |
+| title / description | ReactNode | — |
+| caption | string | "Feature comparison" |
+| featureLabel | ReactNode | "Features" |
+| labels | \{ yes, no, partial, recommended \} | English |
+| stickyTop | number \| string | 0 |
+| maxHeight | number \| string | — |
+| className | string | — |
+
+A cell value of `true` / `false` / `"partial"` shows an icon; any other value is shown as content.
+
+## Examples
+
+```tsx
+import { Comparison } from "@/components/sections/comparison";
+
+<Comparison
+  columns={[{ key: "us", title: "Acme", highlighted: true }, { key: "a", title: "Tool A" }]}
+  groups={[{ rows: [{ feature: "Offline mode", values: { us: true, a: "partial" } }] }]}
+/>
+
+<Comparison variant="matrix" columns={plans} groups={groups} />
+```
+
+## Accessibility
+
+A real `<table>` with a hidden caption, `scope` on every header and `rowgroup` headings. Icons carry hidden text ("Included", "Not included", "Partially included"); the highlighted column is announced as recommended. On screens wider than `md` the header sticks to the viewport. On small screens the table scrolls sideways and the feature column sticks; use `maxHeight` if you also want a sticky header there.
+
+## Reduced motion
+
+Rows fade in without movement and icons appear without the pop. Rows past the 8th appear together.

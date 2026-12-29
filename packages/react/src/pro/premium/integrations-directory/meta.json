@@ -1,0 +1,8 @@
+{
+  "name": "integrations-directory",
+  "title": "Integrations Directory",
+  "description": "Searchable, filterable grid of integration cards with connect and disconnect.",
+  "category": "pro/premium",
+  "tags": ["pro", "premium", "section", "integrations-directory"],
+  "dependencies": ["motion"]
+}

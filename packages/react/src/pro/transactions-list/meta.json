@@ -1,0 +1,16 @@
+{
+  "name": "transactions-list",
+  "title": "Transactions list",
+  "description": "Transactions grouped by day with summary totals, search, type and category filters, expandable details and load more.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "transactions",
+    "fintech",
+    "list",
+    "payments"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

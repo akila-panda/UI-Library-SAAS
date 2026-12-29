@@ -1,0 +1,43 @@
+---
+title: "FAQ C: Searchable"
+description: FAQ with a live search box that filters and ranks questions, highlights matches and announces the result count.
+---
+
+<ComponentPreview name="pro-faq-searchable" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pro-faq-searchable.json
+```
+
+## Spec
+
+Searchable accordion. Typing filters questions and answers (case and accent insensitive, every word must match), ranks question matches first, highlights matches in plain-text questions and answers, and announces the result count. A single match opens itself. Empty results show a clear-search action. Pressing `/` focuses the box.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| items | \{ id?, question, answer, keywords? \}[] | — (required) |
+| title / description | ReactNode | — |
+| multiple | boolean | false |
+| defaultOpen | string (item id; default ids are `faq-<index>`) | — |
+| shortcut | string \| false | "/" |
+| defaultQuery | string | "" |
+| labels | Partial&lt;\{ searchLabel, placeholder, clear, results(count, query), emptyTitle, emptyHint, emptyAction \}> | English |
+
+## Examples
+
+```tsx
+<FaqSearchable title="Frequently asked questions" items={items} />
+<FaqSearchable items={items} multiple shortcut={false} labels={{ results: (n) => `${n} found` }} />
+```
+
+## Accessibility
+
+`type="search"` input with an accessible name and `aria-controls`. Result count is a polite `role="status"` message. The accordion is Radix (buttons with `aria-expanded`, regions, arrow/Home/End navigation). Escape clears the query. Highlights use `<mark>`. The `/` shortcut is ignored while typing in a field.
+
+## Reduced motion
+
+Items and answers fade (150 ms): no travel, no clip reveal, no sliding layout, no stagger. Nothing loops.

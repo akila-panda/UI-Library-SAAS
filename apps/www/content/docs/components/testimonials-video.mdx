@@ -1,0 +1,45 @@
+---
+title: "Testimonials: Video"
+description: Video testimonial cards that play inline with native controls and captions, one at a time.
+---
+
+<ComponentPreview name="testimonials-video" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/testimonials-video.json
+```
+
+Pro block. No other components are required.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title / description | ReactNode | — |
+| items | VideoTestimonial[] | — (required) |
+| layout | "grid" \| "featured" | "grid" |
+| onVideoPlay | (item) => void | — |
+| labels | \{ play, duration \} | English |
+
+`VideoTestimonial`: `{ id, name, role?, company?, quote?, poster, video: { src, type?, tracks? }, duration? }`.
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<TestimonialsVideo
+  title="Teams ship faster with us"
+  items={[{ id: "amara", name: "Amara Okafor", company: "Northwind", poster: "/t/amara.jpg", video: { src: "/t/amara.mp4", tracks: [{ src: "/t/amara.vtt", srcLang: "en", label: "English", default: true }] } }]}
+/>
+```
+
+## Accessibility
+
+Each thumbnail has a real button named "Play video testimonial from \{name\}" (the image itself is decorative). Pressing it swaps in a native `video` with controls, which receives focus, so playback, captions, fullscreen and volume use the browser's accessible controls. Only one video plays at a time, and a playing video pauses when scrolled out of view. Provide caption tracks: these clips contain speech. Nothing autoplays before the person asks.
+
+## Reduced motion
+
+Nothing moves on its own. Entrance is a 150 ms fade with no travel, and the play button's hover scale is disabled by the motion tokens.

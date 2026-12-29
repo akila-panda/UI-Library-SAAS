@@ -1,0 +1,18 @@
+{
+  "name": "pro-dashboard-ecommerce",
+  "title": "Dashboard C: E-commerce admin",
+  "description": "E-commerce admin overview: KPI cards with count-up and sparklines, interactive revenue chart with range switch, filterable orders, top products and low-stock alerts.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "dashboard",
+    "ecommerce",
+    "admin",
+    "chart",
+    "orders"
+  ],
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": []
+}

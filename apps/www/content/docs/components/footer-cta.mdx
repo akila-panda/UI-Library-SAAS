@@ -1,0 +1,48 @@
+---
+title: "Footer D: CTA footer"
+description: Footer with a large call-to-action panel (buttons or email capture), link columns, socials, status and an oversized wordmark.
+---
+
+<ComponentPreview name="footer-cta" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/footer-cta.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| cta | \{ title, description?, primary?, secondary? \} | — |
+| onSubscribe | (email) => Promise&lt;void \| string> | — |
+| placeholder / subscribeLabel / successMessage | string / string / ReactNode | built-in |
+| logo / tagline | ReactNode | — |
+| columns | \{ title, links: \{ label, href \}[] \}[] | — |
+| socials | \{ label, href, icon \}[] | [] |
+| legal / legalLinks | ReactNode / \{ label, href \}[] | — |
+| wordmark | string | — |
+| status | \{ label, href?, tone? \} | — |
+| backToTop | boolean | true |
+
+## Examples
+
+```tsx
+<FooterCta cta={{ title: "Ship with confidence", primary: { label: "Start free trial", href: "/signup" } }} columns={columns} legal="© 2026 Acme" wordmark="Acme" />
+<FooterCta cta={{ title: "Product news, monthly" }} onSubscribe={async (email) => { const r = await api.subscribe(email); if (!r.ok) return r.message; }} columns={columns} />
+```
+
+Actions can be links (`href`) or buttons (`onClick`). With `onSubscribe` the panel shows an email form instead of requiring buttons. No backend is bundled.
+
+## Components used
+
+Button styles, email form, link columns and status chip are built in, so the block installs on its own.
+
+## Accessibility
+
+Rendered as a `<footer>` landmark. Link groups are headed lists inside `<nav aria-label="Footer">`. Social links have labels. The wordmark is decorative. Status is written text, not only a coloured dot. Email errors are `role="alert"` and the field is refocused.
+
+## Reduced motion
+
+Panel and columns fade in without moving, the pointer glow is removed and "Back to top" jumps instead of scrolling.

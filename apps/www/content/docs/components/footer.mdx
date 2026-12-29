@@ -1,0 +1,54 @@
+---
+title: Footer
+description: Site footer with 4 columns or a minimal row, newsletter sign-up, socials and a language switcher.
+---
+
+<ComponentPreview name="footer" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/footer.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "columns" \| "minimal" | "columns" |
+| brand | ReactNode | — |
+| description | string | — |
+| columns | `{ title, links: { label, href }[] }[]` | [] |
+| socials | `{ label, href, icon }[]` | [] |
+| newsletter | `{ title?, description?, placeholder?, buttonLabel?, successMessage?, errorMessage?, onSubmit? }` | — |
+| locales / locale / onLocaleChange | `{ value, label }[]` / string / fn | — |
+| localeLabel | string | "Language" |
+| legal / legalLinks | ReactNode / `{ label, href }[]` | — |
+| className | string | — |
+
+`newsletter.onSubmit(email)` may be async. Reject to show the error message. The minimal variant flattens every column into one row of links.
+
+## Examples
+
+```tsx
+<Footer
+  brand="Acme"
+  columns={columns}
+  socials={socials}
+  newsletter={{ title: "Product updates", onSubmit: subscribe }}
+  locales={[{ value: "en", label: "English" }, { value: "de", label: "Deutsch" }]}
+  legal="© 2026 Acme, Inc."
+/>
+```
+
+## Accessibility
+
+A `<footer>` landmark. Each link column is a `<nav>` named by its heading. The email field has a label, native validation, and a polite status message for success or failure. The language switcher is a native `<select>` with an accessible name. Social links are named by `label`.
+
+## Reduced motion
+
+Groups fade in without rising, the success check fades instead of popping, and social icons do not lift on hover.
+
+## RTL
+
+Columns, the switcher chevron and the newsletter row follow the page direction.

@@ -1,0 +1,8 @@
+{
+  "name": "metric-bento",
+  "title": "Stats C: Metric bento",
+  "description": "Bento grid of metric tiles with count-up numbers, change chips and bar, line or segment visuals.",
+  "category": "pro/stats",
+  "tags": ["pro", "stats", "bento", "metrics", "kpi"],
+  "dependencies": ["motion"]
+}

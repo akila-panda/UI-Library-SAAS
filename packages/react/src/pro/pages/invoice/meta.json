@@ -1,0 +1,8 @@
+{
+  "name": "invoice-page",
+  "title": "Invoice Page",
+  "description": "Printable invoice view with parties, dates, status, line-item table, exact totals and Pay / Download / Print actions. Maths use whole minor units.",
+  "category": "pro",
+  "tags": ["invoice", "billing", "payments", "print", "table", "page", "pro"],
+  "dependencies": []
+}

@@ -1,0 +1,52 @@
+---
+title: Order History
+description: Past orders with filters, search, expandable details, tracking and actions.
+---
+
+<ComponentPreview name="order-history" layout="full" copyAll />
+
+## Usage
+
+```tsx
+import { OrderHistory } from "@/components/pro/order-history";
+
+<OrderHistory
+  orders={orders}
+  currency="USD"
+  pageSize={5}
+  onReorder={(order) => addToCart(order.items)}
+  onTrack={(order) => router.push(`/orders/${order.id}/track`)}
+  onInvoice={(order) => download(order.id)}
+/>
+```
+
+A button appears only when its handler is passed. Amounts are in major units (`19.99`), formatted with `Intl.NumberFormat` using `currency` and `locale`.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| `orders` | `Order[]` | required |
+| `currency` | `string` | `"USD"` |
+| `locale` | `string` | user locale |
+| `pageSize` | `number` | `5` |
+| `defaultExpandedId` | `string` | none |
+| `onReorder` / `onTrack` / `onInvoice` | `(order) => void` | none |
+| `title` / `description` | `ReactNode` | "Order history" / none |
+| `labels` | `Partial<OrderHistoryLabels>` | English |
+
+## Accessibility
+
+- Status filters are buttons with `aria-pressed` in a labelled group; the search is labelled.
+- The result count is announced politely.
+- Each order is an `article` with a heading. The details button has `aria-expanded` and `aria-controls`.
+- Status is shown as text. Tracking steps are an ordered list with "Completed" or "Upcoming" for screen readers.
+- Action buttons include the order number in their name.
+
+## Reduced motion
+
+Opacity only. Details do not animate height and cards do not slide.
+
+## RTL
+
+Logical properties throughout; totals and the Reorder button flip sides.

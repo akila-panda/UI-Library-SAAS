@@ -1,0 +1,41 @@
+---
+title: Card
+description: "The card primitive every card builds on: eleven skins, five pointer interactions, loading, empty and error states, a live-update flash and composable slots."
+---
+
+<ComponentPreview name="card" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/card.json
+```
+
+## Usage
+
+```tsx
+<Card skin="elevated" interaction="spotlight" state={isLoading ? "loading" : "ready"} flash={data.updatedAt}>
+  <CardHeader><CardTitle>Revenue</CardTitle></CardHeader>
+  <CardDescription>Last 30 days</CardDescription>
+  <CardFooter>Updated just now</CardFooter>
+</Card>
+```
+
+- **Skins:** plain, elevated, outline, glass, soft, gradient-border, inset, halo (frosted fill with a colour rim), brutal, sketch (hand-drawn outline), editorial.
+- **Interactions:** lift, tilt, spotlight, glow (rim lights up under the pointer), press.
+- **States:** `loading` (shimmer skeleton, `aria-busy`), `empty` and `error` (message slot, error announced as an alert), `ready`.
+- **Clickable:** `asChild` renders the card as your link or button with a focus ring.
+
+## Animation
+
+- **Lift:** rises 4 px with a deeper shadow (250 ms, standard easing).
+- **Tilt:** up to 8° toward the pointer on a gentle spring; settles back on leave.
+- **Spotlight / glow:** a soft radial light follows the pointer and fades in on hover (250 ms).
+- **Press:** scales to 0.98 instantly, releases in 100 ms.
+- **State change:** the new content fades in from a 4 px blur (250 ms); leaving content fades in 150 ms.
+- **Flash:** changing `flash` washes the card with the primary tint that fades over 900 ms.
+- **Skeleton:** a shimmer sweeps every 1.4 s. All timings follow `MotionProvider` tempo.
+
+## Reduced motion
+
+Tilt, spotlight, glow, lift and press are off; state changes are plain fades; the flash and skeleton shimmer do not play. Touch input never tilts.

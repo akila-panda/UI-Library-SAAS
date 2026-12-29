@@ -1,0 +1,67 @@
+---
+title: Cart drawer + checkout
+description: Slide-over cart with quantity controls, undo, promo code, free-shipping progress and a checkout form.
+---
+
+<ComponentPreview name="cart-drawer" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/cart-drawer.json
+```
+
+Needs `@radix-ui/react-dialog` (installed for you).
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| trigger | `ReactNode \| (count) => ReactNode` | — |
+| open / defaultOpen / onOpenChange | boolean / boolean / `(open) => void` | uncontrolled |
+| items / defaultItems / onItemsChange | `CartItem[]` | [] |
+| currency / locale | string | "USD" / browser |
+| deliveryOptions | `DeliveryOption[]` | one free "Standard" |
+| countries | string[] | five countries |
+| promo | `{ apply(code) }` | — |
+| payment | ReactNode | — |
+| onCheckout | `(values, items) => void \| Promise<void>` | — |
+| labels | `Partial<CartLabels>` | English |
+| className | string | — |
+
+- `CartItem`: `{ id, name, price, quantity, variant?, image?, maxQuantity? }`. `price` is the unit price in major units (19.99).
+- `DeliveryOption`: `{ id, label, description?, price, freeOver? }`. The free-shipping bar uses the first option with `freeOver`.
+- `promo.apply` returns `{ label, percent? | amount? }`, or `null` for an invalid code.
+- `onCheckout` receives `{ email, name, address, city, postal, country, delivery }`. Throw to show the failure message.
+
+## Payment
+
+The drawer does not collect card details. Put your payment provider's hosted fields in `payment`.
+
+## Examples
+
+```tsx
+const [items, setItems] = useState(initialItems);
+
+<CartDrawer
+  items={items}
+  onItemsChange={setItems}
+  trigger={(count) => <button>Cart ({count})</button>}
+  deliveryOptions={[{ id: "std", label: "Standard", price: 6, freeOver: 150 }]}
+  promo={{ apply: (code) => (code === "SAVE10" ? { label: code, percent: 10 } : null) }}
+  payment={<StripePaymentElement />}
+  onCheckout={(values, items) => createOrder(values, items)}
+/>
+```
+
+## Accessibility
+
+A modal dialog: focus is trapped, Esc closes and focus returns to the trigger. Quantity and remove buttons name the product. Changes are announced politely. Form errors are linked to their fields and the first error is focused.
+
+## Reduced motion
+
+The panel and overlay fade instead of sliding. Rows do not animate when they move.
+
+## RTL
+
+The drawer opens from the left in right-to-left pages and the progress bar fills from the right.

@@ -1,0 +1,17 @@
+{
+  "name": "pro-footer-mega",
+  "title": "Footer C: Mega footer",
+  "description": "Large footer with brand block, newsletter, up to five link columns that collapse into disclosures on mobile, socials, status pill and locale switcher.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "footer",
+    "section",
+    "newsletter",
+    "navigation"
+  ],
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": []
+}

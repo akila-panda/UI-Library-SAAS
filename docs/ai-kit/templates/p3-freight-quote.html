@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berth · WhatsApp freight request in, priced quote out, in minutes</title>
+<meta name="description" content="Berth turns a customer's WhatsApp freight request into a priced quote from your own carrier rate sheets and house rules. Every line shows its source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Onest:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* A forwarder's pricing desk in Colombo at 9 pm, port lights through the window, a customer waiting on WhatsApp for a Hamburg rate. */
+  --background: oklch(0.15 0.008 255);
+  --board: oklch(0.11 0.006 255);
+  --tile: oklch(0.2 0.008 255);
+  --tile-2: oklch(0.17 0.008 255);
+  --foreground: oklch(0.95 0.01 85);
+  --muted-foreground: oklch(0.76 0.02 80);
+  --primary: oklch(0.83 0.15 75);
+  --primary-foreground: oklch(0.18 0.03 70);
+  --late: oklch(0.7 0.18 32);
+  --wa: oklch(0.42 0.08 160);
+  --border: oklch(1 0 0 / 0.1);
+  --ring: oklch(0.83 0.15 75);
+  --display: 'Antonio', 'Arial Narrow', sans-serif;
+  --body: 'Onest', system-ui, sans-serif;
+  --flap: 'JetBrains Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --z-nav: 30; --z-pop: 40;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 18px/1.6 var(--body); overflow-x: clip; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 700; line-height: 0.98; letter-spacing: -0.005em; text-transform: uppercase; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--ring); outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(18px, 3.4vw, 48px); }
+
+/* Split-flap characters */
+.flaps { display: inline-flex; gap: 3px; font: 700 1em/1 var(--flap); }
+.f { position: relative; display: inline-grid; place-items: center; width: 0.78em; height: 1.22em; border-radius: 0.1em; background: linear-gradient(to bottom, var(--tile) 0 49%, oklch(0.05 0 0) 49% 51%, var(--tile-2) 51%); color: var(--foreground); box-shadow: inset 0 -1px 0 oklch(1 0 0 / 0.05), 0 1px 0 oklch(0 0 0 / 0.6); }
+.flaps .f.blank { color: transparent; }
+.f.go { animation: flip 0.09s linear; }
+@keyframes flip { 0% { transform: scaleY(1); } 50% { transform: scaleY(0.2); filter: brightness(1.4); } 100% { transform: scaleY(1); } }
+.amber .f { color: var(--primary); }
+.late .f { color: var(--late); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 6px; border: 0; font-weight: 650; font-size: 16.5px; text-decoration: none; cursor: pointer; transition: transform 0.25s var(--ease), background-color 0.2s; }
+.btn.amber { background: var(--primary); color: var(--primary-foreground); }
+.btn.amber:hover { transform: translateY(-1px); background: oklch(0.87 0.14 78); }
+.btn.ghost { box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.3); }
+.btn.ghost:hover { background: oklch(1 0 0 / 0.06); }
+.btn.sm { min-height: 40px; padding: 0 15px; font-size: 15px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* Board header as navigation */
+.hdr { position: sticky; top: 0; z-index: var(--z-nav); background: var(--board); box-shadow: 0 1px 0 var(--border), 0 10px 24px -14px oklch(0 0 0 / 0.8); }
+.hdr .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 700 24px/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; text-decoration: none; }
+.logo svg { width: 26px; height: 26px; }
+.hdr nav { flex: 1; display: flex; justify-content: center; }
+.hdr ol { margin: 0; padding: 0; list-style: none; display: flex; gap: 2px; }
+.hdr ol a { display: grid; grid-template-columns: 8px auto; gap: 8px; align-items: center; padding: 8px 14px; border-radius: 4px; font: 600 15px/1 var(--display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); text-decoration: none; }
+.hdr ol a::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: oklch(1 0 0 / 0.2); }
+.hdr ol a:hover { color: var(--foreground); background: oklch(1 0 0 / 0.05); }
+.hdr ol a.done::before { background: oklch(0.7 0.13 150); }
+.hdr ol a[aria-current="true"] { color: var(--primary); }
+.hdr ol a[aria-current="true"]::before { background: var(--primary); box-shadow: 0 0 10px var(--primary); animation: lamp 1.2s steps(1) infinite; }
+@keyframes lamp { 50% { opacity: 0.35; } }
+.clock { font: 700 15px/1 var(--flap); color: var(--primary); letter-spacing: 0.04em; }
+
+/* HERO */
+.hero { position: relative; padding: clamp(40px, 5vw, 72px) 0 clamp(70px, 8vw, 110px); background: radial-gradient(70% 60% at 80% 0%, oklch(0.83 0.15 75 / 0.12), transparent 70%), var(--background); overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: auto 0 0 0; height: 140px; background: repeating-linear-gradient(90deg, oklch(1 0 0 / 0.025) 0 2px, transparent 2px 120px); pointer-events: none; }
+.h1row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.6fr); gap: 20px 48px; align-items: center; }
+.hero h1 { font-size: clamp(1.9rem, 5vw, 4.8rem); display: grid; gap: 0.12em; }
+.hero h1 .flaps { font-size: 1em; gap: 0.06em; flex-wrap: wrap; }
+.hero h1 .f { width: 0.72em; height: 1.16em; border-radius: 0.08em; }
+.hero .side p { margin: 0 0 20px; font-size: clamp(17px, 1.35vw, 19.5px); color: var(--muted-foreground); }
+.doors { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.desk { margin-top: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: minmax(280px, 0.6fr) minmax(0, 1.4fr); gap: 24px; align-items: start; }
+.pick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pick button { border: 0; padding: 8px 12px; border-radius: 4px; background: oklch(1 0 0 / 0.06); color: var(--muted-foreground); font: 600 14px/1 var(--display); text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; }
+.pick button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.chat { border-radius: 16px; background: oklch(0.19 0.02 165); padding: 16px; box-shadow: 0 30px 60px -30px oklch(0 0 0 / 0.9); }
+.chat header { display: flex; gap: 10px; align-items: center; padding-bottom: 12px; border-bottom: 1px solid oklch(1 0 0 / 0.08); font-size: 15px; }
+.chat header i { width: 34px; height: 34px; border-radius: 50%; background: oklch(0.45 0.08 250); display: grid; place-items: center; font-style: normal; font-weight: 700; }
+.chat header small { display: block; font-size: 12.5px; color: oklch(0.78 0.03 160); }
+.msgs { display: grid; gap: 8px; padding-top: 14px; min-height: 250px; align-content: start; }
+.bub { max-width: 92%; padding: 9px 12px 20px; border-radius: 10px; font-size: 15.5px; line-height: 1.45; position: relative; animation: rise 0.4s var(--ease) both; }
+.bub time { position: absolute; right: 9px; bottom: 4px; font: 500 11px/1 var(--flap); opacity: 0.8; }
+.bub.in { background: oklch(0.29 0.02 165); justify-self: start; }
+.bub.out { background: var(--wa); justify-self: end; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.parsed { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.parsed span { padding: 5px 8px; border-radius: 4px; background: oklch(0.83 0.15 75 / 0.14); color: var(--primary); font: 700 12.5px/1 var(--flap); letter-spacing: 0.02em; animation: rise 0.35s var(--ease) both; }
+
+.board { position: relative; border-radius: 14px; background: var(--board); padding: 18px 20px 20px; box-shadow: inset 0 0 0 1px var(--border), 0 40px 80px -40px oklch(0 0 0 / 0.95); font-size: clamp(14px, 1.25vw, 18px); }
+.board .bh { display: grid; grid-template-columns: minmax(0, 1fr) 9.6em 8.4em; gap: 12px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid var(--border); font: 600 13px/1 var(--display); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-foreground); }
+.board .bh span:last-child { text-align: right; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 9.6em 8.4em; gap: 12px; align-items: center; padding: 5px 0; border: 0; background: none; width: 100%; text-align: left; cursor: pointer; border-radius: 4px; }
+.row:hover { background: oklch(1 0 0 / 0.03); }
+.row .flaps:last-child { justify-self: end; }
+.row .src { font: 700 0.72em/1 var(--flap); color: var(--muted-foreground); letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 6px; }
+.row .src::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: oklch(0.7 0.13 150); }
+.row .src.hr::before { background: var(--primary); }
+.row .src.miss::before { background: var(--late); animation: lamp 1s steps(1) infinite; }
+.row.total { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); cursor: default; }
+.row.total:hover { background: none; }
+.row.total .flaps { font-size: 1.35em; }
+.board .meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; font: 500 13px/1.3 var(--flap); color: var(--muted-foreground); }
+.board .meta b { color: var(--primary); font-weight: 700; }
+
+/* Slide to send */
+.slide { position: relative; margin-top: 16px; height: 58px; border-radius: 10px; background: oklch(1 0 0 / 0.05); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; touch-action: none; user-select: none; }
+.slide .fill { position: absolute; inset: 0; transform: translateX(calc(var(--x, 0px) + 54px - 100%)); background: oklch(0.83 0.15 75 / 0.18); }
+.slide .lab { position: absolute; inset: 0; display: grid; place-items: center; font: 600 15px/1 var(--display); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted-foreground); pointer-events: none; }
+.slide .knob { position: absolute; top: 5px; left: 5px; width: 48px; height: 48px; border-radius: 8px; border: 0; background: var(--primary); color: var(--primary-foreground); display: grid; place-items: center; cursor: grab; transform: translateX(var(--x, 0px)); font-size: 22px; font-weight: 700; }
+.slide .knob:active { cursor: grabbing; }
+.slide.sent .knob { background: oklch(0.7 0.13 150); }
+.slide.sent .lab { color: var(--foreground); }
+.slide.snap .knob, .slide.snap .fill { transition: transform 0.4s var(--ease); }
+
+/* Source popover */
+.pop { position: fixed; z-index: var(--z-pop); width: min(380px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 12px; background: oklch(0.22 0.01 255); box-shadow: 0 0 0 1px var(--border), 0 24px 50px -16px oklch(0 0 0 / 0.9); font-size: 15px; }
+.pop[hidden] { display: none; }
+.pop h4 { margin: 0 0 8px; font: 700 18px/1.1 var(--display); text-transform: uppercase; letter-spacing: 0.03em; color: var(--primary); }
+.pop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font: 500 13.5px/1.4 var(--flap); }
+.pop dt { color: var(--muted-foreground); }
+.pop dd { margin: 0; }
+.pop p { margin: 10px 0 0; color: var(--muted-foreground); font-size: 14px; }
+
+/* Sections */
+.sec { padding: clamp(90px, 10vw, 140px) 0; }
+.sec h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); max-width: 15ch; }
+.lede { margin: 20px 0 0; font-size: clamp(17px, 1.35vw, 19.5px); color: var(--muted-foreground); max-width: 56ch; }
+.split { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 32px clamp(28px, 5vw, 80px); align-items: start; }
+.arr { margin-top: 0; }
+.arr .row { cursor: default; }
+.arr .row:hover { background: none; }
+.alert { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: oklch(0.7 0.18 32 / 0.12); color: oklch(0.86 0.08 40); font-size: 15px; animation: rise 0.4s var(--ease) both; }
+.alert[hidden] { display: none; }
+
+/* House rules: flap selectors */
+.rules { margin-top: 36px; display: grid; gap: 0; border-top: 1px solid var(--border); }
+.rule { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.rule b { display: block; font-size: 18px; }
+.rule small { display: block; color: var(--muted-foreground); font-size: 14.5px; margin-top: 2px; }
+.dial { display: inline-flex; align-items: center; gap: 8px; font-size: 22px; }
+.dial button { width: 38px; height: 38px; border-radius: 6px; border: 0; background: oklch(1 0 0 / 0.07); font: 700 18px/1 var(--flap); cursor: pointer; }
+.dial button:hover { background: oklch(1 0 0 / 0.13); }
+.sw { position: relative; width: 56px; height: 32px; border-radius: 16px; border: 0; background: oklch(1 0 0 / 0.14); cursor: pointer; }
+.sw::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--foreground); transition: transform 0.3s var(--ease); }
+.sw[aria-checked="true"] { background: var(--primary); }
+.sw[aria-checked="true"]::after { transform: translateX(24px); background: var(--primary-foreground); }
+.mini { position: sticky; top: 96px; }
+
+/* Departures: manual vs Berth */
+.deps { margin-top: 44px; font-size: clamp(14px, 1.5vw, 20px); }
+.deps .bh, .deps .row { grid-template-columns: minmax(0, 1fr) 7em 9em; }
+.deps .row { cursor: default; padding: 10px 0; }
+.deps .row:hover { background: none; }
+.quotes { margin-top: 80px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 5vw, 80px); }
+.quotes figure { margin: 0; }
+.quotes .was { margin: 0 0 10px; font: 500 13.5px/1.4 var(--flap); color: var(--muted-foreground); }
+.quotes blockquote { margin: 0; font: 600 clamp(1.35rem, 2.1vw, 1.8rem)/1.2 var(--display); text-transform: none; letter-spacing: 0; }
+.quotes figcaption { margin-top: 12px; font-size: 15.5px; color: var(--muted-foreground); }
+.quotes figcaption b { color: var(--foreground); }
+
+/* Price board */
+.prices { margin-top: 44px; font-size: clamp(14px, 1.4vw, 19px); }
+.prices .bh, .prices .prow { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) 7em auto; }
+.prow { display: grid; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.prow p { margin: 0; font-size: 16px; color: var(--muted-foreground); }
+.prow .flaps:first-child { font-size: 1.15em; }
+.faq { margin-top: 96px; display: grid; grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); gap: 16px clamp(28px, 5vw, 80px); }
+.faq h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.faq details { border-bottom: 1px solid var(--border); }
+.faq summary { list-style: none; display: flex; justify-content: space-between; gap: 18px; padding: 18px 0; font-weight: 650; font-size: 18px; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 700 22px/0.9 var(--flap); color: var(--primary); transition: transform 0.35s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; color: var(--muted-foreground); max-width: 62ch; }
+
+/* Footer: final call */
+.final { background: var(--primary); color: var(--primary-foreground); padding: 96px 0 40px; }
+.final .flaps { font-size: clamp(1.4rem, 4vw, 3.4rem); flex-wrap: wrap; }
+.final .f { background: linear-gradient(to bottom, oklch(0.2 0.02 70) 0 49%, oklch(0.05 0 0) 49% 51%, oklch(0.17 0.02 70) 51%); color: var(--primary); }
+.final .grid { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 60px; align-items: end; }
+.final p { margin: 0 0 18px; font-size: 18px; max-width: 46ch; }
+.final form { display: flex; gap: 8px; flex-wrap: wrap; }
+.final input { flex: 1 1 220px; min-height: 48px; padding: 0 14px; border-radius: 6px; border: 1.5px solid oklch(0.18 0.03 70 / 0.35); background: oklch(0.97 0.03 85); font-size: 16px; color: var(--primary-foreground); }
+.final input::placeholder { color: oklch(0.42 0.04 70); }
+.final .btn.dark { background: var(--primary-foreground); color: var(--primary); }
+.final .msg { min-height: 1.5em; margin: 10px 0 0; font: 600 14px/1.4 var(--flap); }
+.final .base { margin-top: 80px; padding-top: 20px; border-top: 1px solid oklch(0.18 0.03 70 / 0.25); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 30px; font-size: 15px; }
+.final .base nav { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+.final .base a { text-decoration: none; } .final .base a:hover { text-decoration: underline; }
+
+@media (max-width: 1060px) {
+  .hdr nav { display: none; }
+  .hdr .wrap { justify-content: space-between; }
+  .h1row, .desk, .split, .quotes, .faq, .final .grid { grid-template-columns: minmax(0, 1fr); }
+  .mini { position: relative; top: 0; }
+}
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .clock { display: none; }
+  .board { padding: 14px 12px 16px; font-size: 12.5px; }
+  .board .bh, .row { grid-template-columns: minmax(0, 1fr) 8.4em; }
+  .board .bh span:nth-child(2), .board .row > :nth-child(2) { display: none; }
+  .deps .bh, .deps .row { grid-template-columns: minmax(0, 1fr) 8em; }
+  .deps .row > :nth-child(2), .deps .bh span:nth-child(2) { display: none; }
+  .prices .bh { display: none; }
+  .prices .prow { grid-template-columns: minmax(0, 1fr) auto; }
+  .prices .prow p { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Berth, home"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="oklch(0.2 0.008 255)"/><rect x="1" y="12" width="24" height="2" fill="oklch(0.05 0 0)"/><path d="M7 8h12M7 18h8" stroke="oklch(0.83 0.15 75)" stroke-width="2.4" stroke-linecap="round"/></svg>Berth</a>
+    <nav aria-label="Main" data-ui="NavigationMenu|navigation-menu">
+      <ol>
+        <li><a href="#top" data-s="top">Request</a></li>
+        <li><a href="#sheets" data-s="sheets">Rate sheets</a></li>
+        <li><a href="#rules" data-s="rules">House rules</a></li>
+        <li><a href="#speed" data-s="speed">Speed</a></li>
+        <li><a href="#price" data-s="price">Price</a></li>
+      </ol>
+    </nav>
+    <span class="clock" id="clock" aria-hidden="true">COLOMBO 21:04</span>
+    <a class="btn amber sm" href="#demo" data-ui="Button|button">Book a demo</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="h1row">
+        <h1 id="h1" aria-label="WhatsApp in. Quote out."><span class="flaps" data-flap="WHATSAPP IN." aria-hidden="true"></span><span class="flaps amber" data-flap="QUOTE OUT." aria-hidden="true"></span></h1>
+        <div class="side">
+          <p>Berth reads a customer's WhatsApp request and prices it from your own carrier rate sheets and house rules. Every line on the quote shows where its number came from.</p>
+          <div class="doors"><a class="btn amber" href="#demo" data-ui="Button|button">Book a 20-minute demo</a><a class="btn ghost" href="#sheets">How the numbers work</a></div>
+        </div>
+      </div>
+
+      <div class="desk">
+        <div>
+          <div class="pick" role="group" aria-label="Pick a request" data-ui="ToggleGroup|toggle-group">
+            <button type="button" aria-pressed="true" data-r="0">Hamburg</button>
+            <button type="button" aria-pressed="false" data-r="1">Felixstowe</button>
+            <button type="button" aria-pressed="false" data-r="2">Rotterdam reefer</button>
+          </div>
+          <div class="chat" data-ui="Card|card">
+            <header><i id="cAv">D</i><div><span id="cName">Dinesh, Ceylon Knits</span><small>customer · WhatsApp</small></div></header>
+            <div class="msgs" id="msgs" aria-live="polite"></div>
+          </div>
+        </div>
+        <div>
+          <div class="board" data-ui="Table|table" aria-live="polite">
+            <div class="bh"><span>Quote line</span><span>Source</span><span>USD</span></div>
+            <div id="lines"></div>
+            <div class="meta"><span id="qRef">Q-BR-0418 · valid to 21 Jan</span><span>Priced in <b id="qTime">0 s</b></span></div>
+          </div>
+          <div class="slide" id="slide" data-ui="Slider|slider">
+            <span class="fill" aria-hidden="true"></span>
+            <span class="lab" id="slideLab">Slide to send on WhatsApp</span>
+            <button class="knob" type="button" id="knob" aria-label="Send the quote on WhatsApp">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sheets" aria-labelledby="h-sheets" style="background:var(--board)">
+    <div class="wrap split">
+      <div>
+        <h2 id="h-sheets">Your rate sheets, arriving like flights.</h2>
+        <p class="lede">Forward carrier sheets to your Berth inbox as they come. It reads the Excel or PDF, keeps validity dates, and flips every quote that depends on it. Tap any line on the board above to see its sheet row.</p>
+        <button class="btn amber" type="button" id="loadSheet" style="margin-top:26px">Load MSK January sheet</button>
+        <p class="alert" id="sheetAlert" hidden>Hamburg freight rose by 120 per box. 2 open quotes use the old rate. Berth has drafted updates for you to approve.</p>
+      </div>
+      <div class="board arr" data-ui="Table|table">
+        <div class="bh"><span>Rate sheet</span><span>Arrived</span><span>Status</span></div>
+        <div class="row"><span class="flaps" data-flap="MSK  ASIA-EUR"></span><span class="src">07:13</span><span class="flaps" data-flap=" VALID"></span></div>
+        <div class="row"><span class="flaps" data-flap="ONE  UK LOOP"></span><span class="src">Mon</span><span class="flaps" data-flap=" VALID"></span></div>
+        <div class="row"><span class="flaps" data-flap="MSC  NORTH EU"></span><span class="src">Dec 19</span><span class="flaps late" data-flap="EXPIRES"></span></div>
+        <div class="row"><span class="flaps" data-flap="BAF  Q1 TABLE"></span><span class="src">Dec 28</span><span class="flaps" data-flap=" VALID"></span></div>
+        <div class="row" id="newSheet"><span class="flaps" data-flap="MSK  JAN NEW"></span><span class="src">—</span><span class="flaps amber" data-flap="WAITING"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="rules" aria-labelledby="h-rules">
+    <div class="wrap split">
+      <div>
+        <h2 id="h-rules">Your margin, your rounding, your call.</h2>
+        <p class="lede">House rules sit on top of the carrier rate. Change one and every new quote follows. Berth never quotes below your floor.</p>
+        <div class="rules" data-ui="Form|form">
+          <div class="rule"><div><b>Margin on freight</b><small>Applied before rounding</small></div><div class="dial"><button type="button" data-d="margin" data-v="-1" aria-label="Lower margin">−</button><span class="flaps amber" id="dMargin"></span><button type="button" data-d="margin" data-v="1" aria-label="Raise margin">+</button></div></div>
+          <div class="rule"><div><b>Round the total up to</b><small>Customers like clean numbers</small></div><div class="dial"><button type="button" data-d="round" data-v="-1" aria-label="Smaller rounding">−</button><span class="flaps amber" id="dRound"></span><button type="button" data-d="round" data-v="1" aria-label="Larger rounding">+</button></div></div>
+          <div class="rule"><div><b>Documentation fee</b><small>Bill of lading and paperwork</small></div><div class="dial"><button type="button" data-d="doc" data-v="-1" aria-label="Lower fee">−</button><span class="flaps amber" id="dDoc"></span><button type="button" data-d="doc" data-v="1" aria-label="Raise fee">+</button></div></div>
+          <div class="rule"><div><b>Manager approves above $5,000</b><small>Larger quotes wait for a second pair of eyes</small></div><button class="sw" type="button" role="switch" aria-checked="true" id="swApprove" aria-label="Manager approval above 5,000 dollars" data-ui="Switch|switch"></button></div>
+        </div>
+      </div>
+      <div class="board mini" data-ui="Card|card">
+        <div class="bh"><span>Hamburg, 2 × 40HC</span><span>Rule</span><span>USD</span></div>
+        <div id="miniLines"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="speed" aria-labelledby="h-speed" style="background:var(--board)">
+    <div class="wrap">
+      <h2 id="h-speed">The manual quote is always delayed.</h2>
+      <p class="lede">Measured over 300 quotes at three Colombo forwarders in our pilot, from the customer's message to the quote being sent.</p>
+      <div class="board deps" data-ui="Table|table">
+        <div class="bh"><span>Departure</span><span>Time</span><span>Status</span></div>
+        <div class="row"><span class="flaps" data-flap="MANUAL QUOTE"></span><span class="flaps" data-flap="38 MIN"></span><span class="flaps late" data-flap="DELAYED"></span></div>
+        <div class="row"><span class="flaps" data-flap="BERTH QUOTE"></span><span class="flaps amber" data-flap=" 4 MIN"></span><span class="flaps amber" data-flap="ON TIME"></span></div>
+        <div class="row"><span class="flaps" data-flap="WRONG RATES"></span><span class="flaps" data-flap="  0"></span><span class="flaps amber" data-flap="CLEARED"></span></div>
+      </div>
+      <div class="quotes">
+        <figure><p class="was">Was worried: “It will quote a rate that already expired.”</p><blockquote>“It skipped the MSC sheet on its own because the cargo was ready after the rate ended. That's exactly the mistake we used to make.”</blockquote><figcaption><b>Nimal Wickramasinghe</b>, pricing lead, freight forwarder in Colombo 2</figcaption></figure>
+        <figure><p class="was">Was worried: “Customers will feel they're talking to a robot.”</p><blockquote>“They're not. The quote still comes from Nimal's WhatsApp, it just comes while they're still on the phone with their buyer.”</blockquote><figcaption><b>Fathima Rizvi</b>, managing director, a 14-person forwarder in Colombo</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="price" aria-labelledby="h-price">
+    <div class="wrap">
+      <h2 id="h-price">Pick your platform.</h2>
+      <div class="board prices" data-ui="Table|table">
+        <div class="bh"><span>Plan</span><span>Includes</span><span>USD / month</span><span></span></div>
+        <div class="prow"><span class="flaps" data-flap="DESK"></span><p>One pricing desk, 3 users, unlimited quotes, WhatsApp and email.</p><span class="flaps amber" data-flap="180"></span><a class="btn ghost sm" href="#demo">Book</a></div>
+        <div class="prow"><span class="flaps" data-flap="TEAM"></span><p>Up to 15 users, approvals, rate-sheet inbox, quote history.</p><span class="flaps amber" data-flap="420"></span><a class="btn amber sm" href="#demo" data-ui="Button|button">Book</a></div>
+        <div class="prow"><span class="flaps" data-flap="BRANCH"></span><p>Several offices, your own carriers' API feeds, single sign-on.</p><span class="flaps amber" data-flap="ASK"></span><a class="btn ghost sm" href="#demo">Talk</a></div>
+      </div>
+      <div class="faq">
+        <h3>Questions at the counter</h3>
+        <div data-ui="Accordion|accordion">
+          <details><summary>Does it send quotes without us?</summary><p>Never by default. Every quote waits for someone on your team to slide it out. You can let small, repeat quotes go automatically if you choose.</p></details>
+          <details><summary>What if there's no rate for a route?</summary><p>Berth says so on the board and drafts a rate request to your carriers. It won't guess a number.</p></details>
+          <details><summary>Which rate sheet formats work?</summary><p>Excel, CSV and PDF sheets from the main carriers and NVOCCs. If one doesn't read cleanly, we fix the template within a working day.</p></details>
+          <details><summary>Do we need the WhatsApp Business API?</summary><p>Yes, and we set it up with you during onboarding. Your customers keep messaging the same number.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="final" id="demo" aria-labelledby="h-demo">
+  <div class="wrap">
+    <h2 id="h-demo" aria-label="Final call: book a demo"><span class="flaps" data-flap="FINAL CALL" aria-hidden="true"></span></h2>
+    <div class="grid">
+      <p>Send us one real request and a rate sheet. In 20 minutes we'll price it live on the board, with your margins.</p>
+      <div>
+        <form id="demoForm" novalidate data-ui="Form|form">
+          <label for="dEmail" style="position:absolute;left:-9999px">Work email</label>
+          <input id="dEmail" type="email" autocomplete="email" placeholder="you@yourforwarder.lk" data-ui="Input|input">
+          <button class="btn dark" type="submit">Book the demo</button>
+        </form>
+        <p class="msg" id="dMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="base"><span>Berth Freight Software (Pvt) Ltd · Colombo 2</span><nav aria-label="Footer"><a href="#privacy">Privacy</a><a href="#terms">Terms</a><a href="mailto:desk@berth.example">desk@berth.example</a></nav></div>
+  </div>
+</footer>
+
+<div class="pop" id="pop" hidden role="dialog" aria-label="Source of this line"><h4 id="popH"></h4><dl id="popD"></dl><p id="popP"></p></div>
+
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CH = 'ABCDEFGHIJKLMNOPRSTUVWXYZ0123456789';
+
+  /* Split-flap engine: each character cycles then lands, left to right */
+  function flap(el, text, opt = {}) {
+    const len = opt.len || Math.max(text.length, el.children.length);
+    text = text.padEnd(len, ' ');
+    while (el.children.length < len) { const s = document.createElement('span'); s.className = 'f blank'; s.textContent = '·'; el.appendChild(s); }
+    while (el.children.length > len) el.lastChild.remove();
+    [...el.children].forEach((s, i) => {
+      const target = text[i];
+      if (reduce) { s.textContent = target === ' ' ? '·' : target; s.classList.toggle('blank', target === ' '); return; }
+      let n = 0; const steps = 3 + Math.floor(Math.random() * 5);
+      setTimeout(function tick() {
+        s.classList.remove('go'); void s.offsetWidth; s.classList.add('go');
+        if (n++ < steps) { s.textContent = CH[Math.floor(Math.random() * CH.length)]; s.classList.remove('blank'); setTimeout(tick, 70); }
+        else { s.textContent = target === ' ' ? '·' : target; s.classList.toggle('blank', target === ' '); }
+      }, (opt.delay || 0) + i * 28);
+    });
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { flap(e.target, e.target.dataset.flap); io.unobserve(e.target); } }), { threshold: 0.4 });
+  document.querySelectorAll('[data-flap]').forEach(el => { [...el.dataset.flap].forEach(c => { const s = document.createElement('span'); s.className = 'f' + (c === ' ' ? ' blank' : ''); s.textContent = c === ' ' ? '·' : c; el.appendChild(s); }); io.observe(el); });
+
+  /* Rates, rules and requests */
+  const SHEET = {
+    'MSK-214': { carrier: 'Maersk', lane: 'Colombo → Hamburg', box: '40HC', rate: 2180, valid: '1 Dec – 31 Jan', note: 'Cheapest valid rate for a 14 Jan cargo date.' },
+    'MSC-88': { carrier: 'MSC', lane: 'Colombo → Hamburg', box: '40HC', rate: 2090, valid: '1 Dec – 31 Dec', note: 'Skipped: expires before the cargo is ready.' },
+    'ONE-41': { carrier: 'ONE', lane: 'Colombo → Felixstowe', box: '20GP', rate: 1240, valid: '15 Dec – 15 Feb', note: 'Only valid sheet for this lane.' },
+    'BAF-Q1': { carrier: 'Carrier table', lane: 'Asia → North Europe', box: 'per box', rate: 110, valid: 'Q1 2027', note: 'Bunker surcharge, row 17 of the Q1 table.' },
+    'THC-CMB': { carrier: 'Port tariff', lane: 'Colombo terminal', box: 'per box', rate: 95, valid: '2026 tariff', note: 'Terminal handling at origin.' }
+  };
+  const RULES = { margin: 8, round: 5, doc: 35, approve: true };
+  const REQ = [
+    { av: 'D', name: 'Dinesh, Ceylon Knits', text: 'Hi Nimal, rate pls 2x40HC Colombo to Hamburg, cargo ready 14 Jan, FOB. Garments abt 22t', tags: ['CMB → HAM', '2 × 40HC', 'READY 14 JAN', 'FOB', '22 T'], qty: 2, freight: 'MSK-214', baf: 110, thc: 95, ref: 'Q-BR-0418 · valid to 21 Jan' },
+    { av: 'S', name: 'Shehan, Lanka Teas', text: 'Need 1x20 to Felixstowe asap pls. Tea in chests, about 14 tons', tags: ['CMB → FXT', '1 × 20GP', 'ASAP', '14 T'], qty: 1, freight: 'ONE-41', baf: 65, thc: 70, ref: 'Q-BR-0419 · valid to 15 Feb' },
+    { av: 'M', name: 'Malik, Fresh Isle', text: 'Reefer 40ft to Rotterdam, pineapples, set temp 8C. Can u quote today?', tags: ['CMB → RTM', '1 × 40RF', '8 °C', 'TODAY'], qty: 1, freight: null, ref: 'Q-BR-0420 · waiting on carrier' }
+  ];
+  const usd = n => Math.round(n).toLocaleString('en');
+  function price(r, rules) {
+    if (!r.freight) return null;
+    const fr = SHEET[r.freight].rate * r.qty, baf = r.baf * r.qty, thc = r.thc * r.qty, doc = rules.doc;
+    const sub = fr + baf + thc + doc, mar = sub * rules.margin / 100, total = Math.ceil((sub + mar) / rules.round) * rules.round;
+    return { fr, baf, thc, doc, mar, total, round: total - sub - mar };
+  }
+  const W = 17;
+  function lineHTML(label, src, cls, amt, key) {
+    return `<button class="row" type="button" data-key="${key || ''}"><span class="flaps" data-l="${label}"></span><span class="src ${cls}">${src}</span><span class="flaps amber" data-a="${amt}"></span></button>`;
+  }
+  let timer = 0;
+  function renderReq(i) {
+    const r = REQ[i], p = price(r, RULES);
+    $('cAv').textContent = r.av; $('cName').textContent = r.name;
+    $('msgs').innerHTML = `<div class="bub in">${r.text}<time>20:58</time></div>`;
+    setTimeout(() => $('msgs').insertAdjacentHTML('beforeend', `<div class="parsed">${r.tags.map((t, k) => `<span style="animation-delay:${k * 90}ms">${t}</span>`).join('')}</div>`), reduce ? 0 : 450);
+    const L = $('lines');
+    if (p) {
+      L.innerHTML = [
+        lineHTML(`FREIGHT ${r.qty}×${SHEET[r.freight].box}`, r.freight, '', usd(p.fr), r.freight),
+        lineHTML('BUNKER BAF', 'BAF-Q1', '', usd(p.baf), 'BAF-Q1'),
+        lineHTML('ORIGIN THC', 'THC-CMB', '', usd(p.thc), 'THC-CMB'),
+        lineHTML('DOCUMENTS', 'house rule', 'hr', usd(p.doc), 'doc'),
+        lineHTML(`MARGIN ${RULES.margin}%`, 'house rule', 'hr', usd(p.mar + p.round), 'margin'),
+      ].join('') + `<div class="row total"><span class="flaps" data-l="TOTAL"></span><span></span><span class="flaps amber" data-a="${usd(p.total)}"></span></div>`;
+    } else {
+      L.innerHTML = lineHTML('FREIGHT 1×40RF', 'no rate', 'miss', 'ASKING', 'none') + lineHTML('CARRIER REQUEST', 'drafted', 'hr', 'SENT 3', 'req') + `<div class="row total"><span class="flaps" data-l="TOTAL"></span><span></span><span class="flaps late" data-a="PENDING"></span></div>`;
+    }
+    L.querySelectorAll('[data-l]').forEach((el, k) => flap(el, el.dataset.l, { len: W, delay: 250 + k * 160 }));
+    L.querySelectorAll('[data-a]').forEach((el, k) => flap(el, el.dataset.a.padStart(7, ' '), { len: 7, delay: 400 + k * 160 }));
+    $('qRef').textContent = r.ref;
+    clearInterval(timer); let s = 0; $('qTime').textContent = '0 s';
+    timer = setInterval(() => { s += 3; $('qTime').textContent = s + ' s'; if (s >= (p ? 41 : 27)) clearInterval(timer); }, reduce ? 1 : 40);
+    resetSlide(!p);
+  }
+  document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.pick button').forEach(x => x.setAttribute('aria-pressed', x === b)); cur = +b.dataset.r; renderReq(cur); }));
+  let cur = 0;
+
+  /* Line sources open a popover */
+  const pop = $('pop');
+  document.addEventListener('click', e => {
+    const row = e.target.closest('#lines .row[data-key]');
+    if (!row) { if (!e.target.closest('#pop')) pop.hidden = true; return; }
+    const k = row.dataset.key, s = SHEET[k];
+    if (s) { $('popH').textContent = `${k} · ${s.carrier}`; $('popD').innerHTML = `<dt>Lane</dt><dd>${s.lane}</dd><dt>Unit</dt><dd>${s.box}</dd><dt>Rate</dt><dd>USD ${usd(s.rate)}</dd><dt>Valid</dt><dd>${s.valid}</dd>`; $('popP').textContent = s.note + (k === 'MSK-214' ? ' MSC-88 was cheaper but ends 31 Dec.' : ''); }
+    else if (k === 'margin' || k === 'doc') { $('popH').textContent = 'House rule'; $('popD').innerHTML = `<dt>Margin</dt><dd>${RULES.margin}% on the subtotal</dd><dt>Rounding</dt><dd>Up to the next ${RULES.round}</dd><dt>Docs</dt><dd>USD ${RULES.doc}</dd>`; $('popP').textContent = 'Set by your manager in House rules. Customers see one freight figure if you prefer.'; }
+    else { $('popH').textContent = 'No rate on file'; $('popD').innerHTML = `<dt>Lane</dt><dd>Colombo → Rotterdam</dd><dt>Unit</dt><dd>40ft reefer</dd>`; $('popP').textContent = 'Berth drafted a rate request to Maersk, CMA CGM and Hapag-Lloyd. Your manager approves reefer quotes.'; }
+    const R = row.getBoundingClientRect(); pop.hidden = false;
+    pop.style.left = Math.min(innerWidth - pop.offsetWidth - 12, Math.max(12, R.left + 40)) + 'px';
+    pop.style.top = (R.bottom + 8 + pop.offsetHeight > innerHeight ? R.top - pop.offsetHeight - 8 : R.bottom + 8) + 'px';
+  });
+  addEventListener('scroll', () => { pop.hidden = true; }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
+
+  /* Slide to send */
+  const slide = $('slide'), knob = $('knob'), lab = $('slideLab');
+  let dragging = false, x0 = 0, x = 0, blocked = false;
+  const max = () => slide.clientWidth - 58;
+  function setX(v) { x = Math.max(0, Math.min(max(), v)); slide.style.setProperty('--x', x + 'px'); }
+  function resetSlide(noRate) { blocked = noRate; slide.classList.remove('sent'); slide.classList.add('snap'); setX(0); lab.textContent = noRate ? 'Waiting on a carrier rate' : (RULES.approve && price(REQ[cur], RULES).total > 5000 ? 'Slide to send for approval' : 'Slide to send on WhatsApp'); knob.disabled = noRate; }
+  function send() {
+    slide.classList.add('sent', 'snap'); setX(max()); knob.textContent = '✓';
+    const p = price(REQ[cur], RULES), needs = RULES.approve && p.total > 5000;
+    lab.textContent = needs ? 'Sent to manager for approval' : 'Sent on WhatsApp';
+    setTimeout(() => $('msgs').insertAdjacentHTML('beforeend', needs ? `<div class="bub out">Approved by Fathima. Quote ${REQ[cur].ref.split(' ')[0]}: USD ${usd(p.total)} all in, ${REQ[cur].tags[0]}, valid 7 days. 📎 PDF<time>21:04</time></div>` : `<div class="bub out">Quote ${REQ[cur].ref.split(' ')[0]}: USD ${usd(p.total)} all in, ${REQ[cur].tags[0]}. 📎 PDF<time>21:04</time></div>`), reduce ? 0 : 500);
+    setTimeout(() => $('msgs').insertAdjacentHTML('beforeend', `<div class="bub in">Perfect, please book it 👍<time>21:06</time></div>`), reduce ? 0 : 1700);
+  }
+  knob.addEventListener('pointerdown', e => { if (blocked || slide.classList.contains('sent')) return; dragging = true; x0 = e.clientX - x; slide.classList.remove('snap'); knob.setPointerCapture(e.pointerId); });
+  knob.addEventListener('pointermove', e => { if (dragging) setX(e.clientX - x0); });
+  knob.addEventListener('pointerup', () => { if (!dragging) return; dragging = false; if (x > max() * 0.85) send(); else { slide.classList.add('snap'); setX(0); } });
+  knob.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !blocked && !slide.classList.contains('sent')) { e.preventDefault(); send(); } });
+
+  /* Load a new rate sheet */
+  $('loadSheet').addEventListener('click', e => {
+    e.target.disabled = true; e.target.textContent = 'MSK January sheet loaded';
+    const row = $('newSheet');
+    row.children[1].textContent = '21:02';
+    flap(row.children[2], 'ARRIVED', { len: 7 });
+    SHEET['MSK-214'].rate = 2300; SHEET['MSK-214'].valid = '1 Jan – 28 Feb';
+    setTimeout(() => { $('sheetAlert').hidden = false; if (cur === 0) renderReq(0); renderMini(); }, reduce ? 0 : 600);
+  });
+
+  /* House rules */
+  const LIM = { margin: [3, 20, 1], round: [1, 50, 0], doc: [0, 80, 5] };
+  const STEPS = [1, 5, 10, 25, 50];
+  function renderRules() { flap($('dMargin'), String(RULES.margin + '%').padStart(3, ' '), { len: 3 }); flap($('dRound'), String(RULES.round).padStart(3, ' '), { len: 3 }); flap($('dDoc'), String(RULES.doc).padStart(3, ' '), { len: 3 }); }
+  function renderMini() {
+    const p = price(REQ[0], RULES);
+    $('miniLines').innerHTML = [['FREIGHT', 'sheet', p.fr], ['BAF + THC', 'sheet', p.baf + p.thc], ['DOCUMENTS', `$${RULES.doc}`, p.doc], [`MARGIN ${RULES.margin}%`, `${RULES.margin}%`, p.mar], ['ROUNDING', `to ${RULES.round}`, p.round]].map(([l, s, a]) => `<div class="row"><span class="flaps" data-l="${l}"></span><span class="src ${s === 'sheet' ? '' : 'hr'}">${s}</span><span class="flaps amber" data-a="${usd(a)}"></span></div>`).join('') + `<div class="row total"><span class="flaps" data-l="TOTAL"></span><span class="src hr">${RULES.approve && p.total > 5000 ? 'needs approval' : 'auto'}</span><span class="flaps amber" data-a="${usd(p.total)}"></span></div>`;
+    $('miniLines').querySelectorAll('[data-l]').forEach(el => flap(el, el.dataset.l, { len: 12 }));
+    $('miniLines').querySelectorAll('[data-a]').forEach(el => flap(el, el.dataset.a.padStart(6, ' '), { len: 6 }));
+  }
+  document.querySelectorAll('.dial button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.d, v = +b.dataset.v;
+    if (k === 'round') { const i = Math.max(0, Math.min(STEPS.length - 1, STEPS.indexOf(RULES.round) + v)); RULES.round = STEPS[i]; }
+    else { const [lo, hi, st] = LIM[k]; RULES[k] = Math.max(lo, Math.min(hi, RULES[k] + v * st)); }
+    renderRules(); renderMini();
+  }));
+  $('swApprove').addEventListener('click', e => { RULES.approve = !RULES.approve; e.currentTarget.setAttribute('aria-checked', RULES.approve); renderMini(); if (!slide.classList.contains('sent')) resetSlide(!REQ[cur].freight); });
+
+  /* Header lamps follow the page; clock ticks */
+  const navA = [...document.querySelectorAll('.hdr ol a')];
+  addEventListener('scroll', () => {
+    let c = 0; navA.forEach((a, i) => { if ($(a.dataset.s).getBoundingClientRect().top < innerHeight * 0.4) c = i; });
+    navA.forEach((a, i) => { a.setAttribute('aria-current', i === c); a.classList.toggle('done', i < c); });
+  }, { passive: true });
+  navA[0].setAttribute('aria-current', 'true');
+  const tick = () => { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Colombo' })); $('clock').textContent = `COLOMBO ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  tick(); setInterval(tick, 30000);
+
+  $('demoForm').addEventListener('submit', e => {
+    e.preventDefault(); const v = $('dEmail').value.trim(), m = $('dMsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { m.textContent = 'That email looks incomplete. Check it and try again.'; $('dEmail').focus(); return; }
+    m.textContent = `Boarding confirmed. A calendar link is on its way to ${v}.`;
+  });
+
+  renderRules(); renderMini(); renderReq(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "security-trust",
+  "title": "Security & Trust",
+  "description": "Section for compliance badges, security practices and key facts. Status is always written out, content reveals on scroll, and nothing is claimed by default.",
+  "category": "pro",
+  "tags": ["security", "trust", "compliance", "section", "pro"],
+  "dependencies": []
+}

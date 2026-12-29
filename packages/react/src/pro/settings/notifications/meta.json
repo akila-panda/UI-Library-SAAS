@@ -1,0 +1,8 @@
+{
+  "name": "settings-notifications",
+  "title": "Settings E",
+  "description": " Notifications",
+  "category": "pro/settings",
+  "tags": ["pro", "settings", "Notification preferences matrix with switches per channel, a pause-all switch and an optional save bar.:notifications", "page"],
+  "dependencies": ["motion"]
+}

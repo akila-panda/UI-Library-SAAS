@@ -1,0 +1,54 @@
+---
+title: "Settings F: API Keys"
+description: API key list with create, one-time secret with copy, and two-step revoke.
+---
+
+<ComponentPreview name="settings-api-keys" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/settings-api-keys.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| keys | \{ id, name, last4, prefix?, createdAt, lastUsedAt?, scopes? \}[] | — |
+| onCreate | (\{ name, scopes \}) => \{ id, key \} \| Promise&lt;\{ id, key \}> | — |
+| onRevoke | (id) => void \| Promise&lt;void> | — |
+| scopes | \{ id, label, description? \}[] | — |
+| maxKeys | number | — |
+| locale | string (BCP 47) | user locale |
+| title / description | ReactNode | — |
+| labels | Partial&lt;ApiKeysLabels> | English |
+| className | string | — |
+
+The component never stores keys: add the created key to `keys` in `onCreate` and remove a revoked one in `onRevoke`. The create and revoke buttons are hidden when their callback is omitted. Dates are shown in UTC.
+
+## Examples
+
+```tsx
+import { SettingsApiKeys } from "@/components/pro/settings-api-keys";
+
+<SettingsApiKeys
+  title="API keys"
+  keys={keys}
+  scopes={[{ id: "read", label: "Read" }, { id: "write", label: "Write" }]}
+  onCreate={async ({ name, scopes }) => {
+    const { id, key, apiKey } = await api.createKey(name, scopes);
+    setKeys((k) => [apiKey, ...k]);
+    return { id, key };
+  }}
+  onRevoke={async (id) => { await api.revokeKey(id); setKeys((k) => k.filter((x) => x.id !== id)); }}
+/>
+```
+
+## Accessibility
+
+The list is a `<ul>` and every value has a visible label on small screens. Create-form errors use `aria-describedby` and `role="alert"`. Revoke asks for confirmation and names the key. Focus moves to the new key's panel, then back to the Create button; after a revoke it moves to the list. Copy and revoke results are announced. If the clipboard is blocked the key stays selectable.
+
+## Reduced motion
+
+No travel, no sliding rows and no pop on the copy button: opacity fades only.

@@ -1,0 +1,8 @@
+{
+  "name": "state-buttons",
+  "title": "State Buttons",
+  "description": "Nineteen ready-made stateful buttons on Animated Button: copy, two-step confirm, follow, like, download progress, resend countdown, send, add to cart, bookmark, notify and multi-step.",
+  "category": "buttons",
+  "tags": ["button", "states", "copy", "like", "follow", "progress", "countdown"],
+  "dependencies": ["motion"]
+}

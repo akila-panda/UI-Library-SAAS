@@ -1,0 +1,56 @@
+---
+title: Inputs
+description: "TextField, Textarea, PasswordField, OtpField and TagsInput, built on Field, in eight skins, with complete states and motion."
+---
+
+<ComponentPreview name="inputs" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/inputs.json
+```
+
+## TextField
+
+`floating` label that springs into the border, `prefix` / `suffix`, `clearable`, `maxChars` (emoji-safe count that can go over the limit, announced only near the limit), `skin`, `readOnly`, `disabled`, sync or async `validate`, and an external `error` (for example, from the server).
+
+## Textarea
+
+Grows with its content, using `field-sizing: content` with a JavaScript fallback, between `rows` and `maxRows`. `submitOnModEnter` submits on ⌘/Ctrl+Enter, but not while an IME is composing.
+
+## PasswordField
+
+- `mode="current-password"` gives sign-in behaviour: show/hide toggle and Caps Lock warning.
+- `mode="new-password"` adds a four-segment strength meter, a requirements checklist (each item animates when met and is announced as met or not met), and `generate` for a random password.
+- Plug a real scorer into `score`, for example zxcvbn-ts. The default rules favour length over required character mixes, following NIST.
+- The eye icon's lid closes instead of swapping icons.
+
+## OtpField
+
+One real transparent input sits over animated slots, so paste, SMS autofill (`autocomplete="one-time-code"`), password managers and screen readers all work.
+
+- A focus ring glides from slot to slot.
+- Characters pop in, and pasted codes stagger in.
+- `loading` shows a shimmer and locks the field. `success` runs a wave across the slots. `error` shakes the field and turns it red.
+- Other props: `groups`, `mask` and `pattern`.
+- Skins: boxes, underline, pill, split, terminal, hanko.
+
+## TagsInput
+
+Enter or a delimiter adds a tag. Pasting a list splits it into tags. Backspace once selects the last tag, and twice removes it. ← and → move between tags, and double-click edits one. `validateTag`, `max` and duplicate checks show errors in the field. Every addition and removal is announced. With `name`, each tag submits as its own hidden input.
+
+## Animation
+
+All motion uses spring tokens: snappy for the floating label, chips and the OTP ring, playful for OTP characters and checklist ticks, gentle for the strength meter. Everything follows `MotionProvider` tempo.
+
+## Reduced motion
+
+Labels move instantly. Characters, chips and checks fade instead of popping. No shake, wave or stagger.
+
+## Accessibility
+
+- Every field has a real `<label>`, and errors are linked with `aria-errormessage`.
+- The OTP input has one accessible name that includes its length.
+- The show/hide button uses `aria-pressed`.
+- The character count is hidden from screen readers. A polite live region announces the remaining characters only near the limit.

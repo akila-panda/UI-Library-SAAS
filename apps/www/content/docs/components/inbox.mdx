@@ -1,0 +1,59 @@
+---
+title: Inbox
+description: Three-pane mail app with folders, search, star, archive, delete and a reading pane.
+---
+
+<ComponentPreview name="inbox" layout="full" copyAll />
+
+## Usage
+
+```tsx
+import { Inbox } from "@/components/pro/inbox";
+
+<Inbox
+  className="h-[34rem]"
+  defaultMessages={[
+    {
+      id: "1",
+      folder: "inbox",
+      from: { name: "Priya Raman", email: "priya@example.com" },
+      subject: "Review notes",
+      preview: "I left a few thoughts on the copy.",
+      date: "2026-12-14T09:20:00Z",
+      body: <p>Hi, I left a few thoughts on the copy.</p>,
+    },
+  ]}
+  onMessagesChange={(messages, change) => save(messages, change)}
+/>
+```
+
+Messages are uncontrolled by default. Pass `messages` and `onMessagesChange` to control them. Change types: `read`, `unread`, `star`, `unstar`, `archive`, `trash`, `restore`.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| `messages` / `defaultMessages` | `InboxMessage[]` | `[]` |
+| `onMessagesChange` | `(messages, change) => void` | none |
+| `selectedId` / `defaultSelectedId` | `string \| null` | `null` |
+| `onSelectedChange` | `(id \| null) => void` | none |
+| `defaultFolder` | `"inbox" \| "starred" \| "archive" \| "trash"` | `"inbox"` |
+| `locale` | `string` | user locale |
+| `labels` | `Partial<InboxLabels>` | English |
+
+## Accessibility
+
+- Folders are a labelled `nav`; the open folder has `aria-current`.
+- The list is a `ul` of buttons. Use Arrow Up / Down, Home and End to move; one row is a tab stop.
+- Unread is also announced as text, not only shown in bold.
+- Star buttons use `aria-pressed`.
+- Actions are announced in a polite live region.
+- On small screens, opening a message moves focus to the reading pane, and Back returns focus to the row.
+
+## Reduced motion
+
+Opacity only. Rows do not slide.
+
+## RTL
+
+Logical properties throughout; the unread marker and borders flip.

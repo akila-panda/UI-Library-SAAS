@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jig · sandboxes, evals and traces for AI agents (L6 prototype)</title>
+<meta name="description" content="Jig runs your AI agents in sandboxes that boot in about 140 ms, checks every tool call against your evals, and keeps a trace you can replay step by step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Chivo+Mono:ital,wght@0,300..800;1,400&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Jig","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","description":"Usage based: sandbox hours, eval runs and trace storage, with a free monthly allowance"}}
+</script>
+<style>
+/* L6 prototype. Organising object: an engineering schematic.
+   Prussian blue drenched, white linework. Navigation is a floating minimap, bottom right.
+   Hero is a full-width canvas you can pan. Sections zoom in: system → part → line of code.
+   Footer is the bill of materials. shadcn variable names throughout. */
+:root {
+  --radius: 2px;
+  --background: oklch(0.31 0.085 248);
+  --foreground: oklch(0.97 0.008 248);
+  --card: oklch(0.35 0.085 248);
+  --muted: oklch(0.39 0.08 248);
+  --muted-foreground: oklch(0.83 0.03 248);
+  --border: oklch(0.97 0.008 248 / 0.28);
+  --line: oklch(0.97 0.008 248 / 0.75);
+  --faint: oklch(0.97 0.008 248 / 0.12);
+  --primary: oklch(0.97 0.008 248);
+  --primary-foreground: oklch(0.31 0.085 248);
+  --destructive: oklch(0.74 0.17 27);   /* redline */
+  --font: "Chivo Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --z-map: 10; --z-palette: 30; --z-toast: 40;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 15.5px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; font-family: "B612", system-ui, sans-serif; font-weight: 400; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+::selection { background: var(--foreground); color: var(--background); }
+:focus-visible { outline: 2px dashed var(--foreground); outline-offset: 3px; }
+.wrap { width: min(1240px, calc(100% - 80px)); margin: 0 auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted-foreground); }
+
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border: 1.5px solid var(--foreground); border-radius: var(--radius); background: var(--foreground); color: var(--background); font-weight: 600; font-size: 14.5px; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease); }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 2px 2px 0 var(--foreground); }
+.btn:active { transform: none; box-shadow: none; }
+.btn.line { background: transparent; color: var(--foreground); }
+kbd { font: 500 12px/1 var(--font); padding: 3px 6px; border: 1px solid var(--border); border-radius: 3px; }
+
+/* ---------- Top: a slim title strip ---------- */
+.strip { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.03em; text-decoration: none; }
+.strip nav { display: flex; gap: 22px; font-size: 14px; }
+.strip nav a { text-decoration: none; color: var(--muted-foreground); }
+.strip nav a:hover { color: var(--foreground); }
+.strip .r { display: flex; gap: 10px; align-items: center; }
+.search { display: inline-flex; align-items: center; gap: 12px; height: 38px; padding: 0 10px 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: none; color: var(--muted-foreground); font-size: 13.5px; }
+.search:hover { color: var(--foreground); border-color: var(--line); }
+
+/* ---------- Hero ---------- */
+.hero { padding: 64px 0 0; }
+.hero-top { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: end; }
+.hero h1 { font-size: clamp(40px, 5.2vw, 76px); line-height: 1.02; }
+.hero h1 b { font-weight: 700; }
+.hero .lede { margin-top: 20px; max-width: 58ch; color: var(--muted-foreground); font-size: 16.5px; }
+.hero .acts { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+.tblock { border: 1.5px solid var(--line); font-size: 12.5px; line-height: 1.35; }
+.tblock div { display: grid; grid-template-columns: 96px 1fr; border-top: 1px solid var(--border); }
+.tblock div:first-child { border-top: 0; }
+.tblock span { padding: 7px 10px; }
+.tblock span:first-child { border-right: 1px solid var(--border); color: var(--muted-foreground); }
+.tblock b { font-weight: 600; }
+
+.canvas-wrap { margin-top: 48px; border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); position: relative; }
+.zones { position: absolute; inset: 0; pointer-events: none; display: flex; justify-content: space-around; font-size: 11px; color: var(--muted-foreground); padding-top: 4px; }
+.canvas { height: 660px; overflow: hidden; cursor: grab; touch-action: none; position: relative; }
+.canvas:active { cursor: grabbing; }
+.canvas svg { position: absolute; left: 0; top: 0; width: 1400px; height: 620px; transform: translate(var(--x, 0px), var(--y, 0px)); }
+.canvas-hint { position: absolute; left: 16px; bottom: 12px; font-size: 12px; color: var(--muted-foreground); display: flex; gap: 14px; align-items: center; pointer-events: none; }
+.canvas-hint button { pointer-events: auto; border: 1px solid var(--border); background: var(--background); padding: 4px 10px; font-size: 12px; }
+
+/* schematic primitives */
+.n rect, .n path.box { fill: var(--background); stroke: var(--line); stroke-width: 1.5; transition: fill 0.35s, stroke 0.35s; }
+.n text { fill: var(--foreground); font: 500 14px var(--font); }
+.n text.s { fill: var(--muted-foreground); font: 400 11.5px var(--font); }
+.n.on rect, .n.on path.box { fill: var(--foreground); stroke: var(--foreground); }
+.n.on text, .n.on text.s { fill: var(--background); }
+.n.fail rect, .n.fail path.box { fill: var(--destructive); stroke: var(--destructive); }
+.n.fail text, .n.fail text.s { fill: oklch(0.2 0.06 27); }
+.bound { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 10 6; transition: stroke 0.35s; }
+.bound.on { stroke: var(--foreground); stroke-width: 2.5; }
+.blabel { fill: var(--muted-foreground); font: 400 12px var(--font); }
+.wire { fill: none; stroke: var(--border); stroke-width: 1.5; transition: stroke 0.3s; }
+.wire.on { stroke: var(--foreground); stroke-width: 2; stroke-dasharray: 7 7; animation: flow 0.7s linear infinite; }
+.wire.bad { stroke: var(--destructive); stroke-width: 2; stroke-dasharray: 3 6; animation: none; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+.dim { stroke: var(--muted-foreground); stroke-width: 1; fill: none; }
+.dimt { fill: var(--muted-foreground); font: 400 11px var(--font); }
+.bubble circle { fill: var(--background); stroke: var(--foreground); stroke-width: 1.5; }
+.bubble text { fill: var(--foreground); font: 700 13px var(--font); text-anchor: middle; }
+.bubble { cursor: pointer; }
+.bubble:hover circle { fill: var(--foreground); }
+.bubble:hover text { fill: var(--background); }
+.stamp { opacity: 0; transition: opacity 0.2s; }
+.stamp.on { opacity: 1; animation: stamp 0.45s var(--ease); }
+.stamp rect { fill: none; stroke: var(--destructive); stroke-width: 3; }
+.stamp text { fill: var(--destructive); font: 800 22px var(--font); letter-spacing: 0.06em; }
+@keyframes stamp { from { transform: scale(1.6); opacity: 0; } }
+.stamp { transform-box: fill-box; transform-origin: center; }
+
+/* trace player */
+.player { display: grid; grid-template-columns: 300px minmax(0, 1fr); border-bottom: 1.5px solid var(--line); }
+.ctrl { padding: 22px 24px; border-right: 1px solid var(--border); display: grid; gap: 14px; align-content: start; }
+.ctrl-row { display: flex; gap: 10px; align-items: center; }
+.play { width: 46px; height: 46px; border: 1.5px solid var(--foreground); border-radius: 50%; background: var(--foreground); color: var(--background); display: grid; place-items: center; flex: none; }
+.ctrl output { font-size: 13px; color: var(--muted-foreground); }
+.ctrl output b { color: var(--foreground); font-weight: 600; display: block; font-size: 15px; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 2px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 20px; background: var(--foreground); margin-top: -9px; border-radius: 1px; }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 20px; background: var(--foreground); border: 0; border-radius: 1px; }
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted-foreground); margin-top: -4px; }
+.ctrl .sum { font-size: 13px; color: var(--muted-foreground); border-top: 1px solid var(--border); padding-top: 12px; }
+.ctrl .sum b { color: var(--foreground); font-weight: 600; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.steps li { border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
+.steps li:nth-child(-n+4) { border-top: 0; }
+.steps li:nth-child(4n+1) { border-left: 0; }
+.steps button { width: 100%; height: 100%; text-align: left; border: 0; background: none; padding: 14px 16px; display: grid; gap: 3px; transition: background-color 0.25s, color 0.25s; }
+.steps button:hover { background: var(--faint); }
+.steps .t { font-size: 11.5px; color: var(--muted-foreground); }
+.steps .c { font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; }
+.steps .r { font-size: 11.5px; }
+.steps .r.pass { color: var(--muted-foreground); }
+.steps .r.fail { color: var(--destructive); font-weight: 700; }
+.steps button[aria-current="step"] { background: var(--foreground); color: var(--background); }
+.steps button[aria-current="step"] .t, .steps button[aria-current="step"] .r.pass { color: oklch(0.42 0.07 248); }
+.steps button[aria-current="step"] .r.fail { color: oklch(0.5 0.19 27); }
+.steps button.past .c { color: var(--muted-foreground); }
+
+/* ---------- Detail sheets ---------- */
+.sheet { padding: 120px 0; border-bottom: 1px solid var(--border); position: relative; }
+.sheet-h { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 22px; align-items: start; margin-bottom: 48px; }
+.det { width: 64px; height: 64px; border: 1.5px solid var(--foreground); border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 22px; position: relative; }
+.det::after { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 1px; background: var(--foreground); }
+.det span { position: relative; top: -10px; font-size: 18px; }
+.det small { position: absolute; bottom: 8px; font-size: 10px; font-weight: 500; }
+.sheet h2 { font-size: clamp(30px, 3.6vw, 50px); line-height: 1.08; }
+.sheet h2 b { font-weight: 700; }
+.sheet-h p { margin-top: 12px; color: var(--muted-foreground); max-width: 62ch; }
+.scale { font-size: 12.5px; color: var(--muted-foreground); text-align: right; white-space: nowrap; padding-top: 8px; }
+
+/* Detail A: exploded sandbox */
+.explode { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: start; }
+.exsvg { width: 100%; height: auto; display: block; }
+.layer rect { fill: var(--background); stroke: var(--line); stroke-width: 1.5; transition: fill 0.3s, transform 0.5s var(--ease); }
+.layer text { fill: var(--foreground); font: 500 13px var(--font); }
+.layer .s { fill: var(--muted-foreground); font: 400 11px var(--font); }
+.layer { cursor: pointer; transition: transform 0.5s var(--ease); }
+.layer.hl rect { fill: var(--muted); stroke: var(--foreground); }
+.leader { stroke: var(--line); stroke-width: 1; fill: none; }
+.partlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.partlist li { border-bottom: 1px solid var(--border); }
+.partlist button { width: 100%; text-align: left; border: 0; background: none; display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 4px; transition: background-color 0.2s; }
+.partlist button:hover, .partlist button.hl { background: var(--faint); }
+.partlist i { font-style: normal; width: 28px; height: 28px; border: 1.5px solid var(--foreground); border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.partlist b { display: block; font-weight: 600; font-size: 15px; }
+.partlist span { font-size: 13.5px; color: var(--muted-foreground); }
+
+.cold { margin-top: 88px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.cold h3 { font-size: 26px; line-height: 1.15; }
+.cold h3 b { font-weight: 700; }
+.cold p { margin-top: 12px; color: var(--muted-foreground); }
+.oneliner { margin-top: 22px; display: flex; align-items: stretch; border: 1.5px solid var(--line); }
+.oneliner code { flex: 1; padding: 13px 14px; font: 500 14px/1.4 var(--font); overflow-x: auto; white-space: nowrap; }
+.oneliner code::before { content: "$ "; color: var(--muted-foreground); }
+.oneliner button { border: 0; border-left: 1px solid var(--border); background: none; padding: 0 14px; font-size: 13px; }
+.oneliner button:hover { background: var(--faint); }
+.timer { margin-top: 18px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.timer .readout { font-weight: 300; font-size: 56px; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; min-width: 4.6ch; }
+.timer .readout small { font-size: 20px; margin-left: 4px; }
+.timer .st { font-size: 13px; color: var(--muted-foreground); }
+.bench { display: grid; gap: 26px; }
+.bench h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+.bench h4 span { font-weight: 400; color: var(--muted-foreground); font-size: 12.5px; }
+.brow { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 10px; font-size: 13.5px; }
+.brow .track { position: relative; height: 26px; }
+.brow .track i { position: absolute; top: 12px; left: 0; height: 2px; width: 100%; background: var(--line); transform-origin: left; transform: scaleX(var(--v)); transition: transform 0.9s var(--ease); }
+.brow .track i::before, .brow .track i::after { content: ""; position: absolute; top: -6px; width: 1.5px; height: 14px; background: var(--line); }
+.brow .track i::before { left: 0; }
+.brow .track i::after { right: 0; }
+.brow.us .track i, .brow.us .track i::before, .brow.us .track i::after { background: var(--foreground); height: 4px; }
+.brow.us .track i::before, .brow.us .track i::after { height: 16px; top: -6px; }
+.brow .track span { position: absolute; top: -6px; left: calc(var(--v) * 100% + 10px); font-size: 12.5px; white-space: nowrap; transition: left 0.9s var(--ease); }
+.brow.us { font-weight: 700; }
+
+/* Detail B: code */
+.codebox { border: 1.5px solid var(--line); }
+.tabs { display: flex; border-bottom: 1px solid var(--border); }
+.tabs button { border: 0; border-right: 1px solid var(--border); background: none; padding: 12px 18px; font-size: 13.5px; color: var(--muted-foreground); }
+.tabs button[aria-selected="true"] { background: var(--foreground); color: var(--background); font-weight: 600; }
+.tabs .copy { margin-left: auto; border-right: 0; border-left: 1px solid var(--border); color: var(--foreground); }
+.tabs .copy:hover { background: var(--faint); }
+pre { margin: 0; padding: 22px 0; overflow-x: auto; font: 400 14px/1.75 var(--font); counter-reset: ln; }
+pre .ln { display: grid; grid-template-columns: 48px minmax(0, 1fr) 40px; padding-right: 12px; }
+pre .ln::before { counter-increment: ln; content: counter(ln); text-align: right; padding-right: 18px; color: var(--muted-foreground); opacity: 0.7; }
+pre .ln.mark { background: var(--faint); }
+pre .cb { justify-self: end; align-self: center; width: 22px; height: 22px; border: 1.5px solid var(--foreground); border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+pre .k { font-weight: 700; }
+pre .s { color: var(--muted-foreground); font-style: italic; }
+pre .c { color: var(--muted-foreground); }
+.legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 26px; }
+.legend p { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; color: var(--muted-foreground); }
+.legend p b { color: var(--foreground); font-weight: 600; }
+.legend i { font-style: normal; width: 24px; height: 24px; border: 1.5px solid var(--foreground); border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--foreground); }
+
+/* Drawing index (docs) */
+.index { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.index th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted-foreground); padding: 0 16px 10px 0; border-bottom: 1.5px solid var(--line); }
+.index td { padding: 0; border-bottom: 1px solid var(--border); }
+.index a { display: grid; grid-template-columns: 90px minmax(0, 2fr) minmax(0, 3fr) 30px; gap: 16px; padding: 16px 0; text-decoration: none; transition: background-color 0.2s; }
+.index a b, .index a span:last-child { transition: transform 0.3s var(--ease); }
+.index a:hover b, .index a:hover span:last-child { transform: translateX(8px); }
+.index a:hover { background: var(--faint); }
+.index a span:first-child { color: var(--muted-foreground); }
+.index a b { font-weight: 600; }
+.index a span:nth-child(3) { color: var(--muted-foreground); }
+
+/* Pricing estimate */
+.est { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: start; }
+.ctl { padding: 18px 0; border-top: 1px solid var(--border); }
+.ctl label { display: flex; justify-content: space-between; gap: 12px; font-size: 14.5px; font-weight: 500; }
+.ctl label span { color: var(--muted-foreground); font-size: 12.5px; font-weight: 400; }
+.ctl output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.meter { position: relative; height: 10px; margin-top: 10px; border: 1px solid var(--line); }
+.meter i { position: absolute; inset: 0; background: var(--foreground); transform-origin: left; transform: scaleX(var(--v)); transition: transform 0.4s var(--ease); }
+.meter s { position: absolute; top: -5px; bottom: -5px; width: 1.5px; background: var(--destructive); left: var(--free); }
+.meter-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted-foreground); margin-top: 6px; }
+.bill { border: 1.5px solid var(--line); }
+.bill-h { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 13px; color: var(--muted-foreground); }
+.bill table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.bill td { padding: 11px 18px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.bill td:last-child { text-align: right; }
+.bill td small { display: block; font-size: 12px; color: var(--muted-foreground); }
+.bill tfoot td { border-bottom: 0; font-size: 34px; font-weight: 300; letter-spacing: -0.03em; padding-top: 18px; padding-bottom: 18px; }
+.bill tfoot td:first-child { font-size: 14px; font-weight: 600; letter-spacing: 0; }
+.bill .acts { padding: 0 18px 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Revisions + community */
+.revs { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 56px; align-items: start; }
+.revtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.revtable th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--muted-foreground); padding: 0 14px 10px 0; border-bottom: 1.5px solid var(--line); }
+.revtable td { padding: 13px 14px 13px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.revtable td:first-child { width: 46px; }
+.revtable .rv { width: 28px; height: 28px; display: grid; place-items: center; border: 1.5px solid var(--foreground); clip-path: polygon(50% 0, 100% 100%, 0 100%); font-size: 11px; font-weight: 700; padding-top: 7px; background: var(--foreground); color: var(--background); }
+.revtable td:nth-child(2) { white-space: nowrap; color: var(--muted-foreground); }
+.oss { border: 1.5px solid var(--line); padding: 20px; display: grid; gap: 14px; }
+.oss b { font-weight: 600; font-size: 17px; }
+.oss dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 13.5px; }
+.oss dt { color: var(--muted-foreground); }
+.oss dd { margin: 0; font-weight: 600; }
+.oss ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.oss ul a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border); }
+.oss ul a:hover { text-decoration-color: currentColor; }
+
+/* Status */
+.status-h { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; font-size: 14.5px; }
+.status-h b { font-weight: 600; display: inline-flex; align-items: center; gap: 10px; }
+.status-h b::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--foreground); box-shadow: 0 0 0 4px var(--faint); }
+.comp { display: grid; grid-template-columns: 160px minmax(0, 1fr) 80px; gap: 18px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.comp .days { display: grid; grid-template-columns: repeat(90, 1fr); gap: 2px; height: 26px; }
+.comp .days i { background: var(--line); border-radius: 1px; transition: background-color 0.2s; }
+.comp .days i.bad { background: var(--destructive); }
+.comp .days i:hover { background: var(--foreground); }
+.comp .days i.bad:hover { background: oklch(0.85 0.12 27); }
+.comp output { text-align: right; font-variant-numeric: tabular-nums; }
+.daytip { margin-top: 14px; min-height: 1.6em; font-size: 13px; color: var(--muted-foreground); }
+
+/* ---------- Footer: bill of materials ---------- */
+.bom { padding: 100px 0 140px; }
+.bom h2 { font-size: clamp(30px, 3.6vw, 50px); margin-bottom: 32px; }
+.bom h2 b { font-weight: 700; }
+.bomt { width: 100%; border-collapse: collapse; font-size: 14px; border: 1.5px solid var(--line); }
+.bomt th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted-foreground); padding: 10px 14px; border-bottom: 1.5px solid var(--line); border-right: 1px solid var(--border); }
+.bomt td { padding: 11px 14px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+.bomt td:first-child, .bomt th:first-child { width: 64px; text-align: center; }
+.bomt td:nth-child(2) { width: 70px; text-align: center; }
+.bomt a { text-decoration: none; font-weight: 600; }
+.bomt a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bomt td:last-child { color: var(--muted-foreground); }
+.tfoot { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); border: 1.5px solid var(--line); border-top: 0; font-size: 12.5px; }
+.tfoot > div { padding: 10px 14px; border-right: 1px solid var(--border); }
+.tfoot > div:last-child { border-right: 0; }
+.tfoot span { display: block; color: var(--muted-foreground); font-size: 11px; }
+.tfoot b { font-weight: 600; }
+.link { border: 0; background: none; padding: 0; text-align: left; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Minimap ---------- */
+.map { position: fixed; z-index: var(--z-map); right: 18px; bottom: 18px; width: 176px; padding: 10px; background: var(--background); border: 1.5px solid var(--line); box-shadow: 6px 6px 0 oklch(0.2 0.07 248 / 0.6); font-size: 11.5px; }
+.map-h { display: flex; justify-content: space-between; color: var(--muted-foreground); margin-bottom: 8px; }
+.map-body { position: relative; height: 200px; cursor: pointer; }
+.map-body a { position: absolute; left: 0; right: 0; display: flex; align-items: center; padding: 0 6px; border: 1px solid var(--border); text-decoration: none; font-size: 10.5px; color: var(--muted-foreground); overflow: hidden; white-space: nowrap; transition: color 0.2s, background-color 0.2s; }
+.map-body a:hover { color: var(--foreground); background: var(--faint); }
+.map-body a[aria-current="true"] { color: var(--background); background: var(--foreground); border-color: var(--foreground); }
+.map-view { position: absolute; left: -4px; right: -4px; border: 1.5px solid var(--destructive); pointer-events: none; transition: top 0.1s linear; }
+.map-f { margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; color: var(--muted-foreground); }
+.map-f b { color: var(--foreground); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-x { border: 0; background: none; padding: 0; color: var(--muted-foreground); font-size: 11.5px; }
+
+/* ---------- Command palette ---------- */
+dialog.pal { border: 1.5px solid var(--foreground); padding: 0; width: min(620px, calc(100% - 24px)); background: var(--background); color: var(--foreground); border-radius: var(--radius); box-shadow: 10px 10px 0 oklch(0.18 0.06 248 / 0.7); margin-top: 14vh; }
+dialog.pal::backdrop { background: oklch(0.2 0.07 248 / 0.7); }
+dialog.pal[open] { animation: pal 0.25s var(--ease); }
+@keyframes pal { from { opacity: 0; transform: translateY(-8px); } }
+.pal input { width: 100%; border: 0; border-bottom: 1px solid var(--border); background: none; padding: 18px 20px; font-size: 16px; outline: none; }
+.pal input::placeholder { color: var(--muted-foreground); }
+.pal ul { list-style: none; margin: 0; padding: 8px; max-height: 340px; overflow-y: auto; }
+.pal li a { display: grid; grid-template-columns: 80px 1fr; gap: 12px; padding: 10px 12px; text-decoration: none; font-size: 14px; }
+.pal li a span:first-child { color: var(--muted-foreground); font-size: 12.5px; }
+.pal li a:hover, .pal li a.sel { background: var(--foreground); color: var(--background); }
+.pal li a:hover span:first-child, .pal li a.sel span:first-child { color: oklch(0.42 0.07 248); }
+.pal .empty { padding: 16px 12px; color: var(--muted-foreground); font-size: 14px; }
+.pal-f { border-top: 1px solid var(--border); padding: 10px 16px; display: flex; gap: 16px; font-size: 12px; color: var(--muted-foreground); }
+
+.toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: 24px; translate: -50% 0; padding: 11px 16px; background: var(--foreground); color: var(--background); font-size: 13.5px; font-weight: 600; border-radius: var(--radius); opacity: 0; transform: translateY(10px); transition: opacity 0.25s, transform 0.4s var(--ease); pointer-events: none; max-width: calc(100vw - 24px); }
+.toast.on { opacity: 1; transform: none; }
+
+@media (max-width: 1100px) {
+  .hero-top, .explode, .cold, .est, .revs { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .tblock { max-width: 420px; }
+  .player { grid-template-columns: minmax(0, 1fr); }
+  .ctrl { border-right: 0; border-bottom: 1px solid var(--border); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps li { border-top: 1px solid var(--border) !important; border-left: 1px solid var(--border) !important; }
+  .steps li:nth-child(odd) { border-left: 0 !important; }
+  .steps li:nth-child(-n+2) { border-top: 0 !important; }
+  .strip nav { display: none; }
+}
+@media (max-width: 720px) {
+  .wrap { width: calc(100% - 40px); }
+  .hero { padding-top: 40px; }
+  .sheet { padding: 84px 0; }
+  .sheet-h { grid-template-columns: 52px minmax(0, 1fr); gap: 16px; }
+  .det { width: 52px; height: 52px; font-size: 18px; }
+  .scale { grid-column: 2; text-align: left; padding-top: 0; }
+  .brow { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .bench h4 { flex-direction: column; gap: 2px; }
+  .ctl label { flex-wrap: wrap; }
+  .ctl label span { order: 3; flex-basis: 100%; }
+  .brow .track span { position: static; display: block; margin-top: 14px; }
+  .legend { grid-template-columns: minmax(0, 1fr); }
+  .index a { grid-template-columns: 64px minmax(0, 1fr) 20px; }
+  .index a span:nth-child(3) { display: none; }
+  .comp { grid-template-columns: minmax(0, 1fr) 70px; }
+  .comp .days { grid-column: 1 / -1; grid-row: 2; gap: 1px; }
+  .tfoot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tfoot > div { border-bottom: 1px solid var(--border); }
+  .bomt td:last-child, .bomt th:last-child { display: none; }
+  .search .lbl { display: none; }
+  .map { width: 128px; right: 10px; bottom: 10px; }
+  .map-body { height: 140px; }
+  .map-body a { font-size: 0; }
+  .map.min .map-body, .map.min .map-f { display: none; }
+  pre { font-size: 12.5px; }
+  pre .ln { grid-template-columns: 34px minmax(0, 1fr) 30px; }
+  pre .ln::before { padding-right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<header class="wrap strip">
+  <a class="logo" href="#run" aria-label="Jig home"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="23" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 3"/><rect x="7" y="7" width="12" height="12" fill="currentColor"/></svg>Jig</a>
+  <nav aria-label="Main"><a href="#detail-a">Sandboxes</a><a href="#detail-b">SDK</a><a href="#docs">Docs</a><a href="#pricing">Pricing</a><a href="#status">Status</a></nav>
+  <div class="r"><button class="search" type="button" id="palOpen" data-ui="Command palette|command-palette"><span class="lbl">Search docs</span><kbd>⌘K</kbd></button><a class="btn" href="#detail-b" style="height:38px">Get an API key</a></div>
+</header>
+
+<main>
+  <section class="hero" id="run" aria-labelledby="h1">
+    <div class="wrap hero-top">
+      <div>
+        <h1 id="h1">Let your agent loose. <b>In a box, on the record.</b></h1>
+        <p class="lede">Jig runs AI agents in sandboxes that boot in about 140 ms, checks every tool call against your evals before it runs, and keeps a trace of the whole run you can replay. Below is one, drawn as it happened.</p>
+        <div class="acts"><a class="btn" href="#detail-b">Start with the SDK</a><button class="btn line" type="button" id="replay">Replay this run</button></div>
+      </div>
+      <div class="tblock" aria-label="Run details">
+        <div><span>Run</span><span><b>refund-agent</b> · 7f3a</span></div>
+        <div><span>Task</span><span>Refund order 4821 and tell the customer</span></div>
+        <div><span>Sandbox</span><span>python 3.13 · 2 vCPU · no network but 2 hosts</span></div>
+        <div><span>Evals</span><span>4 policies, checked before each call</span></div>
+        <div><span>Result</span><span id="tbRes"><b>Done</b> · 1 call caught and fixed</span></div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <div class="canvas" id="canvas" tabindex="0" aria-label="Schematic of the agent run. Drag or use arrow keys to pan." data-ui="Animated beam|animated-beam">
+        <svg viewBox="0 0 1400 620" id="svg" role="img" aria-labelledby="svgT">
+          <title id="svgT">The agent, the eval gate, the sandbox with its tools, and the two outside services it may reach</title>
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor" style="color:oklch(0.97 0.008 248 / 0.75)"/></marker></defs>
+          <!-- wires -->
+          <path class="wire" id="w-task" d="M220 300 H300" marker-end="url(#ar)"/>
+          <path class="wire" id="w-ae" d="M480 300 H560" marker-end="url(#ar)"/>
+          <path class="wire" id="w-bus" d="M680 300 H740"/>
+          <path class="wire" id="w-es" d="M740 300 V170 H800" marker-end="url(#ar)"/>
+          <path class="wire" id="w-ep" d="M740 300 V170 H780 M780 170 V122 H990" marker-end="url(#ar)"/>
+          <path class="wire" id="w-ef" d="M740 300 V410 H800" marker-end="url(#ar)"/>
+          <path class="wire" id="w-eh" d="M740 300 V410 H780 M780 410 V362 H990" marker-end="url(#ar)"/>
+          <path class="wire" id="w-egress" d="M1130 397 H1176"/>
+          <path class="wire" id="w-orders" d="M1196 380 V185 H1230" marker-end="url(#ar)"/>
+          <path class="wire" id="w-email" d="M1196 414 V455 H1230" marker-end="url(#ar)"/>
+          <path class="wire" id="w-trace" d="M390 350 V470" marker-end="url(#ar)" stroke-dasharray="3 5"/>
+          <!-- sandbox boundary -->
+          <rect class="bound" id="sandbox" x="760" y="70" width="416" height="470"/>
+          <text class="blabel" x="772" y="92">SANDBOX · microVM · fresh filesystem</text>
+          <text class="blabel" x="772" y="528">network: deny all, allow 2 hosts</text>
+          <!-- nodes -->
+          <g class="n" id="n-task"><rect x="40" y="250" width="180" height="100"/><text x="58" y="285">Task</text><text class="s" x="58" y="308">refund order 4821,</text><text class="s" x="58" y="326">email the customer</text></g>
+          <g class="n" id="n-agent"><rect x="300" y="240" width="180" height="110"/><text x="318" y="276">Agent</text><text class="s" x="318" y="300">your model + code</text><text class="s" x="318" y="318">plans the next call</text></g>
+          <g class="n" id="n-eval"><path class="box" d="M560 300 L590 245 H650 L680 300 L650 355 H590 Z"/><text x="590" y="296">Evals</text><text class="s" x="584" y="316">before each</text></g>
+          <g class="n" id="n-shell"><rect x="800" y="135" width="150" height="70"/><text x="818" y="166">shell</text><text class="s" x="818" y="186">psql, git, curl</text></g>
+          <g class="n" id="n-python"><rect x="990" y="90" width="140" height="70"/><text x="1008" y="121">python</text><text class="s" x="1008" y="141">run code</text></g>
+          <g class="n" id="n-fs"><rect x="800" y="375" width="150" height="70"/><text x="818" y="406">files</text><text class="s" x="818" y="426">/workspace</text></g>
+          <g class="n" id="n-http"><rect x="990" y="330" width="140" height="70"/><text x="1008" y="361">http</text><text class="s" x="1008" y="381">via egress</text></g>
+          <g class="n" id="n-gate"><rect x="1176" y="380" width="20" height="34"/></g>
+          <g class="n" id="n-orders"><rect x="1230" y="150" width="140" height="70"/><text x="1248" y="181">Orders API</text><text class="s" x="1248" y="201">allowed host</text></g>
+          <g class="n" id="n-email"><rect x="1230" y="420" width="140" height="70"/><text x="1248" y="451">Email API</text><text class="s" x="1248" y="471">allowed host</text></g>
+          <g class="n" id="n-trace"><rect x="300" y="470" width="180" height="80"/><text x="318" y="503">Trace</text><text class="s" x="318" y="525">every call, kept 30 days</text></g>
+          <!-- dimension: cold start -->
+          <path class="dim" d="M760 52 V40 M1176 52 V40 M760 46 H1176"/>
+          <text class="dimt" x="900" y="34" id="dimT">boots in 138 ms</text>
+          <!-- detail bubbles -->
+          <g class="bubble" data-go="detail-a" tabindex="0" role="link" aria-label="Go to detail A, the sandbox"><path class="leader" d="M1176 70 L1220 40"/><circle cx="1236" cy="32" r="16"/><text x="1236" y="37">A</text></g>
+          <g class="bubble" data-go="detail-b" tabindex="0" role="link" aria-label="Go to detail B, the code"><path class="leader" d="M300 250 L262 214"/><circle cx="250" cy="202" r="16"/><text x="250" y="207">B</text></g>
+          <!-- caught stamp -->
+          <g class="stamp" id="stamp"><rect x="548" y="380" width="148" height="44" transform="rotate(-6 622 402)"/><text x="565" y="410" transform="rotate(-6 622 402)">CAUGHT</text></g>
+          <text class="dimt" x="548" y="452" id="stampWhy" opacity="0">no unbounded writes</text>
+        </svg>
+        <div class="canvas-hint"><span>Drag to pan · arrow keys</span><button type="button" id="recenter">Re-centre</button></div>
+      </div>
+    </div>
+
+    <div class="player" data-ui="Timeline|timeline">
+      <div class="ctrl">
+        <div class="ctrl-row"><button class="play" type="button" id="play" aria-label="Pause replay"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path id="playI" d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg></button><output id="stepOut"><b>Step 1 of 8</b>Task received</output></div>
+        <div><label class="sr" for="scrub">Scrub through the run</label><input type="range" id="scrub" min="0" max="7" value="0" step="1"><div class="ticks" aria-hidden="true"><span>0 s</span><span>1.4 s</span><span>2.8 s</span></div></div>
+        <p class="sum">Total <b>2.8 s</b> · <b>$0.0031</b> · 6 tool calls · <b>1 caught</b></p>
+      </div>
+      <ol class="steps" id="steps"></ol>
+    </div>
+  </section>
+
+  <section class="sheet" id="detail-a" aria-labelledby="aH">
+    <div class="wrap">
+      <div class="sheet-h">
+        <div class="det" aria-hidden="true"><span>A</span><small>1</small></div>
+        <div><h2 id="aH">The sandbox, <b>taken apart</b></h2><p>Each run gets its own small virtual machine with a fresh filesystem. Nothing it does can reach your other runs, your laptop or the open internet unless you say so. Click a part to see what it does.</p></div>
+        <p class="scale">Detail A · scale 4:1<br>from sheet 1</p>
+      </div>
+      <div class="explode">
+        <svg class="exsvg" viewBox="0 0 640 440" id="ex" role="img" aria-labelledby="exT" data-ui="Exploded view|animated-beam">
+          <title id="exT">Exploded view of a sandbox: limits, network policy, secrets broker, filesystem snapshot and the microVM</title>
+          <g class="layer" data-p="1"><rect x="60" y="30" width="380" height="56"/><text x="80" y="56">Limits</text><text class="s" x="80" y="74">CPU, memory, time, cost</text></g>
+          <g class="layer" data-p="2"><rect x="90" y="108" width="380" height="56"/><text x="110" y="134">Network policy</text><text class="s" x="110" y="152">deny all · allow listed hosts</text></g>
+          <g class="layer" data-p="3"><rect x="120" y="186" width="380" height="56"/><text x="140" y="212">Secrets broker</text><text class="s" x="140" y="230">keys used, never shown to the agent</text></g>
+          <g class="layer" data-p="4"><rect x="150" y="264" width="380" height="56"/><text x="170" y="290">Filesystem snapshot</text><text class="s" x="170" y="308">fresh each run · fork from any step</text></g>
+          <g class="layer" data-p="5"><rect x="180" y="342" width="380" height="56"/><text x="200" y="368">microVM</text><text class="s" x="200" y="386">own kernel · boots in ~140 ms</text></g>
+          <path class="leader" d="M440 58 H600 M470 136 H600 M500 214 H600 M530 292 H600 M560 370 H600"/>
+          <g class="bubble" style="pointer-events:none"><circle cx="614" cy="58" r="12"/><text x="614" y="62" style="font-size:11px">1</text><circle cx="614" cy="136" r="12"/><text x="614" y="140" style="font-size:11px">2</text><circle cx="614" cy="214" r="12"/><text x="614" y="218" style="font-size:11px">3</text><circle cx="614" cy="292" r="12"/><text x="614" y="296" style="font-size:11px">4</text><circle cx="614" cy="370" r="12"/><text x="614" y="374" style="font-size:11px">5</text></g>
+          <path class="dim" d="M30 30 V398 M24 30 H36 M24 398 H36"/>
+          <text class="dimt" x="10" y="220" transform="rotate(-90 14 214)">one run</text>
+        </svg>
+        <ul class="partlist" id="parts">
+          <li><button type="button" data-p="1"><i>1</i><span><b>Limits</b><span>Stops a run that goes past its CPU, memory, time or dollar budget, and says which one.</span></span></button></li>
+          <li><button type="button" data-p="2"><i>2</i><span><b>Network policy</b><span>No network by default. Allow hosts one at a time; everything else is refused and logged.</span></span></button></li>
+          <li><button type="button" data-p="3"><i>3</i><span><b>Secrets broker</b><span>The agent asks to use a key; the broker adds it to the request. The key never appears in the agent’s context.</span></span></button></li>
+          <li><button type="button" data-p="4"><i>4</i><span><b>Filesystem snapshot</b><span>Every step is a snapshot. Fork a run from step 4 to try a different prompt without starting again.</span></span></button></li>
+          <li><button type="button" data-p="5"><i>5</i><span><b>microVM</b><span>A real kernel per run, not a shared container. Boots in about 140 ms from a warm pool.</span></span></button></li>
+        </ul>
+      </div>
+
+      <div class="cold" id="cold">
+        <div>
+          <h3>Time to first sandbox: <b>try it from here</b></h3>
+          <p>Paste this in a terminal with your key, or press start to run the same call from this page against our public demo pool.</p>
+          <div class="oneliner"><code id="one">npx jig run --image python:3.13 -- python -V</code><button type="button" id="oneCopy">Copy</button></div>
+          <div class="timer" aria-live="polite"><span class="readout" id="readout" data-ui="Number ticker|number-ticker">0<small>ms</small></span><button class="btn" type="button" id="boot">Start a sandbox</button><span class="st" id="bootSt">Cold start, from request to first output.</span></div>
+        </div>
+        <div class="bench" data-ui="Bar chart|bar-chart">
+          <div><h4>Cold start, p50<span>lower is better · 20,000 starts</span></h4>
+            <div class="brow us"><span>Jig microVM</span><div class="track"><i style="--v:0.02"></i><span style="--v:0.02">138 ms</span></div></div>
+            <div class="brow"><span>Container on k8s</span><div class="track"><i style="--v:0.22"></i><span style="--v:0.22">2.1 s</span></div></div>
+            <div class="brow"><span>VM from an image</span><div class="track"><i style="--v:0.86"></i><span style="--v:0.86">8.4 s</span></div></div>
+          </div>
+          <div><h4>Cost of an hour of 2 vCPU<span>on demand · list prices</span></h4>
+            <div class="brow us"><span>Jig, per second</span><div class="track"><i style="--v:0.225"></i><span style="--v:0.225">$0.09</span></div></div>
+            <div class="brow"><span>Hosted notebook</span><div class="track"><i style="--v:0.6"></i><span style="--v:0.6">$0.24</span></div></div>
+            <div class="brow"><span>Always-on VM, idle</span><div class="track"><i style="--v:0.42"></i><span style="--v:0.42">$0.17</span></div></div>
+          </div>
+          <p class="muted" style="font-size:13px">Method: us-east, 2 vCPU / 4 GB, measured from API request to first byte of output. The script is in the repo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="detail-b" aria-labelledby="bH">
+    <div class="wrap">
+      <div class="sheet-h">
+        <div class="det" aria-hidden="true"><span>B</span><small>1</small></div>
+        <div><h2 id="bH">The same run, <b>in twelve lines</b></h2><p>A sandbox, an eval, a trace. Swap the language; the four parts stay in the same place.</p></div>
+        <p class="scale">Detail B · scale 1:1<br>from sheet 1</p>
+      </div>
+      <div class="codebox" data-ui="Code block|code-block">
+        <div class="tabs" role="tablist" aria-label="Language" id="langTabs" data-ui="Tabs|tabs">
+          <button type="button" role="tab" aria-selected="true" data-l="py">Python</button><button type="button" role="tab" aria-selected="false" data-l="ts">TypeScript</button><button type="button" role="tab" aria-selected="false" data-l="go">Go</button>
+          <button type="button" class="copy" id="codeCopy">Copy</button>
+        </div>
+        <pre id="code" role="tabpanel" tabindex="0"></pre>
+      </div>
+      <div class="legend">
+        <p><i>1</i><span><b>Open a sandbox.</b> Choose the image, the hosts it may reach and its budget.</span></p>
+        <p><i>2</i><span><b>Add an eval.</b> Plain functions, or one of ours. They run before each tool call.</span></p>
+        <p><i>3</i><span><b>Run your agent.</b> Any framework or none; Jig wraps the tool calls.</span></p>
+        <p><i>4</i><span><b>Open the trace.</b> A link to the replay you saw at the top of this page.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="docs" aria-labelledby="docsH">
+    <div class="wrap">
+      <div class="sheet-h">
+        <div class="det" aria-hidden="true"><span>C</span><small>2</small></div>
+        <div><h2 id="docsH">Drawing index: <b>where to go next</b></h2><p>Every page of the docs, by what you’re trying to do. Or press <kbd>⌘K</kbd> anywhere to search.</p></div>
+        <p class="scale">Sheet 2 of 3<br>docs</p>
+      </div>
+      <table class="index">
+        <thead><tr><th scope="col"><span class="sr">Sheet, title, contents</span></th></tr></thead>
+        <tbody id="idx"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="sheet" id="pricing" aria-labelledby="priceH">
+    <div class="wrap">
+      <div class="sheet-h">
+        <div class="det" aria-hidden="true"><span>D</span><small>2</small></div>
+        <div><h2 id="priceH">Pay for <b>what runs</b>, by the second</h2><p>No seats, no minimums. Every month includes a free allowance; the red mark on each meter is where it ends.</p></div>
+        <p class="scale">Sheet 2 of 3<br>estimate</p>
+      </div>
+      <div class="est" data-ui="Usage meter|usage-billing-meter">
+        <div>
+          <div class="ctl"><label for="uH">Sandbox hours (2 vCPU) <span>$0.09 an hour · 50 free</span><output id="oH">400</output></label><input type="range" id="uH" min="0" max="5000" step="50" value="400"><div class="meter"><i id="mH"></i><s id="fH"></s></div></div>
+          <div class="ctl"><label for="uE">Eval checks <span>$0.40 per 10k · 100k free</span><output id="oE">600k</output></label><input type="range" id="uE" min="0" max="5000" step="50" value="600"><div class="meter"><i id="mE"></i><s id="fE"></s></div></div>
+          <div class="ctl"><label for="uT">Trace storage, GB <span>$0.07 per GB-month · 5 free</span><output id="oT">20</output></label><input type="range" id="uT" min="0" max="500" step="5" value="20"><div class="meter"><i id="mT"></i><s id="fT"></s></div></div>
+        </div>
+        <div class="bill" aria-live="polite">
+          <div class="bill-h"><span>Estimate, one month</span><span>USD</span></div>
+          <table><tbody id="billRows"></tbody><tfoot><tr><td>Total</td><td id="billTotal">$0</td></tr></tfoot></table>
+          <div class="acts"><a class="btn" href="#">Start free</a><button class="btn line" type="button" id="billCopy">Copy estimate</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="changes" aria-labelledby="revH">
+    <div class="wrap">
+      <div class="sheet-h">
+        <div class="det" aria-hidden="true"><span>E</span><small>3</small></div>
+        <div><h2 id="revH">Revisions, <b>in the open</b></h2><p>The SDK and the sandbox runtime are open source. The changelog is written like a drawing’s revision block: what changed, and when.</p></div>
+        <p class="scale">Sheet 3 of 3<br>changes</p>
+      </div>
+      <div class="revs">
+        <table class="revtable">
+          <thead><tr><th scope="col">Rev</th><th scope="col">Date</th><th scope="col">Change</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rv">F</span></td><td>Dec 18</td><td>Fork a run from any step, from the trace or the SDK.</td></tr>
+            <tr><td><span class="rv">E</span></td><td>Dec 4</td><td>Secrets broker: keys are added to requests, never shown to the agent.</td></tr>
+            <tr><td><span class="rv">D</span></td><td>Nov 20</td><td>Go SDK. Same four calls as Python and TypeScript.</td></tr>
+            <tr><td><span class="rv">C</span></td><td>Nov 6</td><td>Cold start down from 210 ms to 138 ms with a warm pool per region.</td></tr>
+            <tr><td><span class="rv">B</span></td><td>Oct 23</td><td>Cost limits stop a run when it passes its dollar budget.</td></tr>
+          </tbody>
+        </table>
+        <div class="oss">
+          <b>jig-dev/jig</b>
+          <dl><dt>License</dt><dd>Apache 2.0</dd><dt>Stars</dt><dd>6,240</dd><dt>Contributors</dt><dd>143</dd><dt>Self-host</dt><dd>Yes, one binary</dd></dl>
+          <ul><li><a href="#">Read the source</a></li><li><a href="#">Discord, for questions</a></li><li><a href="#">Good first issues</a></li><li><a href="#">Full changelog</a></li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="status" aria-labelledby="statusH">
+    <div class="wrap">
+      <div class="sheet-h">
+        <div class="det" aria-hidden="true"><span>F</span><small>3</small></div>
+        <div><h2 id="statusH">Status, <b>the last 90 days</b></h2><p>Each tick is a day. Hover one to see what happened.</p></div>
+        <p class="scale">Sheet 3 of 3<br>status</p>
+      </div>
+      <div class="status-h"><b>All systems normal</b><span class="muted">Checked from 6 regions every minute</span></div>
+      <div id="comps" data-ui="Uptime bar|uptime"></div>
+      <p class="daytip" id="dayTip" aria-live="polite">&nbsp;</p>
+    </div>
+  </section>
+</main>
+
+<footer class="bom" id="parts-list" aria-labelledby="bomH">
+  <div class="wrap">
+    <h2 id="bomH">Parts list, <b>for this page</b></h2>
+    <table class="bomt">
+      <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Part</th><th scope="col">Notes</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td><a href="#detail-b">SDK: Python, TypeScript, Go</a></td><td>Open source, Apache 2.0</td></tr>
+        <tr><td>2</td><td>1</td><td><a href="#">Docs</a></td><td>Guides, API reference, examples</td></tr>
+        <tr><td>3</td><td>1</td><td><a href="#pricing">Pricing</a></td><td>By the second, free allowance monthly</td></tr>
+        <tr><td>4</td><td>1</td><td><a href="#">Security</a></td><td>SOC 2 Type II, data stays in your region</td></tr>
+        <tr><td>5</td><td>1</td><td><a href="#status">Status</a></td><td>Live, and the last 90 days</td></tr>
+        <tr><td>6</td><td>1</td><td><a href="#">Careers</a></td><td>We’re hiring runtime engineers</td></tr>
+        <tr><td>7</td><td>1</td><td><button class="link" type="button" id="copyMd">This page as Markdown</button></td><td>For your coding agent</td></tr>
+      </tbody>
+    </table>
+    <div class="tfoot">
+      <div><span>Company</span><b>Jig Systems</b></div>
+      <div><span>Drawn</span><b>2026</b></div>
+      <div><span>Scale</span><b>1:1</b></div>
+      <div><span>Sheet</span><b>3 of 3</b></div>
+      <div><span>Legal</span><b><a href="#">Terms</a> · <a href="#">Privacy</a></b></div>
+    </div>
+  </div>
+</footer>
+
+<aside class="map" id="map" aria-label="Page minimap" data-ui="Minimap|minimap">
+  <div class="map-h"><span>Minimap</span><button class="map-x" type="button" id="mapMin" aria-expanded="true">hide</button></div>
+  <div class="map-body" id="mapBody"><div class="map-view" id="mapView"></div></div>
+  <div class="map-f"><span>at</span><b id="mapAt">Run</b></div>
+</aside>
+
+<dialog class="pal" id="pal" aria-label="Search the docs">
+  <input type="text" id="palQ" placeholder="Search docs: sandbox, eval, trace…" autocomplete="off" aria-controls="palList">
+  <ul id="palList" role="listbox"></ul>
+  <div class="pal-f"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+</dialog>
+<div class="toast" id="toast" role="status" data-ui="Toast|toast"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+  const copy = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(msg), () => toast(msg));
+  const money = (v, d = 2) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  // ---------- Trace replay ----------
+  const STEPS = [
+    { t: '0.00 s', c: 'Task received', r: 'planning', n: ['task', 'agent'], w: ['task'] },
+    { t: '0.04 s', c: 'Sandbox boots', r: '138 ms', n: ['agent'], w: [], box: true },
+    { t: '0.31 s', c: 'http GET orders/4821', r: 'evals pass', n: ['agent', 'eval', 'http', 'gate', 'orders'], w: ['ae', 'bus', 'eh', 'egress', 'orders'] },
+    { t: '0.88 s', c: 'python: refund = $86.40', r: 'evals pass', n: ['agent', 'eval', 'python'], w: ['ae', 'bus', 'ep'] },
+    { t: '1.37 s', c: "shell: UPDATE orders SET status='refunded'", r: 'caught: no WHERE', n: ['agent'], fail: true, w: ['ae'], bad: ['bus', 'es'] },
+    { t: '1.62 s', c: '… WHERE id = 4821', r: 'evals pass', n: ['agent', 'eval', 'shell'], w: ['ae', 'bus', 'es'] },
+    { t: '2.31 s', c: 'http POST email/send', r: 'evals pass', n: ['agent', 'eval', 'http', 'gate', 'email'], w: ['ae', 'bus', 'eh', 'egress', 'email'] },
+    { t: '2.80 s', c: 'Done · trace saved', r: '$0.0031', n: ['trace'], w: ['trace'] }
+  ];
+  const stepsEl = $('#steps');
+  stepsEl.innerHTML = STEPS.map((s, i) => `<li><button type="button" data-i="${i}"><span class="t">${s.t}</span><span class="c">${s.c}</span><span class="r ${s.fail ? 'fail' : 'pass'}">${s.r}</span></button></li>`).join('');
+  let cur = 0, playing = !reduce, playT = null, setPlay;
+  function show(i) {
+    cur = i; const s = STEPS[i];
+    $$('#svg .n').forEach(g => g.classList.remove('on', 'fail'));
+    $$('#svg .wire').forEach(w => w.classList.remove('on', 'bad'));
+    s.n.forEach(id => $('#n-' + id).classList.add('on'));
+    s.w.forEach(id => $('#w-' + id).classList.add('on'));
+    (s.bad || []).forEach(id => $('#w-' + id).classList.add('bad'));
+    if (s.fail) $('#n-eval').classList.add('fail');
+    $('#sandbox').classList.toggle('on', !!s.box || s.n.some(n => ['shell', 'python', 'fs', 'http'].includes(n)));
+    $('#stamp').classList.toggle('on', !!s.fail); $('#stampWhy').setAttribute('opacity', s.fail ? 1 : 0);
+    $$('#steps button').forEach((b, k) => { b.toggleAttribute('aria-current', false); b.classList.toggle('past', k < i); if (k === i) b.setAttribute('aria-current', 'step'); });
+    $('#scrub').value = i;
+    $('#stepOut').innerHTML = `<b>Step ${i + 1} of ${STEPS.length}</b>${s.fail ? 'Eval caught a bad call' : s.c}`;
+  }
+  // a longer hold on the caught step
+  function loop() { clearInterval(playT); if (!playing) return; playT = setTimeout(() => { if (cur >= STEPS.length - 1) { setPlay(false); return; } show(cur + 1); loop(); }, STEPS[cur].fail ? 2600 : 1400); }
+  setPlay = (p => { playing = p; clearTimeout(playT); $('#playI').setAttribute('d', p ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M7 5v14l12-7z'); $('#play').setAttribute('aria-label', p ? 'Pause replay' : 'Play replay'); if (p) loop(); });
+  $('#play').addEventListener('click', () => { if (!playing && cur >= STEPS.length - 1) show(0); setPlay(!playing); });
+  $('#replay').addEventListener('click', () => { show(0); setPlay(true); $('#canvas').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); });
+  $('#scrub').addEventListener('input', e => { setPlay(false); show(+e.target.value); });
+  stepsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setPlay(false); show(+b.dataset.i); } });
+  show(reduce ? 4 : 0); if (!reduce) setPlay(true); else setPlay(false);
+
+  // pan
+  const cv = $('#canvas'), svg = cv.querySelector('svg'); let px = 0, py = 0, drag = null, z = 1;
+  function fit() { const cw = cv.clientWidth; z = cw >= 900 ? Math.min(1, (cw - 40) / 1400) : 0.8; svg.style.width = 1400 * z + 'px'; svg.style.height = 620 * z + 'px'; cv.style.height = Math.round(620 * z + 40) + 'px'; }
+  function clampPan() { const w = cv.clientWidth, h = cv.clientHeight; px = Math.min(Math.max(px, Math.min(0, w - 1400 * z) - 40), 40); py = Math.min(Math.max(py, Math.min(0, h - 620 * z) - 40), 40); cv.querySelector('svg').style.setProperty('--x', px + 'px'); cv.querySelector('svg').style.setProperty('--y', py + 'px'); }
+  function centre() { fit(); px = (cv.clientWidth - 1400 * z) / 2; if (cv.clientWidth < 900) px = -16; py = (cv.clientHeight - 620 * z) / 2; clampPan(); }
+  cv.addEventListener('pointerdown', e => { if (e.target.closest('.bubble, button')) return; drag = { x: e.clientX - px, y: e.clientY - py }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!drag) return; px = e.clientX - drag.x; py = e.clientY - drag.y; clampPan(); });
+  ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, () => { drag = null; }));
+  cv.addEventListener('keydown', e => { const d = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (d) { e.preventDefault(); px += d[0]; py += d[1]; clampPan(); } if (e.key === 'r') centre(); });
+  $('#recenter').addEventListener('click', centre);
+  addEventListener('resize', centre); centre();
+  $$('.bubble[data-go]').forEach(b => { const go = () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); b.addEventListener('click', go); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+
+  // ---------- Detail A: exploded parts ----------
+  const hl = p => { $$('#ex .layer').forEach(l => { const on = l.dataset.p === p; l.classList.toggle('hl', on); l.style.transform = on ? 'translateX(-14px)' : ''; }); $$('#parts button').forEach(b => b.classList.toggle('hl', b.dataset.p === p)); };
+  $$('#ex .layer, #parts button').forEach(el => { el.addEventListener('mouseenter', () => hl(el.dataset.p)); el.addEventListener('click', () => hl(el.dataset.p)); el.addEventListener('focus', () => hl(el.dataset.p)); });
+  $('#ex').addEventListener('mouseleave', () => hl(null)); $('#parts').addEventListener('mouseleave', () => hl(null));
+
+  // time to first sandbox
+  $('#oneCopy').addEventListener('click', () => copy($('#one').textContent, 'Copied. Set JIG_API_KEY first.'));
+  let booting = false;
+  $('#boot').addEventListener('click', () => {
+    if (booting) return; booting = true;
+    const target = 118 + Math.round(Math.random() * 46), ro = $('#readout'), st = $('#bootSt');
+    st.textContent = 'Requesting a sandbox…'; const t0 = performance.now();
+    const tick = () => {
+      const el = performance.now() - t0, v = Math.min(target, Math.round(el * (target / 900)));
+      ro.innerHTML = `${v}<small>ms</small>`;
+      if (v < target) requestAnimationFrame(tick);
+      else { st.textContent = `Ready. Python 3.13.1 printed its version. Region us-east, warm pool.`; booting = false; $('#dimT').textContent = `boots in ${target} ms`; }
+    };
+    if (reduce) { ro.innerHTML = `${target}<small>ms</small>`; st.textContent = 'Ready. Python 3.13.1 printed its version.'; booting = false; } else requestAnimationFrame(tick);
+  });
+
+  // ---------- Detail B: code ----------
+  const CODE = {
+    py: [['<span class="k">from</span> jig <span class="k">import</span> Sandbox, evals', 0], ['', 0], ['box = Sandbox(image=<span class="s">"python:3.13"</span>,', 1], ['              allow=[<span class="s">"orders.acme.dev"</span>, <span class="s">"mail.acme.dev"</span>],', 0], ['              budget_usd=<span class="s">0.05</span>)', 0], ['', 0], ['box.evals.add(evals.no_unbounded_writes())', 2], ['', 0], ['run = box.run(agent, task=<span class="s">"Refund order 4821"</span>)', 3], ['', 0], ['<span class="k">print</span>(run.trace_url)  <span class="c"># replay it</span>', 4], ['<span class="c"># → https://jig.dev/t/7f3a</span>', 0]],
+    ts: [['<span class="k">import</span> { Sandbox, evals } <span class="k">from</span> <span class="s">"@jig/sdk"</span>;', 0], ['', 0], ['<span class="k">const</span> box = <span class="k">await</span> Sandbox.create({ image: <span class="s">"python:3.13"</span>,', 1], ['  allow: [<span class="s">"orders.acme.dev"</span>, <span class="s">"mail.acme.dev"</span>],', 0], ['  budgetUsd: <span class="s">0.05</span> });', 0], ['', 0], ['box.evals.add(evals.noUnboundedWrites());', 2], ['', 0], ['<span class="k">const</span> run = <span class="k">await</span> box.run(agent, { task: <span class="s">"Refund order 4821"</span> });', 3], ['', 0], ['console.log(run.traceUrl); <span class="c">// replay it</span>', 4], ['<span class="c">// → https://jig.dev/t/7f3a</span>', 0]],
+    go: [['box, _ := jig.NewSandbox(ctx, jig.Options{Image: <span class="s">"python:3.13"</span>,', 1], ['    Allow:     []<span class="k">string</span>{<span class="s">"orders.acme.dev"</span>, <span class="s">"mail.acme.dev"</span>},', 0], ['    BudgetUSD: <span class="s">0.05</span>})', 0], ['', 0], ['box.Evals.Add(evals.NoUnboundedWrites())', 2], ['', 0], ['run, err := box.Run(ctx, agent, <span class="s">"Refund order 4821"</span>)', 3], ['<span class="k">if</span> err != <span class="k">nil</span> { <span class="k">return</span> err }', 0], ['', 0], ['fmt.Println(run.TraceURL) <span class="c">// replay it</span>', 4], ['<span class="c">// → https://jig.dev/t/7f3a</span>', 0], ['', 0]]
+  };
+  let lang = 'py';
+  function code(l) {
+    lang = l;
+    $('#code').innerHTML = CODE[l].map(([h, cb]) => `<span class="ln${cb ? ' mark' : ''}"><span>${h || ' '}</span>${cb ? `<span class="cb" aria-label="callout ${cb}">${cb}</span>` : '<span></span>'}</span>`).join('');
+  }
+  $('#langTabs').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; $$('#langTabs [data-l]').forEach(x => x.setAttribute('aria-selected', x === b)); code(b.dataset.l); });
+  $('#codeCopy').addEventListener('click', () => { const tmp = document.createElement('div'); tmp.innerHTML = CODE[lang].map(x => x[0]).join('\n'); copy(tmp.textContent, 'Code copied'); });
+  code('py');
+
+  // ---------- Docs index + palette ----------
+  const DOCS = [
+    ['S-1', 'Quickstart', 'Your first sandbox, eval and trace in five minutes'],
+    ['S-2', 'Sandboxes', 'Images, limits, network policy, secrets, snapshots'],
+    ['S-3', 'Evals', 'Write a policy, use ours, test them against old traces'],
+    ['S-4', 'Traces', 'Replay, search, fork from a step, export'],
+    ['S-5', 'SDK reference', 'Python, TypeScript and Go, every call'],
+    ['S-6', 'Self-hosting', 'One binary on your own machines'],
+    ['S-7', 'Security', 'Isolation model, audits, data residency']
+  ];
+  const MORE = [['Guide', 'Run an agent built with LangGraph'], ['Guide', 'Block a tool call that writes to production'], ['Guide', 'Fork a run from step 4'], ['API', 'Sandbox.create'], ['API', 'box.evals.add'], ['API', 'run.trace_url'], ['Guide', 'Allow a host for one run only'], ['Guide', 'Set a dollar budget per run']];
+  $('#idx').innerHTML = DOCS.map(([s, t, d]) => `<tr><td><a href="#"><span>${s}</span><b>${t}</b><span>${d}</span><span aria-hidden="true">→</span></a></td></tr>`).join('');
+  const ALL = [...DOCS.map(([s, t, d]) => [s, t + ' · ' + d]), ...MORE];
+  const pal = $('#pal'), q = $('#palQ'), list = $('#palList'); let sel = 0, shown = [];
+  function renderPal() {
+    const v = q.value.trim().toLowerCase();
+    shown = ALL.filter(([, t]) => !v || t.toLowerCase().includes(v)).slice(0, 9); sel = Math.min(sel, Math.max(0, shown.length - 1));
+    list.innerHTML = shown.length ? shown.map(([k, t], i) => `<li role="option" aria-selected="${i === sel}"><a href="#" class="${i === sel ? 'sel' : ''}"><span>${k}</span><span>${t}</span></a></li>`).join('') : `<li class="empty">Nothing for “${q.value}”. Try sandbox, eval or trace.</li>`;
+  }
+  const openPal = () => { q.value = ''; sel = 0; renderPal(); pal.showModal(); q.focus(); };
+  $('#palOpen').addEventListener('click', openPal);
+  addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.open ? pal.close() : openPal(); } });
+  q.addEventListener('input', () => { sel = 0; renderPal(); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); renderPal(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); renderPal(); }
+    if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); pal.close(); toast('Opens: ' + shown[sel][1].split(' · ')[0]); }
+  });
+  list.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); pal.close(); toast('Opens: ' + a.lastElementChild.textContent.split(' · ')[0]); });
+  pal.addEventListener('click', e => { if (e.target === pal) pal.close(); });
+
+  // ---------- Pricing ----------
+  const U = { H: { rate: 0.09, free: 50, max: 5000, fmt: v => v.toLocaleString('en-US') }, E: { rate: 0.4 / 10, free: 100, max: 5000, fmt: v => (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + 'M' : v + 'k') }, T: { rate: 0.07, free: 5, max: 500, fmt: v => v } };
+  const NAMES = { H: ['Sandbox hours', 'h'], E: ['Eval checks', 'k checks'], T: ['Trace storage', 'GB'] };
+  function bill() {
+    let tot = 0, rows = '';
+    Object.keys(U).forEach(k => {
+      const u = U[k], v = +$('#u' + k).value; $('#o' + k).textContent = u.fmt(v);
+      $('#m' + k).style.setProperty('--v', (v / u.max).toFixed(4)); $('#f' + k).style.setProperty('--free', (u.free / u.max * 100) + '%');
+      const billable = Math.max(0, v - u.free), cost = billable * u.rate; tot += cost;
+      rows += `<tr><td>${NAMES[k][0]}<small>${u.fmt(v)} used, ${u.fmt(u.free)} free</small></td><td>${money(cost)}</td></tr>`;
+    });
+    $('#billRows').innerHTML = rows; $('#billTotal').textContent = money(tot);
+  }
+  ['H', 'E', 'T'].forEach(k => $('#u' + k).addEventListener('input', bill)); bill();
+  $('#billCopy').addEventListener('click', () => copy(`Jig estimate: ${$('#oH').textContent} sandbox hours, ${$('#oE').textContent} eval checks, ${$('#oT').textContent} GB traces = ${$('#billTotal').textContent}/month`, 'Estimate copied'));
+
+  // ---------- Status ----------
+  const COMPS = [['API', [], '100%'], ['Sandboxes', [61], '99.98%'], ['Evals', [], '100%'], ['Traces', [23, 24], '99.95%']];
+  const NOTES = { 'Sandboxes-61': 'Slow starts in eu-west for 22 minutes. Warm pool refilled.', 'Traces-23': 'Trace search delayed up to 9 minutes. No data lost.', 'Traces-24': 'Follow-up: index rebuilt. Search normal.' };
+  $('#comps').innerHTML = COMPS.map(([n, bad, up]) => `<div class="comp"><span>${n}</span><div class="days">${Array.from({ length: 90 }, (_, i) => `<i class="${bad.includes(i) ? 'bad' : ''}" data-c="${n}" data-d="${i}"></i>`).join('')}</div><output>${up}</output></div>`).join('');
+  $('#comps').addEventListener('mouseover', e => { const i = e.target.closest('.days i'); if (!i) return; const ago = 89 - +i.dataset.d; $('#dayTip').textContent = `${i.dataset.c}, ${ago === 0 ? 'today' : ago + (ago === 1 ? ' day' : ' days') + ' ago'}: ${NOTES[i.dataset.c + '-' + i.dataset.d] || 'no incidents'}`; });
+
+  // ---------- Copy page ----------
+  $('#copyMd').addEventListener('click', () => copy(['# Jig', 'Sandboxes, evals and traces for AI agents.', '', '- microVM per run, ~140 ms cold start, network deny-all with allowlist', '- Evals run before each tool call', '- Replayable traces, fork from any step', '', '## Pricing (per month, free allowance first)', '- Sandbox hours $0.09 (50 free) · Eval checks $0.40 per 10k (100k free) · Trace storage $0.07/GB (5 GB free)', '', 'SDK: Python, TypeScript, Go · Apache 2.0'].join('\n'), 'Page copied as Markdown'));
+
+  // ---------- Minimap ----------
+  const SECS = [['run', 'Run'], ['detail-a', 'A · Sandbox'], ['detail-b', 'B · Code'], ['docs', 'C · Docs'], ['pricing', 'D · Pricing'], ['changes', 'E · Changes'], ['status', 'F · Status'], ['parts-list', 'Parts list']];
+  const body = $('#mapBody'), view = $('#mapView');
+  body.insertAdjacentHTML('afterbegin', SECS.map(([id, l]) => `<a href="#${id}" data-id="${id}">${l}</a>`).join(''));
+  const mlinks = $$('#mapBody a');
+  function layoutMap() {
+    const H = document.documentElement.scrollHeight, bh = body.clientHeight, k = bh / H;
+    mlinks.forEach(a => { const el = document.getElementById(a.dataset.id), r = el.getBoundingClientRect(), top = (r.top + scrollY) * k, h = Math.max(8, r.height * k - 2); a.style.top = top + 'px'; a.style.height = h + 'px'; });
+    view.style.height = Math.max(10, innerHeight * k) + 'px';
+    mapScroll();
+  }
+  function mapScroll() {
+    const H = document.documentElement.scrollHeight, k = body.clientHeight / H;
+    view.style.top = (scrollY * k) + 'px';
+    let c = 0; SECS.forEach(([id], i) => { if (document.getElementById(id).getBoundingClientRect().top <= innerHeight * 0.4) c = i; });
+    mlinks.forEach((a, i) => a.setAttribute('aria-current', i === c));
+    $('#mapAt').textContent = SECS[c][1];
+  }
+  body.addEventListener('click', e => { if (e.target.closest('a')) return; const r = body.getBoundingClientRect(), y = (e.clientY - r.top) / r.height; scrollTo({ top: y * document.documentElement.scrollHeight - innerHeight / 2, behavior: reduce ? 'auto' : 'smooth' }); });
+  let tk = false; addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(() => { tk = false; mapScroll(); }); } }, { passive: true });
+  addEventListener('resize', layoutMap); addEventListener('load', layoutMap); layoutMap();
+  $('#mapMin').addEventListener('click', () => { const m = $('#map').classList.toggle('min'); $('#mapMin').textContent = m ? 'show' : 'hide'; $('#mapMin').setAttribute('aria-expanded', !m); if (!m) layoutMap(); });
+  if (matchMedia('(max-width: 720px)').matches) { $('#map').classList.add('min'); $('#mapMin').textContent = 'show'; $('#mapMin').setAttribute('aria-expanded', 'false'); }
+})();
+</script>
+</body>
+</html>

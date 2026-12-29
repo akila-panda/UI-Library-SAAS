@@ -1,0 +1,46 @@
+---
+title: "Features D: Sticky Scroll Story"
+description: Features section where steps scroll beside a pinned visual that changes with the step in view.
+---
+
+<ComponentPreview name="features-sticky-story" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/features-sticky-story.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| steps | \{ id, eyebrow?, title, description, bullets?, image?, visual?, visualLabel? \}[] | — |
+| title / description | ReactNode | — |
+| stickyTop | number \| string | 96 |
+| visualSide | "start" \| "end" | "end" |
+| aspectRatio | string (CSS) | "4 / 3" |
+| onStepChange | (id: string) => void | — |
+| className | string | — |
+
+## Examples
+
+```tsx
+import { FeaturesStickyStory } from "@/components/pro/features-sticky-story";
+
+<FeaturesStickyStory
+  title="From raw data to a shared answer"
+  steps={[
+    { id: "connect", eyebrow: "Step 1", title: "Connect your data", description: "Link the tools you already use.", image: { src: "/shots/connect.png", alt: "Connected apps" } },
+    { id: "share", eyebrow: "Step 2", title: "Share it", description: "Send a live view to anyone.", image: { src: "/shots/share.png", alt: "Shared views" } },
+  ]}
+/>
+```
+
+## Accessibility
+
+Steps are an ordered list in reading order and the active step has `aria-current="step"`. Scrolling is normal; nothing is hijacked. Only one copy of each visual is mounted: pinned from `lg`, inline in each step below `lg`. A visual is announced as an image when it has an `alt` or `visualLabel`.
+
+## Reduced motion
+
+No progress rail fill and no scale: the pinned visual changes with a short opacity fade.

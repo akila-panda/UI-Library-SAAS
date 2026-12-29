@@ -1,0 +1,14 @@
+{
+  "name": "features-alternating-rows",
+  "title": "Features E: Alternating Rows",
+  "description": "Feature rows that alternate copy and visual left to right, stacking on mobile. Reveals once on scroll; visible without JavaScript.",
+  "category": "pro",
+  "tags": [
+    "features",
+    "rows",
+    "alternating",
+    "pro",
+    "section"
+  ],
+  "dependencies": []
+}

@@ -1,0 +1,50 @@
+---
+title: "CTA: Split + Image"
+description: Call-to-action card with copy and actions beside a photo, on a neutral or brand surface.
+---
+
+<ComponentPreview name="cta-split-image" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/cta-split-image.json
+```
+
+Pro block. Components used: Magnetic Button.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| points | string[] | — |
+| primaryAction / secondaryAction | \{ label, href?, target?, rel?, onClick? \} | — |
+| note | ReactNode | — |
+| image | \{ src, alt, width?, height? \} | — (required) |
+| overlay | \{ title, description? \} | — |
+| reverse | boolean | false |
+| tone | "card" \| "primary" | "card" |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<CtaSplitImage
+  title="Ready to ship something you're proud of?"
+  points={["Free for personal projects", "Cancel anytime"]}
+  primaryAction={{ label: "Get started", href: "/start" }}
+  image={{ src: "/team.jpg", alt: "The team at work" }}
+/>
+```
+
+## Accessibility
+
+The title is an `h2`. The photo needs real `alt` text (it is lazy loaded). Actions are real links or buttons with visible focus. On the brand surface the solid button inverts to the background colour, so contrast holds in both themes. The overlay card is plain text. Layout is logical, so `reverse` and RTL mirror correctly.
+
+## Reduced motion
+
+Entrance is a 150 ms fade with no travel and the Magnetic Button does not move.

@@ -1,13 +1,15 @@
-# Build checklist (original 111 items)
+# Progress Checklist
 
 Mark items `- [x]` when finished and passing the self-check. Add `(AI name, date)`. Mark items `- [~]` while in progress.
 Always re-upload the LATEST version of this file to each new chat.
 
+Checked 21 Dec against every zip and preview HTML in `~/Downloads/AI Kit`, `AI Kit 2`, `AI KIT 3` and `AI KIT 4`.
+
 ## Components: Landing
-- [x] 1. Bento Grid (`landing/bento-grid`) (Claude Sonnet 5.5, 3 Dec)
+- [x] 1. Bento Grid (`landing/bento-grid`) (user, 3 Dec)
 - [x] 2. Magnetic Button (`landing/magnetic-button`) (Claude Code, 3 Dec)
-- [x] 3. Aurora Background (`landing/aurora-background`) (Claude Sonnet 5.5, 3 Dec)
-- [x] 4. Flip Words (`landing/flip-words`) (Claude Sonnet 5.5, 3 Dec)
+- [x] 3. Aurora Background (`landing/aurora-background`) (user, 3 Dec)
+- [x] 4. Flip Words (`landing/flip-words`) (user, 3 Dec)
 - [x] 5. Number Ticker (`landing/number-ticker`) (Claude Sonnet 5.5, 3 Dec)
 - [x] 6. Wavy Background (`landing/wavy-background`) (Claude Sonnet 5.5, 3 Dec)
 - [x] 7. Marquee (`landing/marquee`) (Claude Sonnet 5.5, 3 Dec)
@@ -33,95 +35,103 @@ Always re-upload the LATEST version of this file to each new chat.
 - [x] 25. Date Picker (`dashboard/date-picker`) (Claude Sonnet 5.5, 4 Dec)
 - [x] 26. Toast (`dashboard/toast`) (Claude Sonnet 5.5, 4 Dec)
 - [x] 27. Empty State (`dashboard/empty-state`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 28. Stat / KPI Card (`dashboard/stat-card`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 29. Progress (`dashboard/progress`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 30. Combobox / Multi-select (`dashboard/combobox`) (Claude Sonnet 5.5, 4 Dec)
+- [x] 28. Stat / KPI Card (`dashboard/stat-card`) (user, 9 Dec)
+- [x] 29. Progress (`dashboard/progress`) (user, 9 Dec)
+- [x] 30. Combobox / Multi-select (`dashboard/combobox`) (user, 9 Dec)
 
 ## Sections (each has 2 variants)
-- [x] 31. Hero A: Centered (`sections/hero-centered`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 32. Hero B: Split (`sections/hero-split`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 33. Hero C: Product demo (`sections/hero-demo`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 34. Pricing (`sections/pricing`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 35. Testimonials (`sections/testimonials`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 36. Features (`sections/features`) (Claude Sonnet 5.5, 4 Dec)
-- [x] 37. FAQ (`sections/faq`) (Claude Sonnet 5.5, 4 Dec)
-- [ ] 38. CTA (`sections/cta`)
-- [ ] 39. Logo Cloud (`sections/logo-cloud`)
-- [ ] 40. Footer (`sections/footer`)
-- [ ] 41. Stats (`sections/stats`)
-- [ ] 42. Comparison Table (`sections/comparison`)
-- [ ] 43. Newsletter / Waitlist (`sections/waitlist`)
-- [ ] 44. Login + Signup (`pages/auth`)
-- [ ] 45. Contact (`sections/contact`)
-- [ ] 46. Settings (`pages/settings`)
-- [ ] 47. Dashboard Overview (`pages/dashboard`)
-- [ ] 48. Changelog (`pages/changelog`)
-- [ ] 49. 404 / Error (`pages/error`)
-- [ ] 50. Team (`sections/team`)
+- [x] 31. Hero A: Centered (`sections/hero-centered`) (user, 9 Dec)
+- [x] 32. Hero B: Split (`sections/hero-split`) (user, 9 Dec)
+- [x] 33. Hero C: Product demo (`sections/hero-demo`) (user, 9 Dec)
+- [x] 34. Pricing (`sections/pricing`) (user, 9 Dec)
+- [x] 35. Testimonials (`sections/testimonials`) (user, 9 Dec)
+- [x] 36. Features (`sections/features`) (user, 9 Dec)
+- [x] 37. FAQ (`sections/faq`) (user, 9 Dec)
+- [x] 38. CTA (`sections/cta`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 39. Logo Cloud (`sections/logo-cloud`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 40. Footer (`sections/footer`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 41. Stats (`sections/stats`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 42. Comparison Table (`sections/comparison`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 43. Newsletter / Waitlist (`sections/waitlist`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 44. Login + Signup (`pages/auth`) (Claude Sonnet 5.5, 13 Dec)
+- [x] 45. Contact (`sections/contact`) (Claude Sonnet 5.5, 10 Dec)
+- [x] 46. Settings (`pages/settings`) (Claude Sonnet 5.5, 10 Dec)
+- [x] 47. Dashboard Overview (`pages/dashboard`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 48. Changelog (`pages/changelog`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 49. 404 / Error (`pages/error`) (Claude Sonnet 5.5, 9 Dec)
+- [x] 50. Team (`sections/team`) (Claude Sonnet 5.5, 4 Dec)
 
 ## Pro blocks: extra variants
-- [ ] Hero C video background
-- [ ] Hero D gradient mesh + dashboard mock
-- [ ] Hero E waitlist hero
-- [ ] Hero F integrations-hub hero
-- [ ] Pricing C usage slider
-- [ ] Pricing D per-seat calculator
-- [ ] Pricing E enterprise / contact sales
-- [ ] Testimonials C video testimonials
-- [ ] Testimonials D single-quote carousel
-- [ ] Testimonials E social-post wall
-- [ ] Features C tabs + screenshots
-- [ ] Features D sticky scroll story
-- [ ] Features E alternating rows
-- [ ] Features F feature timeline
-- [ ] FAQ C searchable
-- [ ] FAQ D categorised
-- [ ] CTA C split + image
-- [ ] CTA D app download
-- [ ] CTA E gradient-border card
-- [ ] Logo Cloud C logos + stats
-- [ ] Logo Cloud D animated beam hub
-- [ ] Footer C mega footer
-- [ ] Footer D CTA footer
-- [ ] Stats C metric bento
-- [ ] Comparison C collapsible feature matrix
-- [ ] Waitlist C countdown launch
-- [ ] Auth C magic link / OTP
-- [ ] Auth D multi-step onboarding
-- [ ] Contact C booking (calendar)
-- [ ] Settings C billing
-- [ ] Settings D team members
-- [ ] Settings E notifications
-- [ ] Settings F API keys
-- [ ] Dashboard C e-commerce admin
-- [ ] Dashboard D CRM
-- [ ] Dashboard E fintech overview
-- [ ] Changelog C public roadmap
-- [ ] Error C maintenance page
-- [ ] Team C careers / jobs
+- [x] Hero C video background (Claude Sonnet 5.5, 10 Dec)
+- [x] Hero D gradient mesh + dashboard mock (Claude Sonnet 5.5, 10 Dec)
+- [x] Hero E waitlist hero (Claude Sonnet 5.5, 10 Dec)
+- [x] Hero F integrations-hub hero (Claude Sonnet 5.5, 10 Dec)
+- [x] Pricing C usage slider (Claude Sonnet 5.5, 10 Dec)
+- [x] Pricing D per-seat calculator (Claude Sonnet 5.5, 10 Dec)
+- [x] Pricing E enterprise / contact sales (Claude Sonnet 5.5, 10 Dec)
+- [x] Testimonials C video testimonials (Claude Sonnet 5.5, 10 Dec)
+- [x] Testimonials D single-quote carousel (Claude Sonnet 5.5, 10 Dec)
+- [x] Testimonials E social-post wall (Claude Sonnet 5.5, 10 Dec)
+- [x] Features C tabs + screenshots (Claude Sonnet 5.5, 10 Dec)
+- [x] Features D sticky scroll story (Claude Sonnet 5.5, 10 Dec)
+- [x] Features E alternating rows (Claude Sonnet 5.5, 10 Dec)
+- [x] Features F feature timeline (Claude Sonnet 5.5, 10 Dec)
+- [x] FAQ C searchable (Claude Sonnet 5.5, 10 Dec)
+- [x] FAQ D categorised (Claude Sonnet 5.5, 10 Dec)
+- [x] CTA C split + image (Claude Sonnet 5.5, 10 Dec)
+- [x] CTA D app download (Claude Sonnet 5.5, 10 Dec)
+- [x] CTA E gradient-border card (Claude Sonnet 5.5, 10 Dec)
+- [x] Logo Cloud C logos + stats (Claude Sonnet 5.5, 10 Dec)
+- [x] Logo Cloud D animated beam hub (Claude Sonnet 5.5, 10 Dec)
+- [x] Footer C mega footer (Claude Sonnet 5.5, 10 Dec)
+- [x] Footer D CTA footer (Claude Sonnet 5.5, 16 Dec)
+- [x] Stats C metric bento (Claude Sonnet 5.5, 13 Dec)
+- [x] Comparison C collapsible feature matrix (Claude Sonnet 5.5, 13 Dec)
+- [x] Waitlist C countdown launch (Claude Sonnet 5.5, 13 Dec)
+- [x] Auth C magic link / OTP (Claude Sonnet 5.5, 13 Dec)
+- [x] Auth D multi-step onboarding (Claude Sonnet 5.5, 13 Dec)
+- [x] Contact C booking (calendar) (Claude Sonnet 5.5, 13 Dec)
+- [x] Settings C billing (Claude Sonnet 5.5, 13 Dec)
+- [x] Settings D team members (Claude Sonnet 5.5, 13 Dec)
+- [x] Settings E notifications (Claude Sonnet 5.5, 13 Dec)
+- [x] Settings F API keys (Claude Sonnet 5.5, 13 Dec)
+- [x] Dashboard C e-commerce admin (Claude Sonnet 5.5, 13 Dec)
+- [x] Dashboard D CRM (Claude Sonnet 5.5, 14 Dec)
+- [x] Dashboard E fintech overview (Claude Sonnet 5.5, 13 Dec)
+- [x] Changelog C public roadmap (Claude Sonnet 5.5, 13 Dec)
+- [x] Error C maintenance page (Claude Sonnet 5.5, 15 Dec)
+- [x] Team C careers / jobs (Claude Sonnet 5.5, 15 Dec)
 
 ## Pro blocks: premium sections
-- [ ] Bento product showcase
-- [ ] Integrations directory
-- [ ] Security & trust
-- [ ] Blog index
-- [ ] Blog post
-- [ ] About page
-- [ ] Product tour
-- [ ] Kanban board
-- [ ] Inbox / mail app
-- [ ] Invoice page
-- [ ] Transactions list
-- [ ] Cart drawer + checkout
-- [ ] Product detail page
-- [ ] Order history
-- [ ] Notification centre
-- [ ] Command palette
-- [ ] Empty-states pack
-- [ ] Onboarding checklist
-- [ ] Usage & billing meter
+- [x] Bento product showcase (Claude Sonnet 5.5, 14 Dec)
+- [x] Integrations directory (Claude Sonnet 5.5, 14 Dec)
+- [x] Security & trust (Claude Sonnet 5.5, 14 Dec)
+- [x] Blog index (Claude Sonnet 5.5, 14 Dec)
+- [x] Blog post (Claude Sonnet 5.5, 14 Dec)
+- [x] About page (Claude Sonnet 5.5, 14 Dec)
+- [x] Product tour (Claude Sonnet 5.5, 14 Dec)
+- [x] Kanban board (Claude Sonnet 5.5, 15 Dec)
+- [x] Inbox / mail app (Claude Sonnet 5.5, 15 Dec)
+- [x] Invoice page (Claude Sonnet 5.5, 15 Dec)
+- [x] Transactions list (Claude Sonnet 5.5, 15 Dec)
+- [x] Cart drawer + checkout (Claude Sonnet 5.5, 17 Dec)
+- [x] Product detail page (Claude Sonnet 5.5, 13 Dec)
+- [x] Order history (Claude Sonnet 5.5, 17 Dec)
+- [x] Notification centre (Claude Sonnet 5.5, 15 Dec)
+- [x] Command palette (Claude Sonnet 5.5, 15 Dec)
+- [x] Empty-states pack (Claude Sonnet 5.5, 15 Dec)
+- [x] Onboarding checklist (Claude Sonnet 5.5, 15 Dec)
+- [x] Usage & billing meter (Claude Sonnet 5.5, 17 Dec)
 
 ## Templates
 - [ ] T1 SaaS landing page
 - [ ] T2 Analytics dashboard app
 - [ ] T3 Fintech app
+
+## Notes
+- Testimonials E: kept `pro/testimonials/social-post-wall`; the duplicate `social-wall` was removed.
+- 15 Dec: everything built in `AI Kit` and `AI Kit 2` is now in the repo (57 components, docs, tests, registry). Registry build, typecheck, lint and all 111 docs pages pass.
+- `pages/auth` uses the newest version (`ai-kit-batch-44.zip`, 14 Dec).
+- Old copies of components that the repo already has in newer versions were skipped (u*/fix* zips, `ai-kit-batch-45-46` landing/dashboard files, `ai-kit-batch-44.zip` except auth).
+- 17 Dec: the 12 items from `AI KIT 3` are in the repo. Its newer `collapsible-matrix` (one layout fix) replaced the old copy. Registry build, typecheck, lint and all docs pages pass.
+- 21 Dec: the 4 items from `AI KIT 4` are in the repo; its Command Palette copy matched ours. Import new kits with `python3 -I scripts/import-kit.py <extracted-dir>`.

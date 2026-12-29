@@ -1,0 +1,18 @@
+{
+  "name": "auth-onboarding",
+  "title": "Auth D: Multi-step onboarding",
+  "description": "Four-step onboarding: account, workspace, goals and team invites, with per-step validation and a finish screen.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "auth",
+    "onboarding",
+    "stepper",
+    "form"
+  ],
+  "dependencies": [
+    "motion",
+    "react-hook-form",
+    "zod"
+  ]
+}

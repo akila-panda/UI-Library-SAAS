@@ -1,0 +1,33 @@
+---
+title: Kinetic Text
+description: "Fourteen display-type effects inspired by award-winning sites, for heroes, stats, status boards, manifestos and footers."
+---
+
+<ComponentPreview name="kinetic-text" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/kinetic-text.json
+```
+
+## Animation
+
+- **Variable weight:** per-letter weight from 300 to 900. Hover swells letters within 120 px of the pointer; wave loops a 1.6 s weight wave through the word; scroll thickens it as it passes through view. Needs a variable font.
+- **Odometer:** each digit rolls on its own column (1.2 s, 60 ms stagger from the right) on view and whenever `value` changes. Formats with Intl (currency, compact). The accessible name is the final value.
+- **Split-flap:** each cell flips through the alphabet to its target, 45 ms per flap.
+- **Tracking reveal:** letter-spacing pulls in from 0.5em to -0.02em with a blur clearing (900 ms).
+- **Sliced:** the top and bottom halves slide in opposite directions on hover (400 ms).
+- **Repel:** letters are pushed up to 24 px away from the pointer within 100 px and spring back with a light bounce.
+- **Stroke draw:** outlines draw on over 2 s, then fill.
+- **Distort:** turbulence displacement eases from strong to none over 900 ms.
+- **Pixel reveal:** a 16 x 4 grid of blocks clears in a seeded order over 600 ms.
+- **Echo:** outlined copies trail behind with scroll velocity and fade when scrolling stops.
+- **Fit text:** sizes one line to fill its container exactly; `stretch` scales it up to 1.6x vertically at mid-viewport.
+- **3D scroll lines:** each line tilts from 60 deg to flat to -60 deg as it crosses the viewport.
+- **Path text:** text rides an SVG curve, slid by scroll or looping every 14 s.
+- **Footer wordmark:** an edge-to-edge name rises into place as you reach the end of the page.
+
+## Reduced motion
+
+Weight stays at rest; the odometer, split-flap and pixel reveal jump to their final state; tracking, distort and stroke draw become a short fade or show filled; repel, echo, stretch, 3D tilt, path and footer rise stay still. Every effect keeps its real text available to screen readers.

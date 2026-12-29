@@ -1,0 +1,8 @@
+{
+  "name": "maintenance-page",
+  "title": "Error C: Maintenance page",
+  "description": "Maintenance page with an expected end time, a progress checklist and a notify-me form.",
+  "category": "pro/error",
+  "tags": ["pro", "error", "maintenance", "status"],
+  "dependencies": ["motion"]
+}

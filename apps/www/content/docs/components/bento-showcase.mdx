@@ -1,0 +1,46 @@
+---
+title: Bento Product Showcase
+description: Section header and a bento grid of product tiles in five sizes, with a pointer spotlight and optional tile links.
+---
+
+<ComponentPreview name="bento-showcase" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/bento-showcase.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| items | \{ id, title, description?, eyebrow?, badge?, size?, visual?, visualLabel?, image?, href? \}[] | — |
+| title / description | ReactNode | — |
+| action | ReactNode | — |
+| className | string | — |
+
+Tile `size`: `sm` (2 of 6 columns), `md` (3, default), `wide` (4), `lg` (4 columns, 2 rows), `tall` (2 columns, 2 rows). Spans apply from `lg`; below that the grid is 1 then 2 columns.
+
+## Examples
+
+```tsx
+import { BentoShowcase } from "@/components/pro/bento-showcase";
+
+<BentoShowcase
+  title="Everything in one place"
+  items={[
+    { id: "a", title: "Live analytics", description: "No refresh needed.", size: "lg", image: { src: "/shots/analytics.png", alt: "Analytics dashboard" }, href: "/analytics" },
+    { id: "b", title: "Built to stay up", size: "sm", badge: "New", visual: <UptimeStat />, visualLabel: "99.99% uptime" },
+    { id: "c", title: "Secure by default", size: "md" },
+  ]}
+/>
+```
+
+## Accessibility
+
+Each tile is an `<article>` with a heading. With `href` the title is the link and its click area covers the tile, so there is one tab stop per tile and the focus ring is drawn on the tile. Visuals are hidden from assistive tech unless they have `visualLabel` or `image.alt`. Nothing is hover-only.
+
+## Reduced motion
+
+Tiles fade in without travel and the pointer-following spotlight is not rendered.

@@ -30,6 +30,11 @@
       ],
       "@/components/ui/*": [
         "../../packages/react/src/landing/*/index.tsx",
+        "../../packages/react/src/buttons/*/index.tsx",
+        "../../packages/react/src/text/*/index.tsx",
+        "../../packages/react/src/backgrounds/*/index.tsx",
+        "../../packages/react/src/cards/*/index.tsx",
+        "../../packages/react/src/forms/*/index.tsx",
         "../../packages/react/src/dashboard/*/index.tsx",
         "../../packages/react/src/sections/*/index.tsx",
         "../../packages/react/src/pages/*/index.tsx"

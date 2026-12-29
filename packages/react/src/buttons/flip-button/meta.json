@@ -1,0 +1,8 @@
+{
+  "name": "flip-button",
+  "title": "Flip Button",
+  "description": "A button that flips over on hover or focus to reveal its back face, from any side, on a bouncy spring.",
+  "category": "buttons",
+  "tags": ["button", "flip", "3d", "hover"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

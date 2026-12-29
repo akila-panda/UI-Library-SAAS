@@ -1,0 +1,23 @@
+---
+title: Click Effect Buttons
+description: "Ripple, ring, crosshair, shockwave, burst, sparkles, confetti, float and jelly, played where the button is clicked. Plus ClickEffect for any area and ParticleBurst for any side."
+---
+
+<ComponentPreview name="click-effect-buttons" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/click-effect-buttons.json
+```
+
+## Animation
+
+- Effects play on **pointer up**, centred on the pointer (keyboard clicks play from the centre). Each click gets its own effect.
+- Defaults: ring, crosshair, burst and shockwave 400 ms; ripple, sparkles and float 700 ms; confetti 900 ms. Set `duration`, `effectSize` and `color`.
+- **ClickEffect** renders into a fixed layer above the page that never catches the pointer, so clicks still reach what is underneath. Give it a `scope` ref, wrap children, or use `scope="page"`.
+- **ParticleBurst** fires from `side` (top, bottom, left, right, centre) with `count`, `radius`, `spread` and a 50 ms `stagger`; changing `trigger` restarts it.
+
+## Reduced motion
+
+No effect plays and jelly does not squash.

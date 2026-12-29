@@ -1,0 +1,8 @@
+{
+  "name": "logo-cloud-beam-hub",
+  "title": "Logo Cloud: Animated Beam Hub",
+  "description": "Logo cloud as a flow: source logos beam into your logo, which beams out to destination logos. Beams pause off-screen and on demand.",
+  "category": "pro",
+  "tags": ["logo cloud", "integrations", "beam", "hub", "pro"],
+  "dependencies": ["motion"]
+}

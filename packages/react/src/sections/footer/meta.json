@@ -1,0 +1,8 @@
+{
+  "name": "footer",
+  "title": "Footer",
+  "description": "Site footer with 4 columns or a minimal row, newsletter sign-up, socials and a language switcher.",
+  "category": "sections",
+  "tags": ["section","footer","newsletter","navigation"],
+  "dependencies": ["motion"]
+}

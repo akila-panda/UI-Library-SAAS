@@ -1,0 +1,48 @@
+---
+title: Integrations Directory
+description: Searchable, filterable grid of integration cards with connect and disconnect.
+---
+
+<ComponentPreview name="integrations-directory" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/integrations-directory.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| integrations | \{ id, name, description, category, icon?, href?, badge? \}[] | — |
+| categories | string[] | order of first use |
+| connectedIds / defaultConnectedIds | string[] | [] |
+| onConnectedChange | (ids, change) => void | — (hides the buttons) |
+| defaultQuery / defaultCategory | string | "" / all |
+| title / description | ReactNode | — |
+| labels | Partial&lt;IntegrationsLabels> | English |
+| className | string | — |
+
+## Examples
+
+```tsx
+import { IntegrationsDirectory } from "@/components/pro/integrations-directory";
+
+const [ids, setIds] = useState(["relay"]);
+
+<IntegrationsDirectory
+  title="Integrations"
+  integrations={integrations}
+  connectedIds={ids}
+  onConnectedChange={setIds}
+/>
+```
+
+## Accessibility
+
+A labelled search field. Category filters are buttons with `aria-pressed`. The result count is announced politely. Buttons read "Connect &lt;name>" / "Disconnect &lt;name>" and the connected state is also visible text. The empty state has a "Clear filters" button that returns focus to the search field.
+
+## Reduced motion
+
+Cards fade in and out without travel and the remaining cards do not slide when you filter.

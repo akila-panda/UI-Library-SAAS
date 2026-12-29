@@ -1,0 +1,8 @@
+{
+  "name": "bento-showcase",
+  "title": "Bento Product Showcase",
+  "description": "Section header and a bento grid of product tiles in five sizes, with a pointer spotlight and optional tile links.",
+  "category": "pro/premium",
+  "tags": ["pro", "premium", "section", "bento-showcase"],
+  "dependencies": ["motion"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "animated-button",
+  "title": "Animated Button",
+  "description": "The core button: twenty skins, loading → success / error states, async actions, hold to confirm, ripple and burst click effects, and icons.",
+  "category": "buttons",
+  "tags": ["button", "states", "loading", "hold to confirm", "ripple"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

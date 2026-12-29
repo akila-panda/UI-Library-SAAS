@@ -1,0 +1,50 @@
+---
+title: Product tour
+description: "Guided in-app tour: a spotlight that glides between elements with a step card, progress and keyboard control."
+---
+
+<ComponentPreview name="product-tour" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/product-tour.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| steps | \{ id, target?, title, content, side?, padding? \}[] | — |
+| open / defaultOpen / onOpenChange | boolean | false |
+| step / defaultStep / onStepChange | number (0-based) | 0 |
+| onComplete | () => void | — |
+| onSkip | (step) => void | — |
+| labels | \{ next, back, skip, done, progress \} | English |
+| blockTarget | boolean | true |
+| spotlightRadius | number (px) | 12 |
+
+## Examples
+
+```tsx
+const [open, setOpen] = useState(false);
+<button onClick={() => setOpen(true)}>Start tour</button>
+<ProductTour open={open} onOpenChange={setOpen} steps={[
+  { id: "a", title: "Welcome", content: "A quick look around." },
+  { id: "b", target: "[data-tour=search]", title: "Search", content: "Press / to search.", side: "bottom" },
+]} onComplete={() => api.markTourSeen()} />
+```
+
+`target` is a CSS selector, an element or a getter. A step without a target is a centred card. `start` / `end` sides follow text direction.
+
+## Components used
+
+Spotlight, step card and progress dots are built in, so the block installs on its own.
+
+## Accessibility
+
+The card is a labelled `role="dialog"` with a focus trap; focus moves into it on every step and returns to the opener on close. "Step n of m" is announced politely. Esc skips; ← / → change steps (swapped in RTL). The highlighted element is not clickable while the tour runs (`blockTarget`).
+
+## Reduced motion
+
+The spotlight and card jump to the next step; only a short opacity fade remains.

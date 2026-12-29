@@ -1,0 +1,54 @@
+---
+title: "Testimonials E: Social-post wall"
+description: Masonry wall of social-post testimonials with source filters, engagement counts and Show more.
+---
+
+<ComponentPreview name="social-post-wall" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/social-post-wall.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| posts | `SocialPost[]` | — |
+| title / description | ReactNode | — |
+| columns | 1 \| 2 \| 3 \| 4 | 3 |
+| filterable | boolean | true |
+| allLabel | string | "All" |
+| initialCount | number | 9 |
+| step | number | initialCount |
+| locale | string (BCP 47) | browser |
+| metricLabels | `{ likes, replies, shares }` | English |
+| as | "h1"–"h4" | "h2" |
+| className | string | — |
+
+`SocialPost`: `{ id, author: { name, handle, avatar?, verified? }, content, source?, date?, href?, image?, media?, likes?, replies?, shares? }`. `source` is plain text (a network or channel name) and drives the filter. `date` accepts a Date, an ISO string, or any display string.
+
+## Examples
+
+```tsx
+<SocialPostWall
+  title="Loved by teams who ship"
+  posts={posts}
+  columns={3}
+  initialCount={9}
+  locale="de-DE"
+/>
+```
+
+## Accessibility
+
+Each post is an `<article>` named by its author. Filters are toggle buttons (`aria-pressed`). A polite status line reports how many posts are shown. Counts have screen-reader labels, the date is a `<time>` and links to the original post when `href` is set. After "Show more", focus moves to the first new post.
+
+## Reduced motion
+
+Cards fade in without rising and do not lift on hover.
+
+## RTL
+
+Columns, spacing and the filter row follow the page direction.

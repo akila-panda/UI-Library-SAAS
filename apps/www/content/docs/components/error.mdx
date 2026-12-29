@@ -1,0 +1,44 @@
+---
+title: 404 / Error
+description: 404 and 500 pages with a dotted background, gradient status code and clear actions.
+---
+
+<ComponentPreview name="error" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/error.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "404" \| "500" | "404" |
+| code | string | variant |
+| title / description | ReactNode | per variant |
+| primaryAction / secondaryAction | \{ label, href?, onClick? \} | — |
+| digest | string | — |
+| children | ReactNode | — |
+
+## Examples
+
+```tsx
+<ErrorPage primaryAction={{ label: "Back to home", href: "/" }} />
+<ErrorPage variant="500" digest={error.digest} primaryAction={{ label: "Try again", onClick: reset }} />
+```
+
+Works as the content of Next.js `not-found.tsx` and `error.tsx` (add `"use client"` there).
+
+## Components used
+
+Dot background and gradient status code are built in.
+
+## Accessibility
+
+The code is `aria-hidden` and read as “Error 404”; the page title is the `<h1>`; actions are real links / buttons.
+
+## Reduced motion
+
+Digits and text fade in without movement; the pointer glow is removed.

@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern · Find where personal data hides, then get PDPA-ready</title>
+<meta name="description" content="Lantern finds every place your organisation keeps personal data, writes your Sri Lanka PDPA register from it, and gets you ready in a fixed-price four-week sprint.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Rethink+Sans:ital,wght@0,400..700;1,400&family=Victor+Mono:wght@500;600&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* A clinic owner in Kandy after closing, lights off, wondering where patient data actually sits before the new law bites. */
+  --background: oklch(0.145 0.03 292);
+  --dark-2: oklch(0.18 0.035 292);
+  --foreground: oklch(0.95 0.015 300);
+  --muted-foreground: oklch(0.78 0.035 300);
+  --primary: oklch(0.76 0.2 350);
+  --primary-foreground: oklch(0.18 0.05 350);
+  --uv: oklch(0.55 0.22 295);
+  --card: oklch(0.2 0.035 292);
+  --border: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.8 0.18 350);
+  --day: oklch(0.97 0.008 300);
+  --day-ink: oklch(0.24 0.03 290);
+  --display: 'Sora', system-ui, sans-serif;
+  --body: 'Rethink Sans', 'Noto Sans Sinhala', 'Noto Sans Tamil', system-ui, sans-serif;
+  --mono: 'Victor Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --z-panel: 5; --z-nav: 30;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 18px/1.6 var(--body); overflow-x: clip; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 700; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2.5px solid var(--ring); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(18px, 3.4vw, 48px); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 12px; border: 0; font-weight: 650; font-size: 16.5px; text-decoration: none; cursor: pointer; transition: transform 0.25s var(--ease), background-color 0.2s; }
+.btn.pink { background: var(--primary); color: var(--primary-foreground); }
+.btn.pink:hover { transform: translateY(-1px); background: oklch(0.8 0.19 350); }
+.btn.ghost { box-shadow: inset 0 0 0 1.5px oklch(1 0 0 / 0.3); }
+.btn.ghost:hover { background: oklch(1 0 0 / 0.06); }
+.btn.sm { min-height: 40px; padding: 0 15px; font-size: 15px; }
+
+/* Top bar */
+.top { position: absolute; top: 0; left: 0; right: 0; z-index: var(--z-nav); }
+.top .wrap { max-width: none; display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 700 19px/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+.logo svg { width: 26px; height: 26px; }
+
+/* Light switch panel: navigation */
+.switches { position: fixed; right: clamp(12px, 2vw, 24px); bottom: clamp(16px, 3vh, 28px); z-index: var(--z-nav); padding: 10px; border-radius: 14px; background: oklch(0.93 0.01 300); color: var(--day-ink); box-shadow: 0 16px 34px -12px oklch(0 0 0 / 0.7), inset 0 1px 0 white; }
+.switches ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.switches a { display: grid; grid-template-columns: 24px auto; gap: 10px; align-items: center; padding: 4px 8px 4px 4px; border-radius: 8px; font: 600 13px/1 var(--mono); text-decoration: none; }
+.switches a:hover { background: oklch(0.24 0.03 290 / 0.06); }
+.rocker { position: relative; width: 24px; height: 34px; border-radius: 5px; background: oklch(0.84 0.012 300); box-shadow: inset 0 0 0 1px oklch(0.24 0.03 290 / 0.2); }
+.rocker::after { content: ""; position: absolute; left: 4px; right: 4px; top: 4px; height: 13px; border-radius: 3px; background: oklch(0.99 0.004 300); box-shadow: 0 2px 0 oklch(0.7 0.012 300); transition: transform 0.25s var(--ease); }
+.switches a.on .rocker::after { transform: translateY(13px); box-shadow: 0 -2px 0 oklch(0.7 0.012 300); }
+.switches a.on .rocker { background: var(--primary); }
+.switches a[aria-current="true"] { color: oklch(0.45 0.2 350); }
+.switches .count { margin-top: 8px; padding: 6px 8px 2px; border-top: 1px solid oklch(0.24 0.03 290 / 0.12); font: 600 12px/1.3 var(--mono); }
+
+/* HERO: the dark office */
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; padding-top: 72px; overflow: hidden; }
+.hero > .wrap { width: 100%; }
+.hero-head { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: end; gap: 24px 48px; flex-wrap: wrap; padding-top: clamp(16px, 3vh, 36px); pointer-events: none; }
+.hero-head > * { pointer-events: auto; }
+.hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.7rem); max-width: 14ch; }
+.hero h1 em { font-style: normal; color: var(--primary); text-shadow: 0 0 28px oklch(0.76 0.2 350 / 0.6); }
+.hero-head p { margin: 0 0 18px; max-width: 38ch; font-size: clamp(17px, 1.3vw, 19px); color: var(--muted-foreground); }
+.doors { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.scene { position: relative; border-radius: 20px; overflow: hidden; margin-top: clamp(10px, 2vh, 24px); aspect-ratio: 16 / 9; max-height: calc(100svh - 230px); width: 100%; cursor: none; touch-action: none; }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene .base { filter: brightness(0.11) saturate(0.3); transition: filter 1.6s var(--ease); }
+.scene .torch { -webkit-mask-image: radial-gradient(circle var(--r, 170px) at var(--mx, 50%) var(--my, 50%), #000 0 55%, transparent 100%); mask-image: radial-gradient(circle var(--r, 170px) at var(--mx, 50%) var(--my, 50%), #000 0 55%, transparent 100%); transition: opacity 0.8s; }
+.scene .ring { position: absolute; left: var(--mx, 50%); top: var(--my, 50%); width: calc(var(--r, 170px) * 1.3); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 0 1px oklch(0.7 0.2 295 / 0.35), 0 0 80px 10px oklch(0.55 0.22 295 / 0.25); transition: opacity 0.6s; }
+.scene.lit .base { filter: none; }
+.scene.lit .torch, .scene.lit .ring { opacity: 0; }
+.scene.lit { cursor: default; }
+.hot { cursor: pointer; outline: none; }
+.hot .halo { fill: none; stroke: var(--primary); stroke-width: 3; opacity: 0; transition: opacity 0.3s; }
+.hot.near .halo, .hot:focus-visible .halo { opacity: 0.9; }
+.hot.found .halo { opacity: 0.9; stroke-dasharray: 8 6; }
+.tagL { opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.hot.found + .tagL, .tagL.on { opacity: 1; }
+.hint { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); z-index: 2; padding: 8px 14px; border-radius: 999px; background: oklch(0.1 0.02 292 / 0.75); font: 600 13px/1.2 var(--mono); color: var(--muted-foreground); pointer-events: none; white-space: nowrap; transition: opacity 0.4s; }
+.panel { position: absolute; right: calc(clamp(18px, 3.4vw, 48px) + 20px); top: 40px; z-index: var(--z-panel); width: min(340px, 42%); padding: 18px 20px; border-radius: 16px; background: oklch(0.12 0.03 292 / 0.9); box-shadow: inset 0 0 0 1px oklch(0.76 0.2 350 / 0.4), 0 20px 40px -20px oklch(0 0 0 / 0.8); animation: rise 0.45s var(--ease) both; }
+.panel[hidden] { display: none; }
+.panel .k { font: 600 12.5px/1.3 var(--mono); color: var(--primary); }
+.panel h3 { margin: 6px 0 8px; font-size: 21px; letter-spacing: -0.02em; }
+.panel p { margin: 0 0 8px; font-size: 15px; color: var(--muted-foreground); }
+.panel p b { color: var(--foreground); font-weight: 650; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.done { position: absolute; inset: auto 0 22px 0; z-index: var(--z-panel); display: flex; justify-content: center; }
+.done[hidden] { display: none; }
+.done div { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 12px 14px 12px 20px; border-radius: 16px; background: var(--day); color: var(--day-ink); box-shadow: 0 20px 40px -16px oklch(0 0 0 / 0.6); animation: rise 0.5s var(--ease) both; font-weight: 600; }
+.chips { display: none; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chips button { border: 0; padding: 9px 12px; border-radius: 999px; background: oklch(1 0 0 / 0.07); font-size: 14.5px; font-weight: 600; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: oklch(0.76 0.2 350 / 0.18); color: var(--primary); }
+.skip { position: absolute; left: calc(clamp(18px, 3.4vw, 48px) + 20px); bottom: 18px; z-index: 2; border: 0; background: none; font: 600 13px/1.2 var(--mono); color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Sections */
+.sec { padding: clamp(96px, 11vw, 150px) 0; }
+.sec h2 { font-size: clamp(2.1rem, 4.4vw, 3.8rem); max-width: 17ch; }
+.lede { margin: 20px 0 0; font-size: clamp(17px, 1.35vw, 19.5px); color: var(--muted-foreground); max-width: 58ch; }
+
+/* Register built from what you found */
+.reg { margin-top: 44px; overflow-x: auto; }
+.reg table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 15.5px; }
+.reg th { text-align: left; font: 600 12.5px/1.3 var(--mono); color: var(--muted-foreground); padding: 10px 12px; border-bottom: 1px solid oklch(1 0 0 / 0.3); }
+.reg td { padding: 14px 12px; border-bottom: 1px solid var(--border); vertical-align: top; transition: filter 0.6s, opacity 0.6s; }
+.reg td:first-child { font-weight: 650; }
+.reg tr.dark td { filter: blur(5px); opacity: 0.35; user-select: none; }
+.reg tr.dark td:first-child { filter: none; opacity: 0.6; font-weight: 500; }
+.reg .flag { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: oklch(0.76 0.2 350 / 0.16); color: var(--primary); font: 600 11.5px/1.4 var(--mono); }
+.reg-foot { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; font: 600 13.5px/1.4 var(--mono); color: var(--muted-foreground); }
+.reg-foot b { color: var(--primary); }
+
+/* Notices: a lit sign */
+.notices { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 28px clamp(24px, 4vw, 64px); align-items: start; }
+.lang { display: inline-flex; padding: 4px; border-radius: 999px; background: oklch(1 0 0 / 0.07); }
+.lang button { border: 0; background: none; padding: 8px 15px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--muted-foreground); cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.sign { margin-top: 14px; padding: 26px 28px; border-radius: 18px; background: var(--day); color: var(--day-ink); box-shadow: 0 0 0 6px oklch(0.93 0.01 95 / 0.08), 0 0 90px oklch(0.96 0.03 95 / 0.18); }
+.sign h3 { font-size: 22px; margin-bottom: 12px; letter-spacing: -0.02em; }
+.sign p { margin: 0 0 10px; font-size: 16.5px; }
+.sign[lang="si"] p, .sign[lang="ta"] p { font-size: 16px; line-height: 1.75; }
+.sign:not([lang="en"]) h3, .sign:not([lang="en"]) .ft { font-family: var(--body); }
+.sign .ft { margin-top: 12px; padding-top: 10px; border-top: 1px solid oklch(0.24 0.03 290 / 0.15); font: 500 13px/1.4 var(--mono); color: oklch(0.42 0.04 290); }
+.from { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 16px; color: var(--muted-foreground); }
+.from li::before { content: "↳ "; color: var(--primary); font-weight: 700; }
+
+/* Breach drill: the section goes dark, steps light up */
+.drill { transition: background-color 0.8s var(--ease); }
+.drill.out { background: oklch(0.08 0.02 292); }
+.drillbox { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); gap: 24px clamp(24px, 4vw, 64px); }
+.inc { display: grid; gap: 8px; align-content: start; }
+.inc button { padding: 16px 18px; border-radius: 12px; border: 0; background: oklch(1 0 0 / 0.06); text-align: left; font-weight: 650; font-size: 16.5px; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+.inc button::after { content: "⚡"; opacity: 0.4; }
+.inc button[aria-pressed="true"] { background: oklch(0.76 0.2 350 / 0.16); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.inc button[aria-pressed="true"]::after { opacity: 1; }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.steps li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; border-radius: 12px; background: oklch(1 0 0 / 0.03); opacity: 0.25; transition: opacity 0.5s, background-color 0.5s; }
+.steps li.on { opacity: 1; background: oklch(1 0 0 / 0.06); }
+.steps .bulb { width: 26px; height: 26px; border-radius: 50%; background: oklch(0.3 0.03 292); transition: background-color 0.4s, box-shadow 0.4s; }
+.steps li.on .bulb { background: oklch(0.95 0.08 95); box-shadow: 0 0 22px oklch(0.95 0.1 95 / 0.7); }
+.steps b { display: block; font-size: 17px; line-height: 1.3; }
+.steps small { display: block; margin-top: 3px; color: var(--muted-foreground); font-size: 14.5px; }
+.steps time { font: 600 13px/1.4 var(--mono); color: var(--primary); white-space: nowrap; }
+
+/* Sprint: four bulbs */
+.bulbs { margin-top: 52px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--border); }
+.wk { position: relative; padding: 64px 22px 26px 0; }
+.wk + .wk { padding-left: 22px; border-left: 1px solid var(--border); }
+.wk .b { position: absolute; top: -1px; left: 0; width: 34px; height: 46px; }
+.wk + .wk .b { left: 22px; }
+.wk .b::before { content: ""; position: absolute; left: 16px; top: 0; width: 1.5px; height: 14px; background: oklch(1 0 0 / 0.3); }
+.wk .b::after { content: ""; position: absolute; left: 5px; top: 14px; width: 24px; height: 24px; border-radius: 50%; background: oklch(0.3 0.03 292); transition: background-color 0.6s, box-shadow 0.6s; }
+.wk.on .b::after { background: oklch(0.95 0.08 95); box-shadow: 0 0 30px 4px oklch(0.95 0.1 95 / 0.55); }
+.wk h3 { font-size: 21px; letter-spacing: -0.02em; }
+.wk p { margin: 8px 0 0; font-size: 15.5px; color: var(--muted-foreground); }
+.wk span { display: block; margin-top: 12px; font: 600 13px/1.4 var(--mono); color: var(--primary); }
+.fee { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: center; padding: 30px 32px; border-radius: 22px; background: var(--day); color: var(--day-ink); }
+.fee .amt { font: 700 clamp(34px, 4vw, 52px)/1 var(--display); letter-spacing: -0.04em; }
+.fee .amt small { font: 500 16px/1 var(--body); letter-spacing: 0; color: oklch(0.42 0.04 290); }
+.fee p { margin: 10px 0 0; font-size: 16px; max-width: 60ch; }
+.fee .btn.ink { background: var(--day-ink); color: var(--day); }
+.lawyer { margin-top: 18px; font-size: 15px; color: var(--muted-foreground); }
+.lawyer b { color: var(--foreground); }
+.voices { margin-top: 96px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px clamp(28px, 5vw, 80px); }
+.voices figure { margin: 0; }
+.voices .was { margin: 0 0 10px; font: 600 13px/1.4 var(--mono); color: var(--muted-foreground); }
+.voices blockquote { margin: 0; font: 600 clamp(1.2rem, 1.8vw, 1.5rem)/1.35 var(--display); letter-spacing: -0.02em; }
+.voices figcaption { margin-top: 12px; font-size: 15.5px; color: var(--muted-foreground); }
+.voices figcaption b { color: var(--foreground); }
+.faq { margin-top: 96px; display: grid; grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); gap: 16px clamp(28px, 5vw, 80px); }
+.faq h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+.faq details { border-bottom: 1px solid var(--border); }
+.faq summary { list-style: none; display: flex; justify-content: space-between; gap: 18px; padding: 18px 0; font-weight: 650; font-size: 18px; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 600 22px/0.9 var(--mono); color: var(--primary); transition: transform 0.35s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { margin: 0 0 18px; color: var(--muted-foreground); max-width: 62ch; }
+
+/* Footer: all lights on */
+.foot { background: var(--day); color: var(--day-ink); padding: 110px 0 40px; position: relative; }
+.foot::before { content: ""; position: absolute; left: 50%; top: 0; width: 2px; height: 60px; background: oklch(0.24 0.03 290 / 0.4); }
+.foot::after { content: ""; position: absolute; left: 50%; top: 56px; width: 34px; height: 34px; margin-left: -16px; border-radius: 50%; background: oklch(0.97 0.09 95); box-shadow: 0 0 60px 20px oklch(0.96 0.12 95 / 0.6); }
+.foot .wrap { text-align: center; }
+.foot h2 { margin: 40px auto 0; font-size: clamp(2.2rem, 5vw, 4.2rem); max-width: 15ch; }
+.foot p { margin: 18px auto 24px; max-width: 46ch; font-size: 18px; }
+.foot form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; max-width: 520px; margin: 0 auto; }
+.foot input { flex: 1 1 240px; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1.5px solid oklch(0.24 0.03 290 / 0.3); background: white; font-size: 16px; color: var(--day-ink); }
+.foot input::placeholder { color: oklch(0.46 0.03 290); }
+.foot .btn.ink { background: var(--day-ink); color: var(--day); }
+.foot .msg { min-height: 1.5em; margin: 12px 0 0; font: 600 14px/1.4 var(--mono); }
+.foot .msg.err { color: oklch(0.5 0.2 25); } .foot .msg.ok { color: oklch(0.4 0.12 160); }
+.foot .base { margin-top: 90px; padding-top: 20px; border-top: 1px solid oklch(0.24 0.03 290 / 0.15); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 30px; font-size: 15px; text-align: left; }
+.foot .base nav { display: flex; gap: 8px 22px; flex-wrap: wrap; }
+.foot .base a { text-decoration: none; } .foot .base a:hover { text-decoration: underline; }
+
+@media (max-width: 1000px) {
+  .notices, .drillbox, .voices, .faq { grid-template-columns: minmax(0, 1fr); }
+  .bulbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wk:nth-child(3) { padding-left: 0; border-left: 0; } .wk:nth-child(3) .b { left: 0; }
+  .fee { grid-template-columns: minmax(0, 1fr); }
+  .switches a span:not(.rocker) { display: none; }
+  .switches a { grid-template-columns: 24px; padding: 3px; }
+  .switches .count { font-size: 11px; text-align: center; padding: 6px 0 0; }
+}
+@media (max-width: 760px) {
+  .scene { aspect-ratio: 16 / 9; max-height: none; cursor: default; --r: 80px; border-radius: 14px; }
+  .panel { position: relative; inset: auto; width: auto; margin: 12px 0 0; }
+  .skip { position: static; display: block; margin: 12px auto 0; }
+  .done { position: relative; inset: auto; margin-top: 12px; }
+  .bulbs { grid-template-columns: minmax(0, 1fr); }
+  .wk, .wk + .wk { padding-left: 0; border-left: 0; border-top: 1px solid var(--border); }
+  .wk .b, .wk + .wk .b { left: 0; }
+  .switches { bottom: auto; top: 12px; padding: 6px 8px; }
+  .chips { display: flex; }
+  .hint { position: static; transform: none; display: block; width: max-content; max-width: 100%; margin: 10px auto 0; white-space: normal; text-align: center; }
+  .switches ol { grid-auto-flow: column; gap: 2px; }
+  .switches .count { display: none; }
+  .rocker { width: 20px; height: 28px; }
+  .rocker::after { height: 10px; left: 3px; right: 3px; top: 3px; }
+  .switches a.on .rocker::after { transform: translateY(12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Lantern, home"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M9 4h8M10 4v3h6V4" stroke="oklch(0.95 0.015 300)" stroke-width="1.6" fill="none"/><rect x="7" y="7" width="12" height="15" rx="4" fill="none" stroke="oklch(0.95 0.015 300)" stroke-width="1.6"/><circle cx="13" cy="14.5" r="3.4" fill="oklch(0.76 0.2 350)"/></svg>Lantern</a>
+    <a class="btn ghost sm" href="#sprint">Book a sprint</a>
+  </div>
+</header>
+
+<nav class="switches" aria-label="Sections" data-ui="NavigationMenu|navigation-menu">
+  <ol>
+    <li><a href="#top" data-s="top"><span class="rocker" aria-hidden="true"></span><span>Office</span></a></li>
+    <li><a href="#register" data-s="register"><span class="rocker" aria-hidden="true"></span><span>Register</span></a></li>
+    <li><a href="#notices" data-s="notices"><span class="rocker" aria-hidden="true"></span><span>Notices</span></a></li>
+    <li><a href="#breach" data-s="breach"><span class="rocker" aria-hidden="true"></span><span>Breach</span></a></li>
+    <li><a href="#sprint" data-s="sprint"><span class="rocker" aria-hidden="true"></span><span>Sprint</span></a></li>
+  </ol>
+  <div class="count" id="navCount">0 / 6 found</div>
+</nav>
+
+<main>
+  <section class="hero" id="top" aria-labelledby="h1">
+    <div class="wrap hero-head">
+      <h1 id="h1">Personal data hides in the dark. <em>Bring a torch.</em></h1>
+      <div>
+        <p>Sri Lanka's data protection law asks you to know where every piece of personal data sits. Lantern finds it with you, writes your register, and gets you ready in four weeks.</p>
+        <div class="doors"><a class="btn pink" href="#sprint" data-ui="Button|button">Four-week sprint, LKR 450,000</a><a class="btn ghost" href="#register">See the register</a></div>
+      </div>
+    </div>
+
+    <div class="wrap" style="position:relative">
+      <div class="scene" id="scene" aria-label="A dark clinic office. Search it with the torch to find six places where personal data is kept.">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true" style="position:absolute;width:0;height:0">
+          <defs>
+            <symbol id="room" viewBox="0 0 1600 900">
+              <rect width="1600" height="640" fill="oklch(0.84 0.03 250)"/>
+              <rect y="300" width="1600" height="340" fill="oklch(0.8 0.035 250)"/>
+              <rect y="626" width="1600" height="16" fill="oklch(0.6 0.03 250)"/>
+              <rect y="640" width="1600" height="260" fill="oklch(0.56 0.06 60)"/>
+              <g stroke="oklch(0.48 0.05 60)" stroke-width="2"><line x1="0" y1="700" x2="1600" y2="700"/><line x1="0" y1="780" x2="1600" y2="780"/><line x1="0" y1="860" x2="1600" y2="860"/></g>
+              <rect x="640" y="110" width="330" height="260" rx="6" fill="oklch(0.95 0.01 250)"/>
+              <rect x="656" y="126" width="298" height="228" fill="oklch(0.28 0.06 265)"/>
+              <circle cx="890" cy="180" r="26" fill="oklch(0.95 0.03 95)"/>
+              <g fill="white"><circle cx="700" cy="160" r="2"/><circle cx="760" cy="230" r="1.6"/><circle cx="830" cy="150" r="1.8"/><circle cx="720" cy="300" r="1.5"/></g>
+              <rect x="802" y="126" width="6" height="228" fill="oklch(0.95 0.01 250)"/><rect x="656" y="236" width="298" height="6" fill="oklch(0.95 0.01 250)"/>
+              <rect x="1330" y="190" width="180" height="450" fill="oklch(0.58 0.07 55)"/><rect x="1346" y="206" width="148" height="190" fill="oklch(0.62 0.07 55)"/><rect x="1346" y="416" width="148" height="206" fill="oklch(0.62 0.07 55)"/><circle cx="1484" cy="420" r="8" fill="oklch(0.8 0.1 85)"/>
+              <circle cx="1180" cy="150" r="38" fill="white" stroke="oklch(0.4 0.02 260)" stroke-width="5"/><path d="M1180 150 V126 M1180 150 L1196 160" stroke="oklch(0.3 0.02 260)" stroke-width="4" stroke-linecap="round"/>
+              <line x1="800" y1="0" x2="800" y2="34" stroke="oklch(0.3 0.02 260)" stroke-width="3"/><path d="M750 70 Q800 20 850 70 Z" fill="oklch(0.4 0.03 280)"/>
+              <rect x="120" y="296" width="190" height="344" rx="6" fill="oklch(0.62 0.02 250)"/>
+              <g fill="oklch(0.7 0.02 250)" stroke="oklch(0.5 0.02 250)" stroke-width="2"><rect x="134" y="310" width="162" height="72" rx="3"/><rect x="134" y="392" width="162" height="72" rx="3"/><rect x="134" y="474" width="162" height="72" rx="3"/><rect x="134" y="556" width="162" height="72" rx="3"/></g>
+              <g fill="oklch(0.4 0.02 250)"><rect x="196" y="350" width="40" height="8" rx="4"/><rect x="196" y="432" width="40" height="8" rx="4"/><rect x="196" y="514" width="40" height="8" rx="4"/><rect x="196" y="596" width="40" height="8" rx="4"/></g>
+              <g fill="white"><rect x="186" y="320" width="60" height="18"/><rect x="186" y="402" width="60" height="18"/><rect x="186" y="484" width="60" height="18"/><rect x="186" y="566" width="60" height="18"/></g>
+              <rect x="360" y="560" width="60" height="70" rx="6" fill="oklch(0.55 0.1 40)"/><g fill="oklch(0.55 0.13 150)"><ellipse cx="370" cy="530" rx="22" ry="40" transform="rotate(-20 370 530)"/><ellipse cx="410" cy="520" rx="22" ry="46" transform="rotate(18 410 520)"/><ellipse cx="390" cy="500" rx="18" ry="50"/></g>
+              <rect x="460" y="455" width="680" height="22" rx="4" fill="oklch(0.42 0.05 50)"/>
+              <rect x="480" y="477" width="640" height="200" fill="oklch(0.52 0.06 52)"/>
+              <rect x="480" y="560" width="640" height="10" fill="oklch(0.46 0.05 52)"/>
+              <rect x="560" y="320" width="180" height="120" rx="8" fill="oklch(0.25 0.02 260)"/><rect x="572" y="332" width="156" height="94" fill="oklch(0.7 0.06 230)"/><rect x="636" y="440" width="28" height="16" fill="oklch(0.3 0.02 260)"/>
+              <g fill="oklch(0.55 0.06 230)"><rect x="582" y="344" width="110" height="7"/><rect x="582" y="360" width="130" height="7"/><rect x="582" y="376" width="96" height="7"/><rect x="582" y="392" width="120" height="7"/><rect x="582" y="408" width="80" height="7"/></g>
+              <g transform="rotate(-12 818 438)"><rect x="800" y="408" width="36" height="62" rx="7" fill="oklch(0.22 0.02 260)"/><rect x="804" y="414" width="28" height="48" rx="3" fill="oklch(0.55 0.09 160)"/></g>
+              <path d="M890 452 L960 440 L1030 452 L1030 456 L890 456 Z" fill="oklch(0.95 0.01 90)" stroke="oklch(0.6 0.02 90)" stroke-width="2"/><line x1="960" y1="440" x2="960" y2="456" stroke="oklch(0.6 0.02 90)" stroke-width="2"/>
+              <rect x="1170" y="540" width="140" height="12" rx="3" fill="oklch(0.42 0.05 50)"/><rect x="1180" y="552" width="10" height="88" fill="oklch(0.42 0.05 50)"/><rect x="1290" y="552" width="10" height="88" fill="oklch(0.42 0.05 50)"/>
+              <path d="M1186 540 L1294 540 L1286 532 L1194 532 Z" fill="oklch(0.6 0.01 260)"/><path d="M1198 532 L1282 532 L1272 470 L1208 470 Z" fill="oklch(0.3 0.02 260)"/><path d="M1204 526 L1276 526 L1268 476 L1212 476 Z" fill="oklch(0.6 0.07 250)"/>
+              <rect x="1440" y="40" width="10" height="44" fill="oklch(0.45 0.01 260)"/><g transform="rotate(18 1445 84)"><rect x="1400" y="78" width="90" height="38" rx="8" fill="oklch(0.92 0.005 260)"/><circle cx="1408" cy="97" r="12" fill="oklch(0.2 0.02 260)"/><circle cx="1408" cy="97" r="5" fill="oklch(0.5 0.1 250)"/></g>
+            </symbol>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+        </svg>
+
+        <svg class="base" viewBox="0 0 1600 900" aria-hidden="true"><use href="#room"/></svg>
+
+        <svg class="torch" viewBox="0 0 1600 900" aria-hidden="true">
+          <use href="#room"/>
+          <rect width="1600" height="900" fill="oklch(0.45 0.22 295)" opacity="0.38"/>
+          <g fill="oklch(0.82 0.2 350)" font-family="Victor Mono" font-weight="600" filter="url(#glow)">
+            <text x="190" y="334" font-size="13">NIC · DX</text><text x="190" y="416" font-size="13">PATIENTS</text><text x="190" y="498" font-size="13">LAB 2014</text><text x="190" y="580" font-size="13">HISTORY</text>
+            <g font-size="11"><text x="584" y="352">NAME · PHONE</text><text x="584" y="370">VISIT REASON</text><text x="584" y="388">NIC 8823…V</text></g>
+            <text x="790" y="400" font-size="12">LAB PHOTO</text>
+            <g font-size="10"><text x="896" y="434">NIC · PHONE</text></g>
+            <text x="1206" y="462" font-size="12">BANK · EPF</text>
+            <text x="1370" y="140" font-size="12">90 DAYS VIDEO</text>
+            <g opacity="0.75"><ellipse cx="226" cy="356" rx="9" ry="12"/><ellipse cx="660" cy="452" rx="8" ry="11"/><ellipse cx="830" cy="470" rx="7" ry="10"/><ellipse cx="1000" cy="462" rx="8" ry="10"/><ellipse cx="1250" cy="534" rx="8" ry="10"/></g>
+          </g>
+        </svg>
+
+        <svg viewBox="0 0 1600 900" id="hotsSvg" style="z-index:2">
+          <g class="hot" tabindex="0" role="button" data-i="0" aria-label="Filing cabinet"><rect x="110" y="286" width="210" height="364" fill="transparent"/><rect class="halo" x="104" y="280" width="222" height="376" rx="12"/></g>
+          <g class="tagL" font-family="Victor Mono" font-size="20" font-weight="600"><rect x="110" y="248" width="170" height="30" rx="8" fill="oklch(0.76 0.2 350)"/><text x="122" y="269" fill="oklch(0.18 0.05 350)">Patient files</text></g>
+          <g class="hot" tabindex="0" role="button" data-i="1" aria-label="Reception computer"><rect x="550" y="310" width="200" height="150" fill="transparent"/><rect class="halo" x="544" y="304" width="212" height="162" rx="12"/></g>
+          <g class="tagL" font-family="Victor Mono" font-size="20" font-weight="600"><rect x="544" y="270" width="200" height="30" rx="8" fill="oklch(0.76 0.2 350)"/><text x="556" y="291" fill="oklch(0.18 0.05 350)">Appointments.xlsx</text></g>
+          <g class="hot" tabindex="0" role="button" data-i="2" aria-label="Staff phone"><rect x="784" y="396" width="70" height="88" fill="transparent"/><rect class="halo" x="778" y="390" width="82" height="100" rx="12"/></g>
+          <g class="tagL" font-family="Victor Mono" font-size="20" font-weight="600"><rect x="740" y="496" width="170" height="30" rx="8" fill="oklch(0.76 0.2 350)"/><text x="752" y="517" fill="oklch(0.18 0.05 350)">WhatsApp group</text></g>
+          <g class="hot" tabindex="0" role="button" data-i="3" aria-label="Visitor log book"><rect x="880" y="420" width="160" height="50" fill="transparent"/><rect class="halo" x="874" y="414" width="172" height="62" rx="12"/></g>
+          <g class="tagL" font-family="Victor Mono" font-size="20" font-weight="600"><rect x="930" y="378" width="140" height="30" rx="8" fill="oklch(0.76 0.2 350)"/><text x="942" y="399" fill="oklch(0.18 0.05 350)">Visitor log</text></g>
+          <g class="hot" tabindex="0" role="button" data-i="4" aria-label="Payroll laptop"><rect x="1176" y="460" width="130" height="90" fill="transparent"/><rect class="halo" x="1170" y="454" width="142" height="102" rx="12"/></g>
+          <g class="tagL" font-family="Victor Mono" font-size="20" font-weight="600"><rect x="1160" y="566" width="160" height="30" rx="8" fill="oklch(0.76 0.2 350)"/><text x="1172" y="587" fill="oklch(0.18 0.05 350)">Payroll laptop</text></g>
+          <g class="hot" tabindex="0" role="button" data-i="5" aria-label="CCTV camera"><rect x="1386" y="34" width="120" height="110" fill="transparent"/><rect class="halo" x="1380" y="28" width="132" height="122" rx="12"/></g>
+          <g class="tagL" font-family="Victor Mono" font-size="20" font-weight="600"><rect x="1300" y="158" width="190" height="30" rx="8" fill="oklch(0.76 0.2 350)"/><text x="1312" y="179" fill="oklch(0.18 0.05 350)">Waiting-room CCTV</text></g>
+        </svg>
+
+        <span class="ring" aria-hidden="true"></span>
+      </div>
+      <span class="hint" id="hint">Move your torch over the office · 0 of 6 found</span>
+      <div class="chips" id="chips" role="group" aria-label="Hiding places"></div>
+      <button class="skip" type="button" id="skip">Turn the lights on</button>
+      <div class="panel" id="panel" hidden aria-live="polite" data-ui="Card|card"></div>
+      <div class="done" id="done" hidden><div>All six found. Your register has six lines already. <a class="btn pink sm" href="#register">Open the register</a></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="register" aria-labelledby="h-reg" style="background:var(--dark-2)">
+    <div class="wrap">
+      <h2 id="h-reg">Everything you found, written into your register.</h2>
+      <p class="lede">The law calls it a record of processing. We call it the book that says what you keep, why, and when you delete it. Each line you found above is already here. In the sprint we find the rest with your team.</p>
+      <div class="reg" data-ui="Table|table">
+        <table>
+          <thead><tr><th>Where it hides</th><th>What's kept</th><th>Why</th><th>Legal reason</th><th>Kept for</th><th>Shared with</th></tr></thead>
+          <tbody id="regBody"></tbody>
+        </table>
+      </div>
+      <p class="reg-foot"><span><b id="regN">0</b> of 6 lines found</span><span>A full register usually has 20 to 40 lines</span></p>
+    </div>
+  </section>
+
+  <section class="sec" id="notices" aria-labelledby="h-not">
+    <div class="wrap">
+      <h2 id="h-not">Notices people can actually read, in three languages.</h2>
+      <div class="notices">
+        <div>
+          <p class="lede" style="margin-top:0">Patients have the right to know what you do with their data. Lantern writes the notice from your register, so the two always agree.</p>
+          <ul class="from"><li>“Name, NIC number and medical history” comes from Patient files</li><li>“our partner lab” comes from Shared with</li><li>“30 days” comes from the CCTV line</li></ul>
+        </div>
+        <div>
+          <div class="lang" role="group" aria-label="Notice language" data-ui="ToggleGroup|toggle-group">
+            <button type="button" aria-pressed="true" data-l="en">English</button>
+            <button type="button" aria-pressed="false" data-l="si" lang="si">සිංහල</button>
+            <button type="button" aria-pressed="false" data-l="ta" lang="ta">தமிழ்</button>
+          </div>
+          <article class="sign" id="notice" lang="en" aria-live="polite" data-ui="Card|card"></article>
+          <p class="lede" style="font-size:14.5px;margin-top:12px">Sinhala and Tamil versions are checked by a sworn translator before you use them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec drill" id="breach" aria-labelledby="h-br" style="background:var(--dark-2)">
+    <div class="wrap">
+      <h2 id="h-br">When the lights go out, you already know the steps.</h2>
+      <p class="lede">Pick what happened. The room goes dark and your breach plan lights up one step at a time: what to do, who does it, and by when.</p>
+      <div class="drillbox">
+        <div class="inc" role="group" aria-label="What happened" data-ui="ToggleGroup|toggle-group">
+          <button type="button" aria-pressed="false" data-i="0">The payroll laptop was stolen</button>
+          <button type="button" aria-pressed="false" data-i="1">Lab results went to the wrong patient</button>
+          <button type="button" aria-pressed="false" data-i="2">Files are locked by ransomware</button>
+        </div>
+        <ol class="steps" id="steps" aria-live="polite" data-ui="Timeline|timeline"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="sprint" aria-labelledby="h-sp">
+    <div class="wrap">
+      <h2 id="h-sp">Four weeks. One light comes on each week.</h2>
+      <div class="bulbs" id="bulbs">
+        <div class="wk"><span class="b" aria-hidden="true"></span><h3>Week one: search</h3><p>We visit, walk every room with your team and find where personal data lives: files, sheets, phones, cameras.</p><span>You get the data map</span></div>
+        <div class="wk"><span class="b" aria-hidden="true"></span><h3>Week two: register</h3><p>We write your register line by line. Every gap gets an owner and a date.</p><span>You get 20 to 40 lines</span></div>
+        <div class="wk"><span class="b" aria-hidden="true"></span><h3>Week three: notices</h3><p>Notices in three languages, consent wording, and contract clauses for your suppliers.</p><span>You get notices and clauses</span></div>
+        <div class="wk"><span class="b" aria-hidden="true"></span><h3>Week four: drill</h3><p>Staff training, a breach plan you've practised once, and an inspection pack.</p><span>You get training and the pack</span></div>
+      </div>
+      <div class="fee" data-ui="Card|card">
+        <div>
+          <div class="amt">LKR 450,000 <small>fixed, for up to 150 staff</small></div>
+          <p>Half at the start, half when your data protection officer signs off. After the sprint, Lantern keeps your register current for LKR 25,000 a month.</p>
+        </div>
+        <a class="btn ink" href="#book" data-ui="Button|button">Book a sprint</a>
+      </div>
+      <p class="lawyer"><b>Not legal advice.</b> Templates are reviewed each quarter by Wijeratne &amp; Co., Attorneys-at-Law, Colombo. The Act's duties start in stages; we keep a dated list linked to each gazette notice.</p>
+      <div class="voices">
+        <figure><p class="was">Was worried: “We can't afford a big compliance platform.”</p><blockquote>“We found patient data in places I'd forgotten about, including a WhatsApp group from 2021. Four weeks later it was all in one register.”</blockquote><figcaption><b>Shirani Gunawardena</b>, practice manager, family clinic in Kandy, 38 staff</figcaption></figure>
+        <figure><p class="was">Was worried: “A template from the internet won't hold up.”</p><blockquote>“Our auditor asked for the register and the breach plan. We sent both the same afternoon.”</blockquote><figcaption><b>Rizwan Hameed</b>, operations lead, a BPO in Colombo, 120 staff</figcaption></figure>
+      </div>
+      <div class="faq">
+        <h3>Asked before the sprint</h3>
+        <div data-ui="Accordion|accordion">
+          <details><summary>Does the law apply to a small clinic or business?</summary><p>It applies to most organisations that handle personal data in Sri Lanka, with some duties depending on size and the kind of data. In week one we write down which duties apply to you, with the source for each.</p></details>
+          <details><summary>When do we need to be ready?</summary><p>The duties start in stages and the dates have moved before. Check them with your lawyer before planning around one; we keep a dated list for every customer.</p></details>
+          <details><summary>Do we need a data protection officer?</summary><p>Many organisations do, especially with health data. It can be a staff member we train, or a shared officer from us for LKR 60,000 a month.</p></details>
+          <details><summary>Is our data safe with you?</summary><p>We look at where data is kept, not at the data itself. Anything you share is stored in Sri Lanka and deleted 30 days after the sprint unless you ask us to keep it.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="book" aria-labelledby="h-book">
+  <div class="wrap">
+    <h2 id="h-book">Turn every light on before an inspector does.</h2>
+    <p>Book a 30-minute call. We'll walk through your rooms with you on video and show you the first lines of your register.</p>
+    <form id="bookForm" novalidate data-ui="Form|form">
+      <label for="bEmail" style="position:absolute;left:-9999px">Work email</label>
+      <input id="bEmail" type="email" autocomplete="email" placeholder="you@yourclinic.lk" data-ui="Input|input">
+      <button class="btn ink" type="submit">Book the call</button>
+    </form>
+    <p class="msg" id="bMsg" aria-live="polite"></p>
+    <div class="base"><span>Lantern Data Protection (Pvt) Ltd · Ward Place, Colombo 7</span><nav aria-label="Footer"><a href="#privacy">Our privacy notice</a><a href="#terms">Terms</a><a href="mailto:hello@lantern.example">hello@lantern.example</a></nav></div>
+  </div>
+</footer>
+
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* The six hiding places */
+  const SPOTS = [
+    { k: 'Filing cabinet', h: 'Patient files since 2014', d: 'Names, NIC numbers, diagnoses and lab reports on paper.', r: 'Health data is a special category. Nobody has decided when old files are destroyed.', f: 'Set a retention period, lock the cabinet, list who can open it.', row: ['Patient files', 'Name, NIC, history, lab reports', 'Treatment', 'Medical care', '10 years, then shred', 'Partner lab'], flag: 'special' },
+    { k: 'Reception computer', h: 'Appointments spreadsheet', d: 'Names, phone numbers and reasons for visit, copied to a USB stick every Friday.', r: 'Anyone at the desk can open it. The USB copy has no password.', f: 'Move it into the booking system, remove the USB habit.', row: ['Appointments.xlsx', 'Name, phone, visit reason', 'Bookings', 'Contract', '2 years', 'Nobody'] },
+    { k: 'Staff phone', h: 'The doctors’ WhatsApp group', d: 'Photos of lab results shared between doctors and nurses since 2021.', r: 'Health data on personal phones, never deleted, and two former staff are still in the group.', f: 'Agree an approved channel, remove leavers, delete after use.', row: ['WhatsApp group', 'Photos of lab results', 'Care between staff', 'Medical care', 'Delete after 30 days', 'Staff phones'], flag: 'special' },
+    { k: 'Front desk', h: 'Visitor log book', d: 'Every visitor writes their name, NIC and phone number on an open page.', r: 'The next visitor can read the last forty entries.', f: 'Collect only what you need, cover earlier entries.', row: ['Visitor log', 'Name, NIC, phone', 'Building safety', 'Legitimate interest', '6 months', 'Nobody'] },
+    { k: 'Side table', h: 'Payroll laptop', d: 'Staff bank accounts and EPF numbers, sent monthly to an outside payroll firm.', r: 'There is no written contract saying how the payroll firm protects it.', f: 'Sign a data processing agreement with the payroll firm.', row: ['Payroll laptop', 'Name, bank account, EPF', 'Paying wages', 'Contract and law', '7 years', 'Payroll firm'] },
+    { k: 'Waiting room', h: 'CCTV camera', d: 'Video of everyone in the waiting room, kept for 90 days.', r: 'There is no sign telling patients, and 90 days is longer than you need.', f: 'Put up a notice and delete footage after 30 days.', row: ['Waiting-room CCTV', 'Video', 'Safety', 'Legitimate interest', '30 days', 'Nobody'] }
+  ];
+  const found = new Set();
+  const scene = $('scene'), panel = $('panel'), hint = $('hint'), hots = [...document.querySelectorAll('.hot')];
+  let user = false;
+
+  function setTorch(x, y) { scene.style.setProperty('--mx', x + 'px'); scene.style.setProperty('--my', y + 'px'); hots.forEach(h => { const r = h.getBoundingClientRect(), S = scene.getBoundingClientRect(); const cx = r.left + r.width / 2 - S.left, cy = r.top + r.height / 2 - S.top; h.classList.toggle('near', Math.hypot(cx - x, cy - y) < Math.max(90, r.width * 0.7)); }); }
+  scene.addEventListener('pointermove', e => { user = true; const S = scene.getBoundingClientRect(); setTorch(e.clientX - S.left, e.clientY - S.top); });
+  scene.addEventListener('pointerdown', e => { user = true; const S = scene.getBoundingClientRect(); setTorch(e.clientX - S.left, e.clientY - S.top); });
+  /* Idle sweep until the visitor moves */
+  if (!reduce) { let t = 0; (function idle() { if (user) return; t += 0.012; const S = scene.getBoundingClientRect(); setTorch(S.width * (0.5 + 0.32 * Math.sin(t)), S.height * (0.5 + 0.18 * Math.sin(t * 1.7))); requestAnimationFrame(idle); })(); }
+  else { const S = scene.getBoundingClientRect(); setTorch(S.width * 0.45, S.height * 0.55); }
+
+  $('chips').innerHTML = SPOTS.map((s, i) => `<button type="button" aria-pressed="false" data-i="${i}">${s.k}</button>`).join('');
+  $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) find(+b.dataset.i); });
+  function find(i) {
+    const c = $('chips').children[i]; if (c) c.setAttribute('aria-pressed', 'true');
+    const s = SPOTS[i], h = hots[i];
+    user = true; { const r = h.getBoundingClientRect(), S = scene.getBoundingClientRect(); setTorch(r.left + r.width / 2 - S.left, r.top + r.height / 2 - S.top); }
+    found.add(i); h.classList.add('found');
+    panel.hidden = false; panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = '';
+    panel.innerHTML = `<span class="k">${s.k} · found ${found.size} of 6</span><h3>${s.h}</h3><p>${s.d}</p><p><b>Risk:</b> ${s.r}</p><p><b>Fix:</b> ${s.f}</p>`;
+    const n = `${found.size} of 6 found`;
+    hint.textContent = found.size < 6 ? `Keep searching · ${n}` : 'Every hiding place found';
+    $('navCount').textContent = `${found.size} / 6 found`;
+    renderReg();
+    if (found.size === 6) setTimeout(lightsOn, reduce ? 0 : 900);
+  }
+  function lightsOn() { scene.classList.add('lit'); $('done').hidden = false; hint.style.opacity = 0; $('skip').hidden = true; document.querySelectorAll('.tagL').forEach(t => t.classList.add('on')); }
+  hots.forEach(h => {
+    const i = +h.dataset.i;
+    h.addEventListener('click', () => find(i));
+    h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); find(i); } });
+    h.addEventListener('focus', () => { user = true; const r = h.getBoundingClientRect(), S = scene.getBoundingClientRect(); setTorch(r.left + r.width / 2 - S.left, r.top + r.height / 2 - S.top); });
+  });
+  $('skip').addEventListener('click', () => { SPOTS.forEach((_, i) => { found.add(i); hots[i].classList.add('found'); }); $('navCount').textContent = '6 / 6 found'; panel.hidden = true; [...$('chips').children].forEach(c => c.setAttribute('aria-pressed', 'true')); renderReg(); lightsOn(); });
+
+  /* Register */
+  function renderReg() {
+    $('regBody').innerHTML = SPOTS.map((s, i) => found.has(i)
+      ? `<tr><td>${s.row[0]}${s.flag ? ` <span class="flag">${s.flag}</span>` : ''}</td>${s.row.slice(1).map(c => `<td>${c}</td>`).join('')}</tr>`
+      : `<tr class="dark"><td>Not found yet</td><td>Hidden data</td><td>Unknown</td><td>Unknown</td><td>Unknown</td><td>Unknown</td></tr>`).join('');
+    $('regN').textContent = found.size;
+  }
+  renderReg();
+
+  /* Notices */
+  const NOTICE = {
+    en: { h: 'How we use your information', p: ['We keep your name, NIC number and medical history so we can treat you and follow up.', 'We share test samples and results only with our partner lab. Waiting-room camera footage is deleted after 30 days.', 'You can ask to see or correct your records at the front desk or by email.'], ft: 'Written from register lines: Patient files, CCTV · Kandy Family Clinic' },
+    si: { h: 'ඔබගේ තොරතුරු අප භාවිතා කරන ආකාරය', p: ['ඔබට ප්‍රතිකාර කිරීමට සහ පසු විපරම සඳහා අපි ඔබගේ නම, ජාතික හැඳුනුම්පත් අංකය සහ වෛද්‍ය ඉතිහාසය තබා ගනිමු.', 'පරීක්ෂණ සාම්පල සහ ප්‍රතිඵල අපි බෙදා ගන්නේ අපගේ හවුල්කාර රසායනාගාරය සමඟ පමණි. පොරොත්තු කාමරයේ කැමරා දර්ශන දින 30කින් මකා දමනු ලැබේ.', 'ඔබගේ වාර්තා බැලීමට හෝ නිවැරදි කිරීමට පිළිගැනීමේ කවුළුවෙන් හෝ ඊමේල් මගින් ඉල්ලිය හැක.'], ft: 'ලේඛනයේ පේළි වලින් සකසන ලදී' },
+    ta: { h: 'உங்கள் தகவலை நாங்கள் எவ்வாறு பயன்படுத்துகிறோம்', p: ['உங்களுக்கு சிகிச்சை அளிக்கவும் தொடர்ந்து கவனிக்கவும் உங்கள் பெயர், தேசிய அடையாள அட்டை எண் மற்றும் மருத்துவ வரலாற்றை நாங்கள் வைத்திருக்கிறோம்.', 'பரிசோதனை மாதிரிகள் மற்றும் முடிவுகளை எங்கள் கூட்டாளர் ஆய்வகத்துடன் மட்டுமே பகிர்கிறோம். காத்திருப்பு அறை கேமரா பதிவுகள் 30 நாட்களில் நீக்கப்படும்.', 'உங்கள் பதிவுகளைப் பார்க்க அல்லது திருத்த வரவேற்பு மேசையில் அல்லது மின்னஞ்சல் மூலம் கேட்கலாம்.'], ft: 'பதிவேட்டின் வரிகளிலிருந்து உருவாக்கப்பட்டது' }
+  };
+  const showNotice = l => { const n = NOTICE[l], el = $('notice'); el.lang = l; el.innerHTML = `<h3>${n.h}</h3>${n.p.map(x => `<p>${x}</p>`).join('')}<p class="ft">${n.ft}</p>`; };
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.lang button').forEach(x => x.setAttribute('aria-pressed', x === b)); showNotice(b.dataset.l); }));
+  showNotice('en');
+
+  /* Breach drill */
+  const INC = [
+    [['Write down what was on it and when it went missing', 'Office manager', 'First hour'], ['Change passwords and wipe the laptop remotely', 'IT support', 'Same day'], ['Tell the payroll firm and check the register line', 'Data protection officer', 'Same day'], ['Decide whether the Authority and staff must be told', 'Data protection officer', 'Within your plan']],
+    [['Call the person who received them and ask them to delete it', 'Doctor on duty', 'First hour'], ['Note exactly what was sent, to whom, and how', 'Front desk lead', 'Same day'], ['Tell the patient whose results they were', 'Doctor on duty', 'Same day'], ['Fix the step that caused it and record the change', 'Practice manager', 'This week']],
+    [['Unplug affected computers from the network', 'Anyone who sees it', 'First hour'], ['Call your IT partner. Do not pay', 'Practice manager', 'First hour'], ['Check backups and which register lines were reached', 'IT support', 'Same day'], ['Decide on telling the Authority and patients', 'Data protection officer', 'Within your plan']]
+  ];
+  const drill = $('breach'); let dt = [];
+  document.querySelectorAll('.inc button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.inc button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    dt.forEach(clearTimeout); dt = [];
+    drill.classList.add('out');
+    $('steps').innerHTML = INC[+b.dataset.i].map(([t, w, when]) => `<li><span class="bulb" aria-hidden="true"></span><div><b>${t}</b><small>${w}</small></div><time>${when}</time></li>`).join('');
+    [...$('steps').children].forEach((li, k) => dt.push(setTimeout(() => li.classList.add('on'), reduce ? 0 : 500 + k * 650)));
+    dt.push(setTimeout(() => drill.classList.remove('out'), reduce ? 0 : 500 + 4 * 650 + 400));
+  }));
+  $('steps').innerHTML = INC[0].map(([t, w, when]) => `<li><span class="bulb" aria-hidden="true"></span><div><b>${t}</b><small>${w}</small></div><time>${when}</time></li>`).join('');
+
+  /* Sprint bulbs light as they scroll in; switches follow sections */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { [...e.target.children].forEach((w, k) => setTimeout(() => w.classList.add('on'), reduce ? 0 : k * 450)); io.unobserve(e.target); } }), { threshold: 0.4 });
+  io.observe($('bulbs'));
+  const sw = [...document.querySelectorAll('.switches a')];
+  const onScroll = () => { let c = 0; sw.forEach((a, i) => { if ($(a.dataset.s).getBoundingClientRect().top < innerHeight * 0.45) c = i; }); sw.forEach((a, i) => { a.classList.toggle('on', i <= c); a.setAttribute('aria-current', i === c); }); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  $('bookForm').addEventListener('submit', e => {
+    e.preventDefault(); const v = $('bEmail').value.trim(), m = $('bMsg');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { m.textContent = 'That email looks incomplete. Check it and try again.'; m.className = 'msg err'; $('bEmail').focus(); return; }
+    m.textContent = `Booked. A calendar link is on its way to ${v}.`; m.className = 'msg ok';
+  });
+})();
+</script>
+</body>
+</html>

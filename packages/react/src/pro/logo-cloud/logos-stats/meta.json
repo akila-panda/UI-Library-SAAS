@@ -1,0 +1,16 @@
+{
+  "name": "logo-cloud-logos-stats",
+  "title": "Logo Cloud C: Logos and stats",
+  "description": "Logo grid that goes from greyscale to colour on hover, with a stats strip that counts up when scrolled into view.",
+  "category": "pro",
+  "tags": [
+    "logo-cloud",
+    "logos",
+    "stats",
+    "counter",
+    "pro"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

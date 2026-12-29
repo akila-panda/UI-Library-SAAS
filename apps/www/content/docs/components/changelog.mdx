@@ -1,0 +1,44 @@
+---
+title: Changelog
+description: Release notes as a timeline or cards, with version badges, change-type chips and a type filter.
+---
+
+<ComponentPreview name="changelog" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/changelog.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "timeline" \| "cards" | "timeline" |
+| entries | \{ id, version, date, title, summary?, changes[] \}[] | — |
+| filterable | boolean | true |
+| latestLabel | string \| null | "Latest" |
+| locale | string | browser |
+| allLabel | string | "All" |
+
+## Examples
+
+```tsx
+<Changelog entries={entries} />
+<Changelog variant="cards" entries={entries} locale="de-DE" />
+```
+
+Each version has an anchor (`#v-2.4.0`) for deep links.
+
+## Components used
+
+Timeline rail and version badges are built in. Use the `timeline` item if you want its richer scroll behaviour.
+
+## Accessibility
+
+Filters are toggle buttons (`aria-pressed`); dates use `<time datetime>`; the list is a live region so filtering is announced; version badges are links with visible focus.
+
+## Reduced motion
+
+Entries fade in without sliding; filtering swaps entries with a short fade.

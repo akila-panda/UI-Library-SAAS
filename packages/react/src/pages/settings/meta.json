@@ -1,0 +1,20 @@
+{
+  "name": "settings",
+  "title": "Settings Page",
+  "description": "Settings page with profile, account and notification tabs, in a tab-bar or sidebar layout. Includes avatar, password and delete-account flows.",
+  "category": "pages",
+  "tags": [
+    "settings",
+    "page",
+    "forms",
+    "tabs",
+    "dashboard"
+  ],
+  "dependencies": [
+    "motion",
+    "react-hook-form",
+    "zod",
+    "@hookform/resolvers",
+    "@radix-ui/react-tabs"
+  ]
+}

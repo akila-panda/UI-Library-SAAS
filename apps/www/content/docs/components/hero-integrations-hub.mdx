@@ -1,0 +1,48 @@
+---
+title: "Hero: Integrations Hub"
+description: Hero with your logo in the middle of an integrations ring, linked by Animated Beams.
+---
+
+<ComponentPreview name="hero-integrations-hub" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/hero-integrations-hub.json
+```
+
+Pro block. Components used: Animated Beam, Magnetic Button.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| primaryAction / secondaryAction | \{ label, href?, target?, rel?, onClick? \} | — |
+| hub | \{ center, nodes: \{ name, icon \}[], label? \} | — (required, 2–8 nodes) |
+| reverse | boolean | false |
+| duration | number (s per beam pass) | 3 |
+| gradientStart / gradientStop | string | var(--primary) / var(--ring) |
+| labels | \{ pause, play \} | English |
+| children | ReactNode (slot below the actions) | — |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<HeroIntegrationsHub
+  title="Connect the tools your team already uses"
+  hub={{ center: <Logo />, nodes: [{ name: "Mail", icon: <MailIcon /> }, { name: "Chat", icon: <ChatIcon /> }] }}
+/>
+```
+
+## Accessibility
+
+One `h1`. The integrations are a labelled list; icons are decorative and each name is real text (visible on larger screens, visually hidden on small ones). Beams are decorative. The loop runs for more than 5 s, so a Pause animation button is provided; beams also stop off-screen and in hidden tabs.
+
+## Reduced motion
+
+Beams render as static paths, the Pause button is hidden, nodes and copy fade in (150 ms) with no travel or scale.

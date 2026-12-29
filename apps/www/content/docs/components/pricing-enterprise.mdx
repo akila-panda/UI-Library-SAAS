@@ -1,0 +1,52 @@
+---
+title: "Pricing: Enterprise / Contact Sales"
+description: Enterprise section with benefits, trust badges and a validated contact-sales form with a success state.
+---
+
+<ComponentPreview name="pricing-enterprise" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pricing-enterprise.json
+```
+
+Pro block. Components used: Border Beam.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| features | string[] | — |
+| trust | string[] | — |
+| contact | \{ email?, phone? \} | — |
+| sizes | string[] | ["1–50", "51–200", "201–1,000", "1,000+"] |
+| onSubmit | (values) => void \| Promise&lt;void> | — |
+| submitLabel | string | "Contact sales" |
+| successTitle / successMessage | ReactNode | English |
+| beamProps | BorderBeam props | — |
+| labels | partial label set | English |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<PricingEnterprise
+  title="Built for security reviews"
+  features={["Single sign-on", "Audit log"]}
+  trust={["SOC 2 Type II"]}
+  onSubmit={async (v) => { await api.lead(v); }}
+/>
+```
+
+## Accessibility
+
+Every field has a visible label. Errors set `aria-invalid` and `aria-describedby`, and focus moves to the first invalid field on submit. Server errors use `role="alert"`. The button is disabled with `aria-busy` while sending. On success focus moves to a `role="status"` message. Email and phone are real links.
+
+## Reduced motion
+
+The form-to-success swap is a 150 ms fade with no scale, the Border Beam is a static gradient border, and entrance has no travel.

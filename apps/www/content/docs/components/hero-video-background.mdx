@@ -1,0 +1,49 @@
+---
+title: "Hero: Video Background"
+description: Full-bleed muted looping video behind the hero copy, with a contrast scrim, pause control and off-screen handling.
+---
+
+<ComponentPreview name="hero-video-background" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/hero-video-background.json
+```
+
+Pro block. Components used: Magnetic Button.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| video | \{ src, type?, poster \} | — (required) |
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| primaryAction / secondaryAction | \{ label, href?, target?, rel?, onClick? \} | — |
+| align | "center" \| "start" | "center" |
+| scrim | number (0–1) | 0.6 |
+| respectSaveData | boolean | true |
+| labels | \{ play, pause \} | English |
+| children | ReactNode (slot below the actions) | — |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<HeroVideoBackground
+  title="Software that feels as good as it works"
+  video={{ src: "/media/loop.mp4", type: "video/mp4", poster: "/media/loop.jpg" }}
+  primaryAction={{ label: "Get started", href: "/start" }}
+/>
+```
+
+## Accessibility
+
+One `h1`. The video is decorative (`aria-hidden`, not focusable) and loops for more than 5 s, so a Play / Pause button is always present. It pauses off-screen and when the tab is hidden, and does not autoplay when the browser asks to save data. The scrim keeps text readable; raise `scrim` for busy footage.
+
+## Reduced motion
+
+The video does not autoplay (poster shown); the Play button still works. Entrance becomes a 150 ms fade with no travel.

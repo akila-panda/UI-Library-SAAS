@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pickup · every call answered, every job booked (L4 prototype)</title>
+<meta name="description" content="Pickup answers your business phone, books appointments into your calendar, takes messages and puts urgent calls straight through to you. Set up in 10 minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400..1000;1,800..1000&family=Sometype+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Pickup","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"49","priceCurrency":"USD","description":"Per month with 100 minutes, then 35 cents a minute, capped at $199"}}
+</script>
+<style>
+/* L4 prototype. Organising object: a phone call.
+   Drenched tomato page, a centred incoming call you can answer, a call-bar dock as the
+   navigation, call-log bands down the page, a voicemail as the footer.
+   shadcn names so the built template re-themes. */
+:root {
+  --radius: 18px;
+  --background: oklch(0.67 0.2 32);
+  --foreground: oklch(0.17 0.03 30);
+  --card: oklch(0.985 0.003 30);
+  --card-foreground: oklch(0.17 0.03 30);
+  --muted-foreground: oklch(0.42 0.03 30);
+  --border: oklch(0.9 0.01 30);
+  --primary: oklch(0.17 0.03 30);
+  --primary-foreground: oklch(0.985 0.003 30);
+  --accent: oklch(0.78 0.17 150);      /* answer green */
+  --accent-deep: oklch(0.42 0.12 150);
+  --phone: oklch(0.16 0.02 30);
+  --phone-2: oklch(0.24 0.02 30);
+  --phone-ink: oklch(0.96 0.01 30);
+  --phone-soft: oklch(0.76 0.02 30);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --mono: "Sometype Mono", ui-monospace, monospace;
+  --z-dock: 10; --z-popover: 20; --z-toast: 40;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 500 17px/1.55 "Nunito", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 950; letter-spacing: -0.03em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 8px; }
+.wrap { width: min(1240px, calc(100% - 80px)); margin: 0 auto; }
+.mono { font-family: var(--mono); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 24px; border-radius: var(--radius); border: 0; font-weight: 850; font-size: 16px; text-decoration: none; white-space: nowrap; background: var(--foreground); color: var(--background); transition: transform 0.2s var(--ease), background-color 0.2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(0.98); }
+.btn.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 2.5px currentColor; }
+.btn.green { background: var(--accent); color: var(--phone); }
+
+/* ---------- Top: just the mark, the page has no top bar ---------- */
+.mark { position: absolute; top: 26px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 10px; font-weight: 1000; font-size: 26px; letter-spacing: -0.04em; text-decoration: none; }
+.mark i { width: 30px; height: 30px; border-radius: 50%; background: var(--foreground); display: grid; place-items: center; }
+.mark i svg { color: var(--background); }
+
+/* ---------- Hero: one incoming call in the middle ---------- */
+.hero { position: relative; min-height: 100svh; padding: 110px 0 140px; display: grid; align-items: center; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 48px; }
+.say { margin: 0; font-size: clamp(52px, 6.6vw, 96px); line-height: 0.92; font-weight: 950; letter-spacing: -0.03em; }
+.say.l { text-align: right; }
+.say small { display: block; font-size: 17px; font-weight: 600; letter-spacing: 0; line-height: 1.5; margin-top: 22px; max-width: 30ch; }
+.say.l small { margin-left: auto; }
+.phone { width: 340px; height: 640px; border-radius: 52px; background: var(--phone); color: var(--phone-ink); padding: 14px; box-shadow: 0 0 0 2px oklch(0.3 0.03 30), 0 60px 90px -40px oklch(0.25 0.12 30 / 0.7); position: relative; }
+.screen { position: absolute; inset: 14px; border-radius: 40px; overflow: hidden; background: radial-gradient(120% 70% at 50% 0%, oklch(0.3 0.06 30), var(--phone) 70%); display: flex; flex-direction: column; }
+.island { width: 104px; height: 30px; border-radius: 20px; background: #000; margin: 10px auto 0; flex: none; }
+/* ringing state */
+.ring { flex: 1; display: grid; grid-template-rows: auto 1fr auto; text-align: center; padding: 34px 22px 34px; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease); }
+.ring .who small { display: block; color: var(--phone-soft); font-size: 15px; font-weight: 600; }
+.ring .who b { display: block; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; margin-top: 4px; }
+.ring .who span { display: block; font: 400 14px/1.4 var(--mono); color: var(--phone-soft); margin-top: 6px; }
+.ring .pulse { align-self: center; justify-self: center; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; position: relative; }
+.ring .pulse i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--phone-ink); opacity: 0; animation: ripple 2.4s var(--ease) infinite; }
+.ring .pulse i:nth-child(2) { animation-delay: 0.8s; }
+.ring .pulse i:nth-child(3) { animation-delay: 1.6s; }
+.ring .pulse span { font-size: 15px; font-weight: 700; color: var(--phone-soft); }
+@keyframes ripple { from { transform: scale(0.5); opacity: 0.5; } to { transform: scale(1.5); opacity: 0; } }
+.acts { display: flex; justify-content: space-around; }
+.act { display: grid; justify-items: center; gap: 8px; border: 0; background: none; color: var(--phone-ink); font-size: 14px; font-weight: 700; }
+.act span.c { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; transition: transform 0.2s var(--ease); }
+.act:hover span.c { transform: scale(1.06); }
+.act.no span.c { background: oklch(0.6 0.21 25); }
+.act.yes span.c { background: var(--accent); color: var(--phone); animation: nudge 1.6s var(--ease) infinite; }
+@keyframes nudge { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-14deg); } 85% { transform: rotate(12deg); } }
+/* live state */
+.live { position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity 0.4s var(--ease) 0.15s; }
+.screen.on .ring { opacity: 0; transform: scale(0.96); pointer-events: none; }
+.screen.on .live { opacity: 1; pointer-events: auto; }
+.live-h { display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-bottom: 1px solid oklch(1 0 0 / 0.1); }
+.live-h b { font-size: 15px; }
+.live-h .t { margin-left: auto; font: 500 14px/1 var(--mono); color: var(--accent); }
+.bars { display: flex; align-items: center; gap: 2px; height: 18px; }
+.bars i { width: 3px; height: 100%; border-radius: 2px; background: var(--accent); transform: scaleY(0.2); }
+.screen.talking .bars i { animation: eq 0.7s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1s); }
+.screen.caller .bars i { background: var(--phone-ink); }
+@keyframes eq { to { transform: scaleY(var(--h)); } }
+.chat { flex: 1; overflow-y: auto; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; }
+.bub { max-width: 84%; padding: 9px 13px; border-radius: 18px; font-size: 14.5px; line-height: 1.4; animation: pop 0.35s var(--ease); }
+.bub.a { background: var(--phone-2); border-bottom-left-radius: 6px; }
+.bub.c { align-self: flex-end; background: var(--phone-ink); color: var(--phone); border-bottom-right-radius: 6px; }
+.bub small { display: block; font-size: 11.5px; font-weight: 800; opacity: 0.65; margin-bottom: 2px; }
+.bub.typing { color: var(--phone-soft); font-style: italic; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
+.result { margin: 0 12px 14px; padding: 12px 14px; border-radius: 18px; background: var(--card); color: var(--card-foreground); display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center; animation: pop 0.5s var(--ease); }
+.result .ic { width: 38px; height: 38px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; color: var(--phone); }
+.result b { display: block; font-size: 15px; }
+.result span { font-size: 13px; color: var(--muted-foreground); }
+.under { margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.biz { display: inline-flex; padding: 5px; border-radius: 999px; background: oklch(0.17 0.03 30 / 0.12); }
+.biz button { border: 0; background: none; height: 42px; padding: 0 20px; border-radius: 999px; font-weight: 800; font-size: 15px; transition: background-color 0.2s, color 0.2s; }
+.biz button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.under p { font-size: 14.5px; font-weight: 650; }
+
+/* ---------- Call-log bands ---------- */
+.band { padding: 120px 0; position: relative; }
+.band.dark { background: var(--phone); color: var(--phone-ink); }
+.band.white { background: var(--card); color: var(--card-foreground); }
+.logrow { display: flex; align-items: center; gap: 0; font-weight: 800; font-size: 15px; margin-bottom: 30px; }
+.logrow .ic:first-child { margin-right: 14px; }
+.logrow .ic:last-child { margin-left: 14px; }
+.logrow span:not(.ic) { white-space: pre; }
+.logrow .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.logrow .ic.missed { background: oklch(0.6 0.21 25); color: white; }
+.logrow .ic.in { background: var(--accent); color: var(--phone); }
+.logrow .ic.out { background: currentColor; }
+.logrow .ic.out svg { color: var(--card); }
+.logrow span { opacity: 0.75; font-weight: 650; }
+.right { text-align: right; }
+.right .logrow { justify-content: flex-end; }
+.big { font-size: clamp(42px, 5.6vw, 84px); line-height: 0.95; }
+
+/* Missed calls: dark band */
+.miss { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: start; }
+.miss .lede { margin-top: 20px; font-size: 18px; color: var(--phone-soft); max-width: 44ch; }
+.ctl { margin-top: 26px; }
+.ctl label { display: flex; justify-content: space-between; font-weight: 750; margin-bottom: 8px; }
+.ctl output { font: 500 16px/1.5 var(--mono); color: var(--accent); }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: oklch(1 0 0 / 0.16); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: oklch(1 0 0 / 0.16); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); margin-top: -9px; box-shadow: 0 0 0 5px oklch(0.78 0.17 150 / 0.2); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 0; }
+.log { background: var(--phone-2); border-radius: 28px; padding: 22px; }
+.log-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.log-h b { font-size: 18px; }
+.log-h span { font-size: 14px; color: var(--phone-soft); }
+.dots { display: grid; grid-template-columns: repeat(auto-fill, minmax(16px, 1fr)); gap: 6px; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: oklch(1 0 0 / 0.16); transition: background-color 0.3s, transform 0.3s var(--ease); }
+.dots i.m { background: oklch(0.65 0.21 25); transform: scale(0.85); }
+.dots i.l { background: oklch(0.65 0.21 25); box-shadow: 0 0 0 3px oklch(0.65 0.21 25 / 0.35); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; font-size: 13.5px; color: var(--phone-soft); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 50%; }
+.lost { margin-top: 22px; padding-top: 20px; border-top: 1px solid oklch(1 0 0 / 0.12); display: grid; grid-template-columns: 1fr auto; gap: 8px 20px; align-items: end; }
+.lost b { font-size: clamp(40px, 4.6vw, 64px); font-weight: 1000; letter-spacing: -0.03em; line-height: 1; color: oklch(0.75 0.17 30); }
+.lost p { font-size: 15px; color: var(--phone-soft); }
+.lost .vs { text-align: right; font-size: 15px; }
+.lost .vs strong { display: block; font-size: 24px; color: var(--accent); }
+
+/* Call it now: tomato band, the number is the hero */
+.callnow { text-align: center; padding: 140px 0; }
+.callnow .num { display: inline-block; margin: 20px 0 18px; font-size: clamp(46px, 8vw, 112px); font-weight: 1000; letter-spacing: -0.03em; line-height: 1; text-decoration: none; }
+.callnow .num:hover { text-decoration: underline; text-decoration-thickness: 6px; text-underline-offset: 10px; }
+.callnow p { max-width: 52ch; margin: 0 auto; font-size: 18px; font-weight: 650; }
+.callnow .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+
+/* What callers say: white band, alternating rows */
+.says { display: grid; gap: 0; margin-top: 10px; }
+.sayrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 22px 0; border-top: 2px solid var(--border); }
+.sayrow:last-child { border-bottom: 2px solid var(--border); }
+.q { font-size: clamp(22px, 2.4vw, 32px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
+.q::before { content: "“"; }
+.q::after { content: "”"; }
+.does { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+.does .tag { font-size: 13px; font-weight: 850; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+.tag.ok { background: oklch(0.93 0.07 150); color: var(--accent-deep); }
+.tag.you { background: oklch(0.93 0.05 30); color: oklch(0.45 0.17 30); }
+.does p { font-size: 16.5px; color: var(--muted-foreground); }
+.sayrow:nth-child(even) .q { order: 2; text-align: right; }
+
+/* Voices: tomato band, right aligned */
+.voices { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 56px; align-items: center; }
+.vlist { display: grid; gap: 10px; }
+.voice { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; text-align: left; border: 0; border-radius: 22px; padding: 12px 18px 12px 12px; background: oklch(0.17 0.03 30 / 0.1); transition: background-color 0.2s, color 0.2s; }
+.voice .pl { width: 56px; height: 56px; border-radius: 50%; background: var(--foreground); color: var(--background); display: grid; place-items: center; }
+.voice b { display: block; font-size: 19px; font-weight: 900; }
+.voice span { font-size: 14.5px; font-weight: 650; }
+.voice .bars i { background: currentColor; }
+.voice[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.voice[aria-pressed="true"] .pl { background: var(--background); color: var(--foreground); }
+.voice[aria-pressed="true"] .bars i { animation: eq 0.6s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1s); }
+.greet { margin-top: 28px; padding: 22px 24px; border-radius: 26px; background: var(--foreground); color: var(--background); }
+.greet small { display: block; font-size: 13.5px; font-weight: 750; opacity: 0.8; margin-bottom: 6px; }
+.greet p { font-size: 22px; font-weight: 800; line-height: 1.35; min-height: 3em; }
+.langs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+.langs button { border: 0; height: 40px; padding: 0 16px; border-radius: 999px; background: none; box-shadow: inset 0 0 0 2px currentColor; font-weight: 800; font-size: 14.5px; }
+.langs button[aria-pressed="true"] { background: var(--foreground); color: var(--background); box-shadow: none; }
+
+/* Review: dark band */
+.review { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
+.review .lede { margin-top: 18px; color: var(--phone-soft); font-size: 17.5px; max-width: 42ch; }
+.calls { list-style: none; margin: 0; padding: 0; background: var(--phone-2); border-radius: 28px; overflow: hidden; }
+.calls li + li { border-top: 1px solid oklch(1 0 0 / 0.08); }
+.calls button.row { width: 100%; display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; padding: 16px 20px; border: 0; background: none; text-align: left; color: var(--phone-ink); transition: background-color 0.2s; }
+.calls button.row:hover, .calls button.row[aria-expanded="true"] { background: oklch(1 0 0 / 0.05); }
+.calls .ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.calls b { display: block; font-size: 16px; }
+.calls span { font-size: 14px; color: var(--phone-soft); }
+.calls .out { font-size: 13px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: oklch(1 0 0 / 0.1); white-space: nowrap; }
+.detail { padding: 0 20px 18px 74px; display: grid; gap: 10px; animation: pop 0.35s var(--ease); }
+.detail blockquote { margin: 0; font-size: 15px; color: var(--phone-soft); }
+.detail blockquote b { color: var(--phone-ink); font-size: 15px; display: inline; }
+.detail .fix { display: flex; gap: 8px; flex-wrap: wrap; }
+.detail .fix button { border: 0; height: 36px; padding: 0 14px; border-radius: 12px; font-weight: 800; font-size: 13.5px; background: oklch(1 0 0 / 0.1); color: var(--phone-ink); }
+.detail .fix button.g { background: var(--accent); color: var(--phone); }
+
+/* Set up: white band, a real 4-step sequence */
+.setup-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; margin-bottom: 40px; }
+.setup-h .clock { margin-left: auto; font: 500 15px/1.4 var(--mono); color: var(--muted-foreground); text-align: right; }
+.setup-h .clock b { display: block; font: 1000 44px/1 "Nunito"; color: var(--card-foreground); letter-spacing: -0.03em; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
+.step { text-align: left; border: 0; border-radius: 26px; padding: 22px; background: oklch(0.96 0.01 30); display: grid; gap: 10px; align-content: start; counter-increment: s; transition: background-color 0.25s, color 0.25s, transform 0.25s var(--ease); min-height: 230px; }
+.step::before { content: counter(s); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 950; background: var(--card); box-shadow: inset 0 0 0 2px currentColor; }
+.step b { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; }
+.step p { font-size: 15px; color: var(--muted-foreground); }
+.step .min { font: 500 13px/1 var(--mono); color: var(--muted-foreground); margin-top: auto; }
+.step.done { background: var(--background); color: var(--foreground); }
+.step.done p, .step.done .min { color: oklch(0.25 0.05 30); }
+.step.done::before { content: "✓"; background: var(--foreground); color: var(--background); box-shadow: none; }
+.step[aria-current="step"] { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--card-foreground); }
+.works { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; font-size: 15px; color: var(--muted-foreground); }
+.works span { padding: 7px 14px; border-radius: 999px; background: oklch(0.96 0.01 30); color: var(--card-foreground); font-weight: 750; font-size: 14px; }
+
+/* Pricing: tomato band, centred meter */
+.price { text-align: center; }
+.price .sub { margin: 18px auto 0; max-width: 50ch; font-size: 18px; font-weight: 650; }
+.meter { margin: 46px auto 0; max-width: 860px; text-align: left; }
+.meter .ctl label { font-size: 17px; }
+.meter .ctl output { color: var(--foreground); font-weight: 500; }
+.meter input[type="range"]::-webkit-slider-runnable-track { background: oklch(0.17 0.03 30 / 0.2); }
+.meter input[type="range"]::-moz-range-track { background: oklch(0.17 0.03 30 / 0.2); }
+.meter input[type="range"]::-webkit-slider-thumb { background: var(--foreground); box-shadow: 0 0 0 5px oklch(0.17 0.03 30 / 0.15); }
+.meter input[type="range"]::-moz-range-thumb { background: var(--foreground); }
+.fill { position: relative; height: 72px; border-radius: 24px; background: oklch(0.17 0.03 30 / 0.12); margin-top: 22px; overflow: hidden; }
+.fill i { position: absolute; inset: 0; background: var(--foreground); transform-origin: left; transform: scaleX(var(--f, 0.2)); transition: transform 0.5s var(--ease); border-radius: 24px; }
+.fill .capmark { position: absolute; top: 0; bottom: 0; right: 0; width: 2px; }
+.fill .lab { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-weight: 900; font-size: 22px; color: var(--background); mix-blend-mode: normal; }
+.fill .lab span:last-child { color: var(--foreground); }
+.fill.capped .lab span:last-child { color: var(--background); }
+.pr-out { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 18px; }
+.pr-out b { font-size: clamp(48px, 6vw, 80px); font-weight: 1000; letter-spacing: -0.03em; line-height: 1; }
+.pr-out p { font-size: 16px; font-weight: 650; max-width: 40ch; }
+.price .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 36px; }
+
+/* FAQ: white band */
+.faq { max-width: 860px; }
+.faq h2 { margin-bottom: 24px; }
+.faq details { border-top: 2px solid var(--border); }
+.faq details:last-child { border-bottom: 2px solid var(--border); }
+.faq summary { list-style: none; cursor: pointer; padding: 20px 0; display: flex; justify-content: space-between; gap: 16px; font-size: 19px; font-weight: 850; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 28px; line-height: 0.8; font-weight: 600; transition: transform 0.3s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 20px; color: var(--muted-foreground); max-width: 66ch; }
+
+/* Footer: a voicemail */
+.vm { padding: 100px 0 150px; background: var(--phone); color: var(--phone-ink); }
+.vm-card { max-width: 760px; margin: 0 auto; }
+.vm-top { display: flex; align-items: center; gap: 16px; }
+.vm-top .pl { width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--accent); color: var(--phone); display: grid; place-items: center; flex: none; }
+.vm-top b { display: block; font-size: 18px; }
+.vm-top span { font: 400 14px/1.4 var(--mono); color: var(--phone-soft); }
+.scrub { flex: 1; display: flex; align-items: center; gap: 2px; height: 40px; min-width: 0; }
+.scrub i { flex: 1; min-width: 2px; border-radius: 2px; background: oklch(1 0 0 / 0.25); height: var(--h); transition: background-color 0.15s; }
+.scrub i.p { background: var(--accent); }
+.vm-text { margin-top: 26px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 750; line-height: 1.45; }
+.vm-text span { transition: color 0.2s, opacity 0.2s; opacity: 0.4; }
+.vm-text span.h { opacity: 1; }
+.vm-foot { margin-top: 48px; padding-top: 24px; border-top: 1px solid oklch(1 0 0 / 0.12); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14.5px; color: var(--phone-soft); }
+.vm-foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.vm-foot a { text-decoration: none; }
+.vm-foot a:hover { color: var(--phone-ink); }
+.link { border: 0; background: none; padding: 0; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; color: inherit; }
+
+/* ---------- The dock: a call bar, the page's navigation ---------- */
+.dock { position: fixed; z-index: var(--z-dock); bottom: 18px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px; padding: 8px; border-radius: 30px; background: var(--phone); color: var(--phone-ink); box-shadow: 0 24px 50px -20px oklch(0.15 0.05 30 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.06); }
+.dock a { display: grid; justify-items: center; gap: 3px; min-width: 76px; padding: 8px 10px 6px; border-radius: 22px; text-decoration: none; font-size: 12px; font-weight: 800; color: var(--phone-soft); transition: background-color 0.2s, color 0.2s; }
+.dock a svg { width: 22px; height: 22px; }
+.dock a:hover { color: var(--phone-ink); }
+.dock a[aria-current="true"] { background: var(--phone-2); color: var(--phone-ink); }
+.dock .call { margin-left: 6px; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px 0 8px; border-radius: 28px; background: var(--accent); color: var(--phone); text-decoration: none; font-weight: 900; font-size: 15px; white-space: nowrap; }
+.dock .call i { width: 40px; height: 40px; border-radius: 50%; background: var(--phone); color: var(--accent); display: grid; place-items: center; }
+.dock .call small { display: block; font: 500 12px/1.2 var(--mono); }
+
+dialog.pack { border: 0; padding: 0; width: min(520px, calc(100% - 24px)); border-radius: 28px; background: var(--card); color: var(--card-foreground); box-shadow: 0 40px 80px -30px oklch(0.2 0.08 30 / 0.6); }
+dialog.pack::backdrop { background: oklch(0.17 0.03 30 / 0.6); }
+dialog.pack[open] { animation: pop 0.3s var(--ease); }
+.toast { position: fixed; z-index: var(--z-toast); top: 20px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 12px; border-radius: 22px; background: var(--phone); color: var(--phone-ink); font-size: 15px; font-weight: 700; box-shadow: 0 20px 40px -20px oklch(0.1 0.05 30 / 0.7); opacity: 0; transform: translateY(-16px); transition: opacity 0.25s, transform 0.4s var(--ease); pointer-events: none; max-width: calc(100vw - 24px); }
+.toast i { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--phone); display: grid; place-items: center; flex: none; }
+.toast.on { opacity: 1; transform: none; }
+
+@media (max-width: 1100px) {
+  .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 28px; }
+  .say, .say.l { text-align: center; }
+  .say small, .say.l small { margin: 16px auto 0; }
+  .say.r { order: 3; }
+  .miss, .voices, .review { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 40px); }
+  .hero { padding: 80px 0 130px; }
+  .phone { width: 300px; height: 580px; }
+  .band, .callnow { padding: 84px 0; }
+  .right { text-align: left; }
+  .right .logrow { justify-content: flex-start; }
+  .langs { justify-content: flex-start; }
+  .sayrow { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sayrow:nth-child(even) .q { order: 0; text-align: left; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .step { min-height: 0; }
+  .detail { padding-left: 20px; }
+  .lost { grid-template-columns: minmax(0, 1fr); }
+  .lost .vs { text-align: left; }
+  .dock { left: 12px; right: 12px; translate: none; justify-content: space-between; padding: 6px; }
+  .dock a { min-width: 0; padding: 8px 6px 6px; flex: 1; font-size: 11px; }
+  .dock .call { padding: 0 6px; height: 50px; }
+  .dock .call span { display: none; }
+  .toast { top: 12px; }
+  .vm-top { flex-wrap: wrap; }
+  .scrub { flex-basis: 100%; }
+  .scrub i { min-width: 0; }
+}
+@media (max-width: 420px) { .dock a:nth-child(3) { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<a class="mark" href="#top" aria-label="Pickup home"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="currentColor"/></svg></i>Pickup</a>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <div class="wrap">
+      <div class="stage">
+        <div class="say l"><h1 id="h1" style="font:inherit;letter-spacing:inherit">Every call,<span class="sr"> answered.</span></h1><small>Pickup answers your business phone, books the job into your calendar and texts you the details. Urgent calls come straight through to you.</small></div>
+        <div class="phone" data-ui="Audio waveform|waveform">
+          <div class="screen" id="screen">
+            <div class="island" aria-hidden="true"></div>
+            <div class="ring" id="ring">
+              <div class="who"><small>Incoming call to</small><b id="bizName">Maple Street Dental</b><span id="bizNum">(415) 555-0148</span></div>
+              <div class="pulse" aria-hidden="true"><i></i><i></i><i></i><span>ringing</span></div>
+              <div class="acts">
+                <button class="act no" type="button" id="decline"><span class="c"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 14c5-4 13-4 18 0l-2 3-4-1v-3a12 12 0 0 0-6 0v3l-4 1Z" fill="white"/></svg></span>Decline</button>
+                <button class="act yes" type="button" id="answer"><span class="c"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="currentColor"/></svg></span>Let Pickup answer</button>
+              </div>
+            </div>
+            <div class="live" id="live" aria-live="polite">
+              <div class="live-h"><span class="bars" id="bars" aria-hidden="true"></span><b id="liveName">Pickup is on the call</b><span class="t" id="timer">0:00</span></div>
+              <div class="chat" id="chat"></div>
+              <div id="resultSlot"></div>
+            </div>
+          </div>
+        </div>
+        <p class="say r" aria-hidden="true">answered.<small>Even at 7 am, on a roof, or with your hands in someone’s mouth.</small></p>
+      </div>
+      <div class="under">
+        <div class="biz" role="group" aria-label="Pick a business" id="biz" data-ui="Tabs|tabs">
+          <button type="button" aria-pressed="true" data-b="dental">Dentist</button>
+          <button type="button" aria-pressed="false" data-b="plumb">Plumber</button>
+          <button type="button" aria-pressed="false" data-b="salon">Salon</button>
+        </div>
+        <p>Pick a business, then answer the call. Or call the real one: <a href="#call">(628) 555-0199</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dark" id="missed" aria-labelledby="missH" data-ui="Slider|slider">
+    <div class="wrap miss">
+      <div>
+        <p class="logrow"><span class="ic missed" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m4 4 7 7m0-5v5H6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 20c4-3 9-3 13 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Missed calls<span>, last month</span></p>
+        <h2 id="missH" class="big">The jobs you never heard about</h2>
+        <p class="lede">Most people who reach voicemail don’t leave a message. They ring the next business on the list. Put in your numbers.</p>
+        <div class="ctl"><label for="mCalls">Calls a week <output id="oCalls">60</output></label><input type="range" id="mCalls" min="10" max="250" step="5" value="60"></div>
+        <div class="ctl"><label for="mMiss">Calls you miss <output id="oMiss">30%</output></label><input type="range" id="mMiss" min="5" max="70" step="5" value="30"></div>
+        <div class="ctl"><label for="mVal">Average job <output id="oVal">$240</output></label><input type="range" id="mVal" min="40" max="1500" step="20" value="240"></div>
+      </div>
+      <div class="log" aria-live="polite">
+        <div class="log-h"><b>Your calls this month</b><span id="logSum"></span></div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <div class="legend"><span><i style="background:oklch(1 0 0 / 0.3)"></i>answered</span><span><i style="background:oklch(0.65 0.21 25)"></i>missed</span><span><i style="background:oklch(0.65 0.21 25);box-shadow:0 0 0 3px oklch(0.65 0.21 25 / 0.35)"></i>missed and called someone else</span></div>
+        <div class="lost">
+          <div><b id="lostVal" data-ui="Number ticker|number-ticker">$0</b><p>in jobs that went to someone else this month. We assume 6 in 10 missed callers go elsewhere.</p></div>
+          <p class="vs">Pickup for that many calls<strong id="planVal">$0</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="callnow" id="call" aria-labelledby="callH">
+    <div class="wrap">
+      <h2 id="callH" class="big">Don’t watch a demo. Ring one.</h2>
+      <a class="num" href="tel:+16285550199" aria-label="Call the demo line, 628 555 0199">(628) 555-0199</a>
+      <p>That’s Pickup answering for a pretend dentist. Ask for an appointment, say it’s an emergency, ask if they take your insurance. Try to trip it up.</p>
+      <div class="row"><a class="btn" href="tel:+16285550199">Call it from your phone</a><button class="btn ghost" type="button" id="textMe">Text me the number</button></div>
+    </div>
+  </section>
+
+  <section class="band white" id="says" aria-labelledby="saysH">
+    <div class="wrap">
+      <p class="logrow"><span class="ic in" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 4 13 11m0-5v5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 20c4-3 9-3 13 0" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Incoming<span>, things callers actually say</span></p>
+      <h2 id="saysH" class="big" style="max-width:16ch">What it handles, and what it hands to you</h2>
+      <div class="says" id="saysList"></div>
+    </div>
+  </section>
+
+  <section class="band" id="voices" aria-labelledby="voicesH">
+    <div class="wrap voices">
+      <div>
+        <div class="vlist" role="group" aria-label="Voices" id="vlist" data-ui="Toggle group|toggle-group"></div>
+      </div>
+      <div class="right">
+        <p class="logrow">Your greeting<span>, your voice</span><span class="ic out" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="currentColor"/></svg></span></p>
+        <h2 id="voicesH" class="big">Sounds like someone who works there</h2>
+        <div class="greet" style="text-align:left"><small id="greetLab">Greeting · English</small><p id="greetText" data-ui="Text animate|text-animate"></p></div>
+        <div class="langs" role="group" aria-label="Language" id="langs"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dark" id="review" aria-labelledby="reviewH">
+    <div class="wrap review">
+      <div>
+        <p class="logrow"><span class="ic in" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4 10-10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Recents</p>
+        <h2 id="reviewH" class="big">Listen to any call. Fix any answer.</h2>
+        <p class="lede">Every call is recorded, written up and scored. If Pickup gets something wrong, correct it once and it’s right on every call after.</p>
+      </div>
+      <ul class="calls" id="calls" data-ui="Accordion|accordion"></ul>
+    </div>
+  </section>
+
+  <section class="band white" id="setup" aria-labelledby="setupH" data-ui="Stepper|stepper">
+    <div class="wrap">
+      <div class="setup-h">
+        <div><p class="logrow"><span class="ic out" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v6l4 2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>Set up<span>, before your next coffee</span></p>
+        <h2 id="setupH" class="big">Live in 10 minutes. Keep your number.</h2></div>
+        <p class="clock">Time so far<b id="setMin">0 min</b></p>
+      </div>
+      <div class="steps" id="steps">
+        <button class="step" type="button" data-m="2"><b>Tell it about you</b><p>Paste your website. It learns your hours, services, prices and area. Edit anything it got wrong.</p><span class="min">2 min</span></button>
+        <button class="step" type="button" data-m="3"><b>Connect your calendar</b><p>Google, Outlook, or your booking system. It only offers times you’re really free.</p><span class="min">3 min</span></button>
+        <button class="step" type="button" data-m="2"><b>Choose who gets put through</b><p>Emergencies, existing customers, your mum. Everyone else gets booked or takes a message.</p><span class="min">2 min</span></button>
+        <button class="step" type="button" data-m="3"><b>Forward your number</b><p>Dial a short code on your business phone. Turn it off any time, the same way.</p><span class="min">3 min</span></button>
+      </div>
+      <div class="works"><span style="background:none;padding:0;font-weight:650;color:var(--muted-foreground)">Works with</span><span>Google Calendar</span><span>Outlook</span><span>Square Appointments</span><span>Jobber</span><span>Fresha</span><span>Dentally</span><span>Any mobile or landline</span></div>
+    </div>
+  </section>
+
+  <section class="band price" id="pricing" aria-labelledby="priceH" data-ui="Pricing calculator|pricing-seat-calculator">
+    <div class="wrap">
+      <h2 id="priceH" class="big">Pay for the minutes. Never more than $199.</h2>
+      <p class="sub">$49 a month includes 100 minutes. After that it’s 35¢ a minute, and the bill stops at $199 however busy you get.</p>
+      <div class="meter">
+        <div class="ctl"><label for="pMin">Minutes of calls a month <output id="oMin">240</output></label><input type="range" id="pMin" min="0" max="1200" step="10" value="240"></div>
+        <div class="fill" id="fill" aria-hidden="true"><i></i><div class="lab"><span>$49</span><span>$199 cap</span></div></div>
+        <div class="pr-out"><b id="pTotal">$98</b><p id="pNote">About 80 calls. Your average call is three minutes.</p></div>
+      </div>
+      <div class="row"><a class="btn" href="#">Start free for 14 days</a><button class="btn ghost" type="button" id="sendBtn">Send this to my business partner</button></div>
+    </div>
+  </section>
+
+  <section class="band white" id="faq" aria-labelledby="faqH">
+    <div class="wrap faq" data-ui="FAQ|faq">
+      <h2 id="faqH" class="big">Before you forward your phone</h2>
+      <details><summary>Will callers know it isn’t a person?</summary><p>It says it’s an assistant if anyone asks, and you can have it say so at the start. Most callers don’t ask; they just want the appointment.</p></details>
+      <details><summary>What happens with a real emergency?</summary><p>You decide what counts. For those, it puts the caller straight through to your mobile. If you don’t pick up in 20 seconds, it texts you the details and tells the caller you’re on your way.</p></details>
+      <details><summary>Can I answer some calls myself?</summary><p>Yes. Set it to ring you first and only pick up after four rings, or only after hours, or only when you’re busy in your calendar.</p></details>
+      <details><summary>Do I need a new phone number?</summary><p>No. You forward your existing number to Pickup with a short code, and turn it off the same way.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="vm" aria-labelledby="vmH">
+  <div class="wrap vm-card">
+    <div class="vm-top" data-ui="Audio player|audio-player">
+      <button class="pl" type="button" id="vmPlay" aria-label="Play voicemail"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" id="vmIcon"/></svg></button>
+      <div><b id="vmH">Voicemail from Pickup</b><span>0:21 · transcribed</span></div>
+      <div class="scrub" id="scrub" aria-hidden="true"></div>
+    </div>
+    <p class="vm-text" id="vmText"></p>
+    <div class="vm-foot">
+      <span>© 2026 Pickup Phone Co. · <button class="link" type="button" id="copyMd">Copy this page as Markdown for your AI</button></span>
+      <nav aria-label="Footer"><a href="#">Help</a><a href="#">Privacy</a><a href="#">Call recording law</a><a href="#">Status</a></nav>
+    </div>
+  </div>
+</footer>
+
+<nav class="dock" id="dock" aria-label="Sections" data-ui="Dock|dock">
+  <a href="#top"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Hear it</a>
+  <a href="#missed"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 4 7 7m0-5v5H6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 20c4-3 9-3 13 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Missed</a>
+  <a href="#says"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Handles</a>
+  <a href="#setup"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Set up</a>
+  <a href="#pricing"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M16 7H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Pricing</a>
+  <a class="call" href="#call"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" fill="currentColor"/></svg></i><span>Call it now<small>(628) 555-0199</small></span></a>
+</nav>
+
+<dialog class="pack" id="pack" aria-labelledby="packH" data-ui="Dialog|dialog">
+  <div style="padding:26px;display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><h3 id="packH" style="font-size:28px">For your business partner</h3><button class="btn ghost" type="button" id="packX" style="height:40px;width:40px;padding:0" aria-label="Close">✕</button></div>
+    <p id="packBody" style="color:var(--muted-foreground)"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="packCopy">Copy as a text message</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" data-ui="Toast|toast"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 5h16v11H9l-5 4Z" fill="currentColor"/></svg></i><span id="toastT"></span></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const toast = m => { $('#toastT').textContent = m; const t = $('#toast'); t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3000); };
+  const copy = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(msg), () => toast(msg));
+  const money = v => '$' + Math.round(v).toLocaleString('en-US');
+  const bars = n => Array.from({ length: n }, (_, i) => `<i style="--d:${((i * 0.31) % 1).toFixed(2)};--h:${(0.35 + Math.abs(Math.sin(i * 2.1)) * 0.65).toFixed(2)}"></i>`).join('');
+
+  // ---------- Hero call ----------
+  const BIZ = {
+    dental: { name: 'Maple Street Dental', num: '(415) 555-0148', caller: 'Jess', lines: [
+      ['a', 'Maple Street Dental, this is Pickup. How can I help?'],
+      ['c', 'Hi, I chipped a tooth on Sunday. Can I get in this week?'],
+      ['a', 'Sorry to hear that. Is it painful, or just sharp?'],
+      ['c', 'Just sharp. It doesn’t hurt.'],
+      ['a', 'Then it can wait a day or two. Dr Lee has Thursday at 2:30 or Friday at 9. Which suits?'],
+      ['c', 'Thursday’s good.'],
+      ['a', 'You’re booked, Thursday at 2:30 with Dr Lee. I’ll text you a confirmation now.']],
+      result: ['Booked · Thu 2:30 pm', 'Chipped tooth · Dr Lee · text sent to Jess'], icon: 'cal' },
+    plumb: { name: 'Harlow Plumbing', num: '(503) 555-0172', caller: 'Marcus', lines: [
+      ['a', 'Harlow Plumbing, this is Pickup answering for Dan. What’s going on?'],
+      ['c', 'Water’s coming through my kitchen ceiling!'],
+      ['a', 'Okay. Can you turn the water off at the main? It’s usually by the front tap.'],
+      ['c', 'Yeah… done. It’s stopped.'],
+      ['a', 'Good. What’s the address?'],
+      ['c', '14 Ross Street.'],
+      ['a', 'That’s urgent, so I’m putting you straight through to Dan’s mobile now.']],
+      result: ['Put through to Dan · 41 s', 'Urgent leak · 14 Ross St · Dan answered'], icon: 'fwd' },
+    salon: { name: 'Studio Nine', num: '(212) 555-0109', caller: 'Priya', lines: [
+      ['a', 'Studio Nine, this is Pickup. Are you looking to book?'],
+      ['c', 'Can I get a cut and colour with Mia on Saturday?'],
+      ['a', 'Mia’s free Saturday at 11. It takes about two and a half hours. Does that work?'],
+      ['c', 'Perfect.'],
+      ['a', 'Booked. There’s a $30 deposit for colour; I’ve texted you a link to pay it.'],
+      ['c', 'Great, thanks!'],
+      ['a', 'See you Saturday, Priya.']],
+      result: ['Booked · Sat 11:00 am', 'Cut and colour · Mia · deposit link sent'], icon: 'cal' }
+  };
+  let biz = 'dental', timers = [], tick = null, state = 'ring', touched = false;
+  const screen = $('#screen'), chat = $('#chat');
+  $('#bars').innerHTML = bars(10);
+  function setBiz(b) {
+    biz = b; stop();
+    $('#bizName').textContent = BIZ[b].name; $('#bizNum').textContent = BIZ[b].num;
+    $$('#biz button').forEach(x => x.setAttribute('aria-pressed', x.dataset.b === b));
+  }
+  function stop() {
+    timers.forEach(clearTimeout); timers = []; clearInterval(tick); state = 'ring';
+    screen.classList.remove('on', 'talking', 'caller'); chat.innerHTML = ''; $('#resultSlot').innerHTML = ''; $('#timer').textContent = '0:00';
+  }
+  function answer() {
+    if (state !== 'ring') return;
+    state = 'live'; const B = BIZ[biz];
+    screen.classList.add('on'); $('#liveName').textContent = 'Pickup ↔ ' + B.caller;
+    let s = 0; tick = setInterval(() => { s++; $('#timer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, reduce ? 1000 : 400);
+    let t = 500;
+    B.lines.forEach(([who, text], i) => {
+      const dur = reduce ? 300 : Math.max(1100, text.length * 32);
+      timers.push(setTimeout(() => {
+        screen.classList.add('talking'); screen.classList.toggle('caller', who === 'c');
+        const el = document.createElement('div'); el.className = 'bub ' + who;
+        el.innerHTML = `<small>${who === 'a' ? 'Pickup' : B.caller}</small>${text}`;
+        chat.appendChild(el); chat.scrollTop = chat.scrollHeight;
+      }, t));
+      t += dur;
+    });
+    timers.push(setTimeout(() => {
+      screen.classList.remove('talking'); clearInterval(tick); state = 'done';
+      const [h, d] = B.result;
+      const ic = B.icon === 'cal' ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="3" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 12h12m-4-5 5 5-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      $('#resultSlot').innerHTML = `<div class="result"><span class="ic">${ic}</span><span><b>${h}</b><span>${d}</span></span></div>`;
+      chat.scrollTop = chat.scrollHeight;
+      toast(B.icon === 'cal' ? `Text to you: new booking at ${B.name}` : 'Dan’s phone is ringing: urgent leak, 14 Ross St');
+      timers.push(setTimeout(() => { if (!document.hidden) { stop(); } }, 9000));
+    }, t + 400));
+  }
+  $('#answer').addEventListener('click', () => { touched = true; answer(); });
+  $('#decline').addEventListener('click', () => { touched = true; toast('Declined? Pickup answers anyway. That’s the point.'); answer(); });
+  $('#biz').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { touched = true; setBiz(b.dataset.b); } });
+  setTimeout(() => { if (!touched) answer(); }, 4200);
+
+  // ---------- Missed-call calculator ----------
+  const dots = $('#dots');
+  function missed() {
+    const w = +$('#mCalls').value, m = +$('#mMiss').value / 100, v = +$('#mVal').value;
+    $('#oCalls').textContent = w; $('#oMiss').textContent = Math.round(m * 100) + '%'; $('#oVal').textContent = money(v);
+    const month = Math.round(w * 4.3), miss = Math.round(month * m), gone = Math.round(miss * 0.6);
+    const shown = Math.min(month, 300), scale = shown / month;
+    const mS = Math.round(miss * scale), gS = Math.round(gone * scale);
+    dots.innerHTML = Array.from({ length: shown }, (_, i) => `<i class="${i < gS ? 'l' : i < mS ? 'm' : ''}"></i>`).join('');
+    $('#logSum').textContent = `${month} calls · ${miss} missed${month > 300 ? ' · 1 dot ≈ ' + (month / 300).toFixed(1) + ' calls' : ''}`;
+    $('#lostVal').textContent = money(gone * v);
+    const minutes = month * 3, cost = Math.min(199, 49 + Math.max(0, minutes - 100) * 0.35);
+    $('#planVal').textContent = money(cost) + ' a month';
+  }
+  ['mCalls', 'mMiss', 'mVal'].forEach(id => $('#' + id).addEventListener('input', missed));
+  missed();
+
+  $('#textMe').addEventListener('click', () => toast('In the real page this texts the demo number to your phone.'));
+
+  // ---------- What callers say ----------
+  const SAYS = [
+    ['Do you take Delta Dental?', 'ok', 'Answers from your FAQ', 'It knows your insurers, prices and hours, and says “I’ll check with the team” when it doesn’t.'],
+    ['It’s an emergency, I need someone now.', 'you', 'Puts them through to you', 'Straight to your mobile. If you don’t pick up, it texts you everything and tells the caller you’re on it.'],
+    ['How much for a new hot water system?', 'ok', 'Books a quote visit', 'It won’t guess a price for a job it can’t see. It books the visit and gives your call-out fee.'],
+    ['I want to speak to the owner about my bill.', 'you', 'Takes a message for you', 'Unhappy callers get a person. It takes the details, says when you’ll call, and texts you the summary.'],
+    ['Can I move my Thursday to next week?', 'ok', 'Reschedules it', 'It finds the booking by phone number, offers real free times and sends the new confirmation.']
+  ];
+  $('#saysList').innerHTML = SAYS.map(([q, k, t, d]) => `<div class="sayrow"><p class="q">${q}</p><div class="does"><span class="tag ${k}">${t}</span><p>${d}</p></div></div>`).join('');
+
+  // ---------- Voices + languages ----------
+  const VOICES = [['Rosa', 'Warm, unhurried · US'], ['Theo', 'Friendly, quick · US'], ['Aroha', 'Calm · NZ'], ['Callum', 'Cheerful · UK']];
+  const LANGS = { English: 'Thanks for calling {b}. This is {v}. Are you calling to book, or can I help with something else?', Español: 'Gracias por llamar a {b}. Soy {v}. ¿Quiere reservar una cita o le ayudo con otra cosa?', 'Tiếng Việt': 'Cảm ơn bạn đã gọi đến {b}. Tôi là {v}. Bạn muốn đặt lịch hẹn hay cần giúp gì khác?', '中文': '感谢致电 {b}。我是 {v}。您是想预约，还是有其他需要帮忙的？', 'हिन्दी': '{b} में कॉल करने के लिए धन्यवाद। मैं {v} हूँ। क्या आप अपॉइंटमेंट बुक करना चाहते हैं?', 'Français': 'Merci d’appeler {b}. Ici {v}. Vous souhaitez prendre rendez-vous ?' };
+  let voice = 0, lang = 'English', typeT;
+  $('#vlist').innerHTML = VOICES.map(([n, d], i) => `<button class="voice" type="button" aria-pressed="${i === 0}" data-i="${i}"><span class="pl" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><span><b>${n}</b><span>${d}</span></span><span class="bars" aria-hidden="true">${bars(8)}</span></button>`).join('');
+  $('#langs').innerHTML = Object.keys(LANGS).map(l => `<button type="button" aria-pressed="${l === lang}" data-l="${l}">${l}</button>`).join('');
+  function greet() {
+    const txt = LANGS[lang].replace('{b}', BIZ[biz].name).replace('{v}', VOICES[voice][0]);
+    $('#greetLab').textContent = `Greeting · ${lang} · ${VOICES[voice][0]}`;
+    const el = $('#greetText'); clearInterval(typeT);
+    if (reduce) { el.textContent = txt; return; }
+    const ch = [...txt]; let i = 0; el.textContent = '';
+    typeT = setInterval(() => { el.textContent += ch[i++] || ''; if (i >= ch.length) clearInterval(typeT); }, 22);
+  }
+  $('#vlist').addEventListener('click', e => { const b = e.target.closest('.voice'); if (!b) return; voice = +b.dataset.i; $$('.voice').forEach(x => x.setAttribute('aria-pressed', x === b)); greet(); });
+  $('#langs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lang = b.dataset.l; $$('#langs button').forEach(x => x.setAttribute('aria-pressed', x === b)); greet(); });
+  greet();
+
+  // ---------- Recents / review ----------
+  const CALLS = [
+    ['in', 'Hannah Brooks', 'New patient · booked Tue 10:00', 'Booked', 'Hannah: “Do you see kids?” <b>Pickup:</b> “Yes, from age two. Dr Okoye does most of our children’s visits.”', false],
+    ['fwd', 'Unknown number', 'Severe pain · put through to you', 'Put through', 'Caller: “My face is swollen.” <b>Pickup:</b> “That needs seeing today. I’m putting you through to the dentist now.”', false],
+    ['in', 'Leo Martins', 'Asked about opening hours', 'Answered', 'Leo: “Are you open Saturday?” <b>Pickup:</b> “Yes, 9 till 1.” <b style="color:oklch(0.78 0.15 30)">Flagged:</b> you closed Saturdays in March.', true],
+    ['msg', 'Dana (supplier)', 'Delivery moved to Friday', 'Message', 'Dana: “Tell Sam the delivery’s Friday now.” <b>Pickup:</b> “I’ll pass that on. Anything else?” Message texted to you.', false]
+  ];
+  const IC = { in: ['var(--accent)', 'var(--phone)', '<path d="M20 4 13 11m0-5v5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'], fwd: ['oklch(0.75 0.15 70)', 'var(--phone)', '<path d="M5 12h12m-4-5 5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'], msg: ['oklch(1 0 0 / 0.14)', 'var(--phone-ink)', '<path d="M4 5h16v11H9l-5 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'] };
+  $('#calls').innerHTML = CALLS.map(([k, n, s, o], i) => { const [bg, fg, p] = IC[k]; return `<li><button class="row" type="button" aria-expanded="false" data-i="${i}"><span class="ic" style="background:${bg};color:${fg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">${p}</svg></span><span><b>${n}</b><span>${s}</span></span><span class="out">${o}</span></button></li>`; }).join('');
+  $('#calls').addEventListener('click', e => {
+    const fix = e.target.closest('[data-fix]');
+    if (fix) { toast(fix.dataset.fix === 'y' ? 'Corrected: Pickup now says you’re closed Saturdays.' : 'Marked as a good answer.'); return; }
+    const b = e.target.closest('button.row'); if (!b) return;
+    const li = b.parentElement, open = b.getAttribute('aria-expanded') === 'true';
+    $$('#calls .detail').forEach(d => d.remove()); $$('#calls button.row').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    if (open) return;
+    const c = CALLS[+b.dataset.i];
+    b.setAttribute('aria-expanded', 'true');
+    li.insertAdjacentHTML('beforeend', `<div class="detail"><blockquote>${c[4]}</blockquote><div class="fix">${c[5] ? '<button class="g" type="button" data-fix="y">Correct it: we’re closed Saturdays</button>' : '<button type="button" data-fix="n">Good answer</button>'}<button type="button" data-fix="n">Play the recording</button></div></div>`);
+  });
+  $('#calls button.row[data-i="2"]').click();
+
+  // ---------- Setup steps ----------
+  const steps = $$('#steps .step');
+  function setStep(n) {
+    let m = 0;
+    steps.forEach((s, i) => { s.classList.toggle('done', i < n); s.toggleAttribute('aria-current', false); if (i < n) m += +s.dataset.m; });
+    if (n < steps.length) steps[n].setAttribute('aria-current', 'step');
+    $('#setMin').textContent = n >= steps.length ? '10 min · live' : m + ' min';
+    if (n >= steps.length) toast('Pickup is answering your phone.');
+  }
+  steps.forEach((s, i) => s.addEventListener('click', () => setStep(i + 1)));
+  setStep(0);
+
+  // ---------- Pricing meter ----------
+  function price() {
+    const mins = +$('#pMin').value, cost = Math.min(199, 49 + Math.max(0, mins - 100) * 0.35);
+    $('#oMin').textContent = mins;
+    $('#pTotal').textContent = money(cost) + ' a month';
+    $('#fill').style.setProperty('--f', Math.max(0.2, cost / 199));
+    $('#fill').classList.toggle('capped', cost >= 199);
+    $('#pNote').textContent = cost >= 199 ? `Capped. Minutes past ${Math.round(100 + 150 / 0.35)} a month are free.` : `About ${Math.round(mins / 3)} calls, at three minutes a call.`;
+  }
+  $('#pMin').addEventListener('input', price); price();
+
+  // ---------- Share ----------
+  const pack = $('#pack');
+  const msg = () => `Found a thing that answers our phone when we can't: Pickup. Books into the calendar, puts emergencies through to us. ${$('#pTotal').textContent} for our call volume, capped at $199. 14 days free. Demo line: (628) 555-0199`;
+  $('#sendBtn').addEventListener('click', () => { $('#packBody').textContent = msg(); pack.showModal(); });
+  $('#packX').addEventListener('click', () => pack.close());
+  pack.addEventListener('click', e => { if (e.target === pack) pack.close(); });
+  $('#packCopy').addEventListener('click', () => { copy(msg(), 'Copied. Paste it into a text.'); pack.close(); });
+  $('#copyMd').addEventListener('click', () => copy(['# Pickup', 'AI phone receptionist for small businesses: answers calls, books into your calendar, puts emergencies through.', '', '## Pricing', '- $49/month with 100 minutes, then $0.35/min, capped at $199', '- 14 days free', '', '## Setup', '- 10 minutes; keep your number (call forwarding)', '', 'Demo line: (628) 555-0199'].join('\n'), 'Page copied as Markdown. Paste it into your AI.'));
+
+  // ---------- Voicemail footer ----------
+  const VM = 'Hi, it’s Pickup. While you were reading, I’d have answered 3 calls for a business like yours and booked 2 of them. When you’re ready, forward your number and I’ll start. Talk soon.';
+  const words = VM.split(' ');
+  $('#vmText').innerHTML = words.map(w => `<span>${w}</span>`).join(' ');
+  $('#scrub').innerHTML = Array.from({ length: 64 }, (_, i) => `<i style="--h:${(20 + Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31)) * 80).toFixed(0)}%"></i>`).join('');
+  const spans = $$('#vmText span'), sb = $$('#scrub i');
+  let vmT = null, vmI = 0;
+  function vmStop() { clearInterval(vmT); vmT = null; $('#vmIcon').setAttribute('d', 'M8 5v14l11-7z'); $('#vmPlay').setAttribute('aria-label', 'Play voicemail'); }
+  $('#vmPlay').addEventListener('click', () => {
+    if (vmT) { vmStop(); return; }
+    if (vmI >= words.length) { vmI = 0; spans.forEach(s => s.classList.remove('h')); sb.forEach(b => b.classList.remove('p')); }
+    $('#vmIcon').setAttribute('d', 'M7 5h4v14H7zM13 5h4v14h-4z'); $('#vmPlay').setAttribute('aria-label', 'Pause voicemail');
+    vmT = setInterval(() => {
+      if (vmI >= words.length) { vmStop(); return; }
+      spans[vmI].classList.add('h'); vmI++;
+      const upto = Math.round(vmI / words.length * sb.length); sb.forEach((b, k) => b.classList.toggle('p', k < upto));
+    }, reduce ? 40 : 260);
+  });
+  if (reduce) spans.forEach(s => s.classList.add('h'));
+
+  // ---------- Dock: current section ----------
+  const dl = $$('#dock a:not(.call)'), secs = dl.map(a => document.querySelector(a.getAttribute('href')));
+  let ticking = false;
+  function onScroll() {
+    ticking = false; let cur = 0;
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) cur = i; });
+    dl.forEach((a, i) => a.setAttribute('aria-current', i === cur));
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+})();
+</script>
+</body>
+</html>

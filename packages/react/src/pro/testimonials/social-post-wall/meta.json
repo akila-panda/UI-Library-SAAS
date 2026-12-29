@@ -1,0 +1,8 @@
+{
+  "name": "social-post-wall",
+  "title": "Testimonials E: Social-post wall",
+  "description": "Masonry wall of social-post testimonials with source filters, engagement counts and Show more.",
+  "category": "pro/testimonials",
+  "tags": ["pro", "testimonials", "social", "masonry", "wall"],
+  "dependencies": ["motion"]
+}

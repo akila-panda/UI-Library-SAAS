@@ -1,0 +1,8 @@
+{
+  "name": "collapsible-matrix",
+  "title": "Comparison C: Collapsible feature matrix",
+  "description": "Plan comparison table with collapsible feature groups, sticky plan header and expand-all.",
+  "category": "pro/comparison",
+  "tags": ["pro", "comparison", "pricing", "table", "accordion"],
+  "dependencies": ["motion"]
+}

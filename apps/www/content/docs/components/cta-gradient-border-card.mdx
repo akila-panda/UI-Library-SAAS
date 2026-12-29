@@ -1,0 +1,64 @@
+---
+title: "CTA E: Gradient-border card"
+description: Call-to-action card framed by a conic gradient border that turns on hover or in a loop. Static under reduced motion.
+---
+
+<ComponentPreview name="cta-gradient-border-card" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/cta-gradient-border-card.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| primary | \{ label, href \} | — (required) |
+| secondary | \{ label, href \} | — |
+| footnote | ReactNode | — |
+| colors | string[] | ["var(--primary)", "var(--ring)", "var(--chart-2)"] |
+| animation | "hover" \| "loop" \| "none" | "hover" |
+| speed | number (s per turn) | 8 |
+| thickness | "thin" \| "regular" | "regular" |
+| labels | \{ pause, play \} | English |
+
+All other `<section>` props are spread onto the root.
+
+## Examples
+
+```tsx
+import { CtaGradientBorderCard } from "@/components/pro/cta-gradient-border-card";
+
+<CtaGradientBorderCard
+  title="Ship your next page before lunch"
+  description="Copy the source, pass in your content and publish."
+  primary={{ label: "Get started free", href: "/start" }}
+  secondary={{ label: "View components", href: "/docs" }}
+/>
+```
+
+Continuous turn with a Pause button:
+
+```tsx
+<CtaGradientBorderCard animation="loop" thickness="thin" speed={10} title="Join 4,000 teams" primary={{ label: "Sign up", href: "/signup" }} />
+```
+
+## Accessibility
+
+- A `<section>` labelled by its heading; actions are real links with a visible focus ring.
+- The gradient layers are `aria-hidden`.
+- `loop` mode shows a Pause / Play button (`aria-pressed`), because the border moves for more than 5 seconds.
+- The border also pauses off-screen and in a hidden tab.
+
+## Reduced motion
+
+The gradient is static, the Pause button is removed and the reveal is a 150 ms fade with no travel. On touch devices `hover` mode is static.
+
+## RTL
+
+Logical properties only. The gradient turns in the reading direction.

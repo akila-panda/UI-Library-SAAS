@@ -1,0 +1,8 @@
+{
+  "name": "blog-index",
+  "title": "Blog Index",
+  "description": "Article listing with an optional featured post, category filter and Load more. Whole-card links with one real link per post, announced result count and focus handling.",
+  "category": "pro",
+  "tags": ["blog", "articles", "listing", "filter", "section", "pro"],
+  "dependencies": ["tw-animate-css"]
+}

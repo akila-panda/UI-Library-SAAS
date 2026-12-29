@@ -1,0 +1,57 @@
+---
+title: Onboarding checklist
+description: Onboarding checklist card with segmented progress, a next step, actions and a done state.
+---
+
+<ComponentPreview name="onboarding-checklist" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/onboarding-checklist.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| steps | `ChecklistStep[]` | — |
+| title / description | ReactNode | "Get started" / — |
+| completed | `string[]` (controlled) | — |
+| defaultCompleted | `string[]` | [] |
+| onCompletedChange | `(ids) => void` | — |
+| onAllDone | `() => void` | — |
+| onDismiss | `() => void` | — |
+| collapsible / defaultOpen | boolean | true / true |
+| doneTitle / doneDescription | ReactNode | "You're all set" / — |
+| labels | `Partial<ChecklistLabels>` | English |
+| as | "h1"–"h4" | "h2" |
+| className | string | — |
+
+`ChecklistStep`: `{ id, title, description?, action?: { label, href?, onClick? } }`. An action shows while its step is open. Pass `completed` and tick steps from your own events (for example when the first teammate joins).
+
+## Examples
+
+```tsx
+const [done, setDone] = useState<string[]>([]);
+
+<OnboardingChecklist
+  steps={steps}
+  completed={done}
+  onCompletedChange={setDone}
+  onAllDone={() => track("onboarding_done")}
+  onDismiss={() => save("dismissed")}
+/>
+```
+
+## Accessibility
+
+Steps are native checkboxes with linked descriptions. Progress is a `progressbar` with a text value. Every change is announced politely. The next step is marked with text, not colour alone.
+
+## Reduced motion
+
+Segments and checks fade without scaling. The done state fades in.
+
+## RTL
+
+Segments fill in reading direction and spacing follows the page direction.

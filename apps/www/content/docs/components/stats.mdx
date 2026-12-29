@@ -1,0 +1,48 @@
+---
+title: Stats
+description: Stats section with count-up numbers and trend badges, as an open row or as cards.
+---
+
+<ComponentPreview name="stats" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/stats.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "row" \| "cards" | "row" |
+| stats | \{ value, label, prefix?, suffix?, decimals?, description?, trend? \}[] | — |
+| title / description | ReactNode | — |
+| locale | string (BCP 47) | user locale |
+| countUp | boolean | true |
+| trendLabels | \{ up: string; down: string \} | \{ up: "Up", down: "Down" \} |
+| className | string | — |
+
+## Examples
+
+```tsx
+import { Stats } from "@/components/sections/stats";
+
+<Stats
+  title="Numbers that hold up"
+  stats={[
+    { value: 12400, suffix: "+", label: "Teams", trend: { value: 18.2 } },
+    { value: 99.99, suffix: "%", decimals: 2, label: "Uptime" },
+  ]}
+/>
+
+<Stats variant="cards" stats={stats} />
+```
+
+## Accessibility
+
+Each stat is a `<dl>` pair, so the label and value are read together. The animated number is hidden from assistive tech and the final value is always available as text. Trend direction is spoken (`trendLabels`), not only coloured.
+
+## Reduced motion
+
+No count-up and no movement: final values show immediately and each item fades in over a short opacity fade. The count-up runs once, only when the stat scrolls into view.

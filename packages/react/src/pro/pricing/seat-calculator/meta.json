@@ -1,0 +1,8 @@
+{
+  "name": "pricing-seat-calculator",
+  "title": "Pricing: Per-seat Calculator",
+  "description": "Per-seat pricing calculator with plan choice, seat stepper and slider, volume discounts, a billing switch and a live total.",
+  "category": "pro",
+  "tags": ["pricing", "seats", "calculator", "team", "pro"],
+  "dependencies": ["motion"]
+}

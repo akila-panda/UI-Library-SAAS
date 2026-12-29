@@ -1,0 +1,69 @@
+---
+title: "Features E: Alternating Rows"
+description: Feature rows that alternate copy and visual left to right, stacking on mobile. Reveals once on scroll; visible without JavaScript.
+---
+
+<ComponentPreview name="features-alternating-rows" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/features-alternating-rows.json
+```
+
+Self-contained: no runtime dependencies beyond `clsx` and `tailwind-merge`.
+
+## Components used
+
+None. Pass your own screenshots, mocks or components as `visual`.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| features | `{ eyebrow?, title, description, points?, visual, action? }[]` | — |
+| title / description | ReactNode | — |
+| startWith | "text" \| "visual" | "text" |
+| headingLevel | 2 \| 3 \| 4 \| 5 \| 6 | 3 |
+| className | string | — |
+
+The section title renders one level above `headingLevel`.
+
+## Examples
+
+```tsx
+import { FeaturesAlternatingRows } from "@/components/blocks/features-alternating-rows";
+
+<FeaturesAlternatingRows
+  title="Everything your team needs"
+  features={[
+    {
+      eyebrow: "Analytics",
+      title: "See what changed, the moment it changes",
+      description: "Live dashboards update as events arrive.",
+      points: ["Real-time charts", "Compare any two date ranges"],
+      action: <a href="/analytics">Explore analytics</a>,
+      visual: <img src="/shots/analytics.png" alt="Analytics dashboard with a weekly revenue chart" />,
+    },
+    { title: "Let routine work run itself", description: "…", visual: <AutomationMock /> },
+  ]}
+/>
+```
+
+Start with the visual:
+
+```tsx
+<FeaturesAlternatingRows startWith="visual" features={features} />
+```
+
+## Accessibility
+
+The section is labelled by its title; rows are list items with real headings. Images need an `alt`; mark decorative mocks `aria-hidden`. Content is visible before hydration and for rows already on screen, so nothing depends on JavaScript to be readable.
+
+## Reduced motion
+
+No movement. Rows below the fold fade in (150 ms) as they approach the viewport.
+
+## RTL
+
+Logical layout only: the first row's copy sits on the reading-start side and every row mirrors automatically.

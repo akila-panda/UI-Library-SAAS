@@ -1,0 +1,11 @@
+{
+  "name": "inbox",
+  "title": "Inbox",
+  "category": "pro/premium",
+  "description": "Three-pane mail app with folders, search, star, archive, delete and a reading pane.",
+  "tier": "pro",
+  "motion": ["pane-crossfade", "list-layout"],
+  "dependencies": ["motion", "clsx", "tailwind-merge"],
+  "rtl": true,
+  "reducedMotion": true
+}

@@ -1,0 +1,55 @@
+---
+title: "Logo Cloud C: Logos and stats"
+description: Logo grid that goes from greyscale to colour on hover, with a stats strip that counts up when scrolled into view.
+---
+
+<ComponentPreview name="logo-cloud-logos-stats" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/logo-cloud-logos-stats.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow / title / description | ReactNode | — |
+| logos | LogoItem[] | — (required) |
+| stats | LogoStat[] | — (required) |
+| columns | 3 \| 4 \| 6 | 6 |
+| countDuration | number (s) | 2 |
+| locale | string | browser |
+
+`LogoItem`: `{ name, logo, href? }`. `LogoStat`: `{ value, label, prefix?, suffix?, decimals? }`. All other `<section>` props are spread onto the root.
+
+## Examples
+
+```tsx
+import { LogoCloudLogosStats } from "@/components/pro/logo-cloud-logos-stats";
+
+<LogoCloudLogosStats
+  title="Teams of every size build with us"
+  logos={[{ name: "Lumen", logo: <LumenLogo />, href: "/customers/lumen" }]}
+  stats={[
+    { value: 4200, suffix: "+", label: "Teams shipping with us" },
+    { value: 99.9, suffix: "%", decimals: 1, label: "Uptime" },
+  ]}
+/>
+```
+
+Use theme colours in the artwork (for example `fill-chart-1`), so the greyscale filter has colour to remove.
+
+## Accessibility
+
+- Logos are a list; the company name is `sr-only` text and the artwork is `aria-hidden`. Linked logos have a visible focus ring and show full colour on focus.
+- Stats are a description list. The animated number is `aria-hidden` and the final value is read from `sr-only` text. Numbers use `tabular-nums`.
+
+## Reduced motion
+
+Stats show their final values immediately, the reveal is a 150 ms fade with no travel and the hover change is instant. On touch devices logos stay muted.
+
+## RTL
+
+Logical properties only; numbers are formatted with `Intl.NumberFormat(locale)`.

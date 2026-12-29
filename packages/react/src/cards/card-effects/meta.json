@@ -1,0 +1,12 @@
+{
+  "name": "card-effects",
+  "title": "Card Effects",
+  "description": "Eight interactive cards: holo tilt, flip, expandable, reveal, swipe stack, payment card, pricing and feature cards.",
+  "category": "cards",
+  "tags": [
+    "card"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "auth-magic-link-otp",
+  "title": "Auth C: Magic Link / OTP",
+  "description": "Passwordless sign-in: email, then a one-time code or an emailed link. Single-input code field with autofill and paste, resend cooldown, inline errors.",
+  "category": "pro",
+  "tags": ["auth", "passwordless", "otp", "magic-link", "form", "pro"],
+  "dependencies": ["motion", "react-hook-form", "zod"]
+}

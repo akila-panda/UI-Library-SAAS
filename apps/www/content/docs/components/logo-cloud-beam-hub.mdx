@@ -1,0 +1,50 @@
+---
+title: "Logo Cloud: Animated Beam Hub"
+description: Logo cloud as a flow. Source logos beam into your logo, which beams out to destination logos.
+---
+
+<ComponentPreview name="logo-cloud-beam-hub" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/logo-cloud-beam-hub.json
+```
+
+Pro block. Components used: [Animated Beam](/docs/components/animated-beam).
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title / description | ReactNode | — |
+| sources | \{ name, icon \}[] | — (required, 2–5) |
+| destinations | \{ name, icon \}[] | — (required, 2–5) |
+| center | ReactNode | — (required) |
+| sourcesLabel / destinationsLabel | string | "Sources" / "Destinations" |
+| action | \{ label, href \} | — |
+| duration | number (s per beam pass) | 3 |
+| gradientStart / gradientStop | string | var(--primary) / var(--ring) |
+| labels | \{ pause, play \} | English |
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<LogoCloudBeamHub
+  title="Every tool in, every tool out"
+  sources={[{ name: "Forms", icon: <FormIcon /> }, { name: "Payments", icon: <CardIcon /> }]}
+  destinations={[{ name: "Warehouse", icon: <DbIcon /> }, { name: "Mail", icon: <MailIcon /> }]}
+  center={<Logo />}
+  action={{ label: "Browse all integrations", href: "/integrations" }}
+/>
+```
+
+## Accessibility
+
+The title is an `h2`. Sources and destinations are two labelled lists; icons are decorative and each name is real text (visible on wider layouts, visually hidden on narrow ones). Beams are decorative, run for more than 5 s, and so come with a Pause animation button; they also stop off-screen and in hidden tabs. Faint static connectors stay visible when beams are paused.
+
+## Reduced motion
+
+Beams render as static paths, the Pause button is hidden and nodes fade in (150 ms) with no travel or scale.

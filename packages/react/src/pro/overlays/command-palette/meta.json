@@ -1,0 +1,8 @@
+{
+  "name": "command-palette",
+  "title": "Command Palette",
+  "description": "Cmd/Ctrl+K launcher built on the native dialog. Ranked matching, grouped results, full ARIA combobox keyboard support, animated open and close.",
+  "category": "pro",
+  "tags": ["command", "palette", "search", "launcher", "keyboard", "dialog", "pro"],
+  "dependencies": []
+}

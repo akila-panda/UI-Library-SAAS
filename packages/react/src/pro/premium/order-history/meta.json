@@ -1,0 +1,11 @@
+{
+  "name": "order-history",
+  "title": "Order History",
+  "category": "pro/premium",
+  "description": "Past orders with status filter, search, expandable details, tracking timeline and reorder, track and invoice actions.",
+  "tier": "pro",
+  "motion": ["reveal", "expand", "list-layout"],
+  "dependencies": ["motion", "clsx", "tailwind-merge"],
+  "rtl": true,
+  "reducedMotion": true
+}

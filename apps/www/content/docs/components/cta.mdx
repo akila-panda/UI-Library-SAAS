@@ -1,0 +1,52 @@
+---
+title: CTA
+description: Call-to-action section as a banner or a card, with a dot or wave backdrop and a magnetic primary button.
+---
+
+<ComponentPreview name="cta" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/cta.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | "banner" \| "card" | "banner" |
+| background | "wavy" \| "dots" \| "none" | "dots" |
+| eyebrow | ReactNode | — |
+| title | ReactNode | — |
+| description | ReactNode | — |
+| primaryAction | `{ label, href?, onClick? }` | — |
+| secondaryAction | `{ label, href?, onClick? }` | — |
+| as | "h1"–"h4" | "h2" |
+| className | string | — |
+
+An action with `href` renders a link, otherwise a button.
+
+## Examples
+
+```tsx
+<Cta
+  variant="card"
+  background="wavy"
+  title="Ready when you are"
+  primaryAction={{ label: "Get started", href: "/signup" }}
+  secondaryAction={{ label: "See pricing", href: "/pricing" }}
+/>
+```
+
+## Accessibility
+
+A `<section>` with a configurable heading level. Backdrops are `aria-hidden`. Both actions are native links or buttons with visible focus.
+
+## Reduced motion
+
+The content fades in instead of rising, the waves fade in without sliding, and the magnetic pull is off. The backdrop never loops. The pull is also off on touch devices.
+
+## RTL
+
+Layout uses logical properties, the waves slide in from the inline end, and the banner puts the text at the inline start.

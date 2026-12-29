@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overheard · T1 SaaS landing (prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500&family=Schibsted+Grotesk:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Prototype for template T1. Colours use the library's shadcn variable names so the
+   built template re-themes; the extra --marker/--tag-* roles are template-only. */
+:root {
+  --radius: 14px;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.21 0.03 262);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.955 0.004 262);
+  --muted-foreground: oklch(0.45 0.02 262);
+  --border: oklch(0.9 0.006 262);
+  --primary: oklch(0.22 0.035 262);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.55 0.19 262);
+  --ink: oklch(0.2 0.035 262);
+  --ink-2: oklch(0.26 0.035 262);
+  --ink-muted: oklch(0.8 0.02 262);
+  --marker: oklch(0.91 0.17 102);
+  --marker-deep: oklch(0.84 0.17 95);
+  --tag-pricing: oklch(0.91 0.17 102);
+  --tag-onboarding: oklch(0.88 0.12 165);
+  --tag-trust: oklch(0.86 0.09 345);
+  --tag-integrations: oklch(0.87 0.08 232);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --z-sticky: 10; --z-popover: 20; --z-flyer: 30;
+  --font-ui: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-voice: "Literata", Georgia, serif;
+  --shell: min(1200px, 100% - 2 * clamp(20px, 4vw, 48px));
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 17px/1.6 var(--font-ui); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.shell { width: var(--shell); margin-inline: auto; }
+.voice { font-family: var(--font-voice); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 6px; }
+
+/* Marker: the brand's one mark. A solid fill that sweeps in, never gradient text. */
+.mk { background: linear-gradient(var(--mk, var(--marker)), var(--mk, var(--marker))) no-repeat 0 62% / 0% 78%; transition: background-size 0.8s var(--ease-out); padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; border-radius: 3px; }
+.mk.on { background-size: 100% 78%; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 24px; border-radius: 12px; font-weight: 700; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; transition: transform 0.25s var(--ease-out), background-color 0.2s, box-shadow 0.25s var(--ease-out); }
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn-ink { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 1px 0 oklch(1 0 0 / 0.12) inset, 0 8px 20px -10px oklch(0.2 0.05 262 / 0.6); }
+.btn-ink:hover { background: oklch(0.3 0.045 262); }
+.btn-marker { background: var(--marker); color: var(--ink); }
+.btn-marker:hover { background: var(--marker-deep); }
+.btn-ghost { color: var(--foreground); padding: 0 6px; height: auto; font-weight: 600; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.btn-ghost:hover { text-decoration-color: var(--foreground); }
+.btn svg { transition: transform 0.3s var(--ease-out); }
+.btn:hover svg { transform: translateX(3px); }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: var(--z-sticky); background: oklch(0.985 0 0 / 0.86); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+.nav.scrolled { border-bottom-color: var(--border); }
+.nav .shell { display: flex; align-items: center; gap: 32px; height: 68px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; letter-spacing: -0.03em; text-decoration: none; }
+.logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); display: grid; place-items: center; }
+.nav-links { display: flex; gap: 28px; font-size: 15px; font-weight: 500; color: var(--muted-foreground); }
+.nav-links a { text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(--foreground); }
+.nav-end { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.nav-end .btn { height: 42px; padding: 0 18px; font-size: 15px; }
+.nav-signin { font-size: 15px; font-weight: 600; text-decoration: none; }
+
+/* Hero */
+.hero { padding: clamp(48px, 8vw, 96px) 0 clamp(64px, 9vw, 120px); overflow: clip; }
+.hero .shell { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.hero h1 { font-size: clamp(2.8rem, 6.2vw, 5.4rem); }
+.hero-sub { margin-top: 28px; font-size: clamp(18px, 1.6vw, 20px); color: var(--muted-foreground); max-width: 34ch; }
+.hero-cta { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.live-n { color: var(--foreground); font-weight: 700; }
+.hero-proof { margin-top: 40px; display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted-foreground); }
+.faces { display: flex; }
+.face { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--background); margin-left: -8px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--ink); }
+.face:first-child { margin-left: 0; }
+
+.stage { position: relative; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 30px 60px -30px oklch(0.25 0.05 262 / 0.35), 0 2px 6px oklch(0.25 0.05 262 / 0.06); }
+.call { overflow: hidden; }
+.call-head { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.rec { width: 9px; height: 9px; border-radius: 50%; background: oklch(0.63 0.22 27); box-shadow: 0 0 0 4px oklch(0.63 0.22 27 / 0.15); animation: pulse 1.6s var(--ease-standard) infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px oklch(0.63 0.22 27 / 0); } }
+.call-title { font-weight: 700; }
+.call-meta { color: var(--muted-foreground); margin-left: auto; font-variant-numeric: tabular-nums; }
+.wave { display: flex; align-items: center; gap: 3px; height: 40px; padding: 0 20px; margin: 14px 0 4px; }
+.wave i { flex: 1; background: var(--border); border-radius: 2px; height: var(--h); }
+.wave i.played { background: var(--ink); }
+.lines { padding: 8px 20px 22px; display: grid; gap: 16px; }
+.line { display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.who { font-size: 13px; color: var(--muted-foreground); display: flex; gap: 10px; }
+.who b { color: var(--foreground); font-weight: 600; }
+.said { font-family: var(--font-voice); font-size: 16.5px; line-height: 1.55; margin-top: 2px; }
+.said .mk { position: relative; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--font-ui); padding: 5px 8px; border-radius: 6px; background: var(--ink); color: oklch(0.98 0 0); vertical-align: 3px; margin-left: 6px; opacity: 0; transform: translateY(4px); transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out); }
+.tag::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--mk); }
+.tag.on { opacity: 1; transform: none; }
+
+.board { position: relative; margin: -40px clamp(-16px, -1.5vw, 0px) 0 auto; width: min(330px, 78%); padding: 18px; }
+.board h4 { margin: 0 0 12px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; }
+.board h4 span { color: var(--muted-foreground); font-weight: 500; }
+.cluster { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; font-size: 14px; font-weight: 600; transition: background-color 0.5s; }
+.cluster + .cluster { margin-top: 2px; }
+.cluster .sw { width: 12px; height: 12px; border-radius: 3px; background: var(--mk); }
+.cluster .n { font-variant-numeric: tabular-nums; color: var(--muted-foreground); font-weight: 600; min-width: 2ch; text-align: right; }
+.cluster.flash { background: color-mix(in oklch, var(--mk) 45%, transparent); }
+.flyer { position: fixed; z-index: var(--z-flyer); pointer-events: none; font: 500 14px/1.3 var(--font-voice); padding: 4px 8px; border-radius: 6px; background: var(--mk); color: var(--ink); max-width: 260px; box-shadow: 0 12px 24px -12px oklch(0.2 0.05 262 / 0.5); }
+
+/* Logos */
+.logos { padding: 8px 0 clamp(72px, 10vw, 128px); }
+.logos .shell { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 48px; }
+.logos p { font-size: 15px; color: var(--muted-foreground); max-width: 22ch; }
+.logo-row { display: flex; flex-wrap: wrap; gap: 18px 44px; align-items: center; flex: 1; justify-content: space-between; }
+.wm { font-size: 22px; color: oklch(0.42 0.02 262); white-space: nowrap; }
+.wm.a { font-weight: 900; letter-spacing: -0.05em; }
+.wm.b { font-family: var(--font-voice); font-weight: 500; }
+.wm.c { font-weight: 600; letter-spacing: 0.14em; font-size: 15px; text-transform: uppercase; }
+.wm.d { font-weight: 800; font-style: italic; letter-spacing: -0.02em; }
+.wm.e { font-weight: 500; letter-spacing: -0.02em; }
+
+.marquee { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.mq-track { display: flex; width: max-content; animation: mq 36s linear infinite; }
+.mq-set { display: flex; align-items: center; gap: 56px; padding-right: 56px; }
+.marquee:hover .mq-track { animation-play-state: paused; }
+@keyframes mq { to { transform: translateX(-50%); } }
+
+/* Section heads: no eyebrows; heading + one line */
+.sec { padding: clamp(80px, 11vw, 150px) 0; }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px 64px; align-items: end; margin-bottom: clamp(48px, 6vw, 80px); }
+.sec-head h2 { font-size: clamp(2.2rem, 4.4vw, 3.8rem); }
+.sec-head p { color: var(--muted-foreground); font-size: 18px; max-width: 46ch; }
+
+/* Steps: a real sequence, drawn as one track */
+.track { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.track svg.rail { position: absolute; left: 0; top: 23px; width: 100%; height: 4px; overflow: visible; }
+.rail path { stroke: var(--ink); stroke-width: 2; fill: none; stroke-dasharray: 6 8; }
+.stop { position: relative; }
+.stop-n { width: 48px; height: 48px; border-radius: 50%; background: var(--background); border: 2px solid var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 18px; position: relative; }
+.stop:nth-child(3) .stop-n { background: var(--ink); color: var(--marker); }
+.stop h3 { font-size: 28px; margin: 28px 0 10px; }
+.stop p { color: var(--muted-foreground); max-width: 32ch; }
+.art { margin-top: 26px; }
+.bot { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 12px; background: var(--muted); font-size: 14px; font-weight: 600; }
+.bot .av { width: 28px; height: 28px; background: var(--ink); }
+.bot small { color: var(--muted-foreground); font-weight: 500; }
+.snip { font-family: var(--font-voice); font-size: 17px; line-height: 1.5; }
+.ticket { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; background: var(--card); max-width: 320px; }
+.ticket b { display: block; margin-bottom: 8px; }
+.cite { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--muted-foreground); padding-top: 8px; border-top: 1px dashed var(--border); }
+.cite q { font-family: var(--font-voice); color: var(--foreground); font-size: 14px; }
+
+/* Ask: drenched ink section */
+.ask { background: var(--ink); color: oklch(0.97 0 0); border-radius: clamp(0px, 3vw, 32px); margin-inline: clamp(0px, 1.5vw, 20px); }
+.ask .sec-head p { color: var(--ink-muted); }
+.ask-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px; }
+.q { align-self: start; background: var(--ink-2); border: 1px solid oklch(1 0 0 / 0.08); border-radius: 20px; padding: clamp(20px, 3vw, 32px); }
+.q-input { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: oklch(0.18 0.03 262); border: 1px solid oklch(1 0 0 / 0.1); font-size: 17px; min-height: 56px; }
+.q-input .caret { width: 2px; height: 22px; background: var(--marker); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.answer { margin-top: 26px; font-size: 18px; line-height: 1.7; color: oklch(0.93 0.01 262); }
+.answer p + p { margin-top: 14px; }
+.ref { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin: 0 2px; border-radius: 6px; background: var(--marker); color: var(--ink); font-size: 12px; font-weight: 800; vertical-align: 2px; cursor: pointer; border: 0; transition: transform 0.25s var(--ease-out); }
+.ref:hover, .ref[aria-expanded="true"] { transform: translateY(-2px); }
+.sources { display: grid; gap: 10px; align-content: start; }
+.src { background: var(--ink-2); border: 1px solid oklch(1 0 0 / 0.08); border-radius: 16px; padding: 16px 18px; transition: border-color 0.3s, background-color 0.3s; }
+.src.lit { border-color: var(--marker); background: oklch(0.29 0.04 262); }
+.src-top { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-muted); }
+.src-top .ref { margin: 0; cursor: default; }
+.src-top time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.src q { display: block; margin-top: 10px; font-family: var(--font-voice); font-size: 16px; line-height: 1.5; color: oklch(0.96 0 0); quotes: "“" "”"; }
+.play { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--marker); background: none; border: 0; padding: 0; cursor: pointer; }
+
+/* Trend */
+.trend-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.trend-copy h2 { font-size: clamp(2.2rem, 4.4vw, 3.8rem); }
+.trend-copy p { margin-top: 22px; color: var(--muted-foreground); font-size: 18px; max-width: 40ch; }
+.facts { margin: 32px 0 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.facts li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; }
+.facts svg { margin-top: 4px; }
+.chart { padding: clamp(20px, 3vw, 32px); }
+.chart-top { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: baseline; justify-content: space-between; }
+.chart-top b { font-size: 18px; }
+.chart-top span { font-size: 14px; color: var(--muted-foreground); }
+.bars { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 8px; height: 240px; margin-top: 28px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+.bar { position: relative; height: var(--v); background: var(--muted); border-radius: 6px 6px 2px 2px; transform-origin: bottom; }
+.bar.hot { background: var(--tag-trust); }
+.bar span { position: absolute; bottom: -26px; left: 50%; translate: -50% 0; font-size: 12px; color: var(--muted-foreground); }
+.note { position: absolute; left: calc(100% / 12 * 3.2); top: 0; display: flex; gap: 10px; align-items: flex-start; max-width: 230px; }
+.note p { font-size: 14px; line-height: 1.4; background: var(--card); padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.note svg { flex: none; margin-top: 16px; }
+.chart-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: var(--muted); font-size: 13px; font-weight: 600; }
+.chip i { width: 9px; height: 9px; border-radius: 3px; background: var(--mk); }
+
+/* Testimonial */
+.voice-block { padding-block: clamp(40px, 6vw, 80px) clamp(80px, 11vw, 150px); }
+.vq { max-width: 980px; margin-inline: auto; }
+.vq-meta { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.vq-meta .av { width: 44px; height: 44px; font-size: 15px; }
+.vq-meta b { color: var(--foreground); display: block; font-size: 16px; }
+.vq blockquote { margin: 28px 0 0; font-family: var(--font-voice); font-size: clamp(1.7rem, 3.4vw, 2.75rem); line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
+.w { display: inline-block; }
+.vq-foot { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; color: var(--muted-foreground); }
+
+/* Pricing */
+.price-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 48px; }
+.price-head h2 { font-size: clamp(2.2rem, 4.4vw, 3.8rem); }
+.toggle { display: inline-flex; padding: 4px; border-radius: 12px; background: var(--muted); position: relative; }
+.toggle button { position: relative; z-index: 1; border: 0; background: none; height: 40px; padding: 0 16px; border-radius: 9px; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--muted-foreground); transition: color 0.3s; }
+.toggle button[aria-pressed="true"] { color: var(--foreground); }
+.toggle .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 9px; background: var(--card); box-shadow: 0 1px 3px oklch(0.2 0.03 262 / 0.15); transition: transform 0.45s var(--ease-out); }
+.save { font-size: 12px; font-weight: 800; background: var(--marker); color: var(--ink); padding: 2px 6px; border-radius: 5px; margin-left: 6px; }
+.plans { display: grid; grid-template-columns: 1fr 1.15fr 1fr; border: 1px solid var(--border); border-radius: 22px; background: var(--card); }
+.plan { padding: clamp(24px, 3vw, 40px); display: flex; flex-direction: column; }
+.plan + .plan { border-left: 1px solid var(--border); }
+.plan.lead { background: var(--ink); color: oklch(0.97 0 0); border-radius: 22px; margin: -14px 0; box-shadow: 0 40px 70px -40px oklch(0.2 0.05 262 / 0.7); border: 0; }
+.plan.lead + .plan { border-left: 0; }
+.plan.lead { position: relative; }
+.plan.lead ul { margin-top: 22px; }
+@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.beam::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--beam), transparent 0 70%, var(--marker) 88%, transparent 96%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: beam 5s linear infinite; pointer-events: none; }
+@keyframes beam { to { --beam: 360deg; } }
+.seats { margin-top: 22px; padding: 16px; border-radius: 14px; background: oklch(1 0 0 / 0.06); border: 1px solid oklch(1 0 0 / 0.1); }
+.seats label { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-muted); }
+.seats label b { color: oklch(0.98 0 0); font-size: 15px; }
+.seats input { width: 100%; margin: 12px 0 10px; accent-color: var(--marker); height: 20px; cursor: pointer; }
+.seats p { font-size: 14px; color: var(--ink-muted); }
+.seats p b { color: var(--marker); font-size: 18px; font-weight: 800; }
+.plan h3 { font-size: 22px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+.plan .for { margin-top: 6px; font-size: 15px; color: var(--muted-foreground); }
+.plan.lead .for, .plan.lead .per, .plan.lead li { color: var(--ink-muted); }
+.amount { margin-top: 28px; display: flex; align-items: baseline; gap: 6px; min-height: 64px; }
+.amount .num { font-size: 56px; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; display: inline-block; }
+.amount .per { font-size: 15px; color: var(--muted-foreground); }
+.plan ul { list-style: none; margin: 28px 0 32px; padding: 0; display: grid; gap: 12px; font-size: 15px; }
+.plan li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+.plan li svg { margin-top: 4px; }
+.plan .btn { margin-top: auto; justify-content: center; width: 100%; }
+.btn-line { border: 1.5px solid var(--border); background: transparent; }
+.btn-line:hover { border-color: var(--foreground); }
+
+/* FAQ */
+.faq-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); }
+.faq-grid h2 { font-size: clamp(2.2rem, 4.4vw, 3.8rem); }
+.faq-grid > div > p { margin-top: 20px; color: var(--muted-foreground); }
+details { border-bottom: 1px solid var(--border); }
+summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; padding: 24px 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+summary::-webkit-details-marker { display: none; }
+summary .pm { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--muted); display: grid; place-items: center; transition: transform 0.4s var(--ease-out), background-color 0.3s; }
+details[open] summary .pm { transform: rotate(45deg); background: var(--marker); }
+details .a { padding: 0 52px 26px 0; color: var(--muted-foreground); max-width: 62ch; }
+details::details-content { block-size: 0; overflow: clip; transition: block-size 0.45s var(--ease-out), content-visibility 0.45s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+@supports (interpolate-size: allow-keywords) { :root { interpolate-size: allow-keywords; } }
+
+/* Closing band: drenched marker */
+.close { background: var(--marker); color: var(--ink); margin-inline: clamp(0px, 1.5vw, 20px); border-radius: clamp(0px, 3vw, 32px); padding: clamp(64px, 9vw, 120px) 0; overflow: clip; position: relative; }
+.close .shell { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: end; }
+.close h2 { font-size: clamp(2.6rem, 6vw, 5.2rem); max-width: 14ch; }
+.close p { margin-top: 22px; font-size: 19px; max-width: 40ch; }
+.close .btn-ink { height: 60px; padding: 0 30px; font-size: 17px; }
+.close-note { margin-top: 14px; font-size: 14px; text-align: right; }
+
+footer { padding: 64px 0 48px; font-size: 15px; }
+.foot { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
+.foot p { color: var(--muted-foreground); margin-top: 14px; max-width: 30ch; }
+.foot h5 { margin: 0 0 14px; font-size: 15px; }
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--muted-foreground); }
+.foot a { text-decoration: none; }
+.foot a:hover { color: var(--foreground); }
+.legal { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; color: var(--muted-foreground); font-size: 14px; }
+
+/* Responsive */
+@media (max-width: 980px) {
+  .nav-links { display: none; }
+  .hero .shell, .ask-grid, .trend-grid, .faq-grid, .sec-head { grid-template-columns: 1fr; }
+  .hero-sub { max-width: 44ch; }
+  .plans { grid-template-columns: 1fr; }
+  .plan + .plan { border-left: 0; border-top: 1px solid var(--border); }
+  .plan.lead { margin: 0 -1px; }
+  .plan.lead + .plan { border-top: 0; }
+  .foot { grid-template-columns: 1fr 1fr; }
+  .close .shell { grid-template-columns: 1fr; align-items: start; }
+  .close-note { text-align: left; }
+}
+@media (max-width: 720px) {
+  .track { grid-template-columns: 1fr; gap: 48px; padding-left: 0; }
+  .track svg.rail { display: none; }
+  .stop h3 { margin-top: 18px; }
+  .board { width: auto; margin: -28px 14px 0; }
+  .nav-signin { display: none; }
+  .note { left: 4%; }
+  .bars { gap: 5px; }
+  .bar span { font-size: 10px; }
+}
+@media (max-width: 420px) {
+  .foot { grid-template-columns: 1fr; }
+  .call-meta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+
+<header class="nav" id="nav">
+  <div class="shell">
+    <a class="logo" href="#top" aria-label="Overheard home">
+      <span class="logo-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="6" width="2.4" height="4" rx="1.2" fill="#fff"/><rect x="5" y="3" width="2.4" height="10" rx="1.2" fill="#fff"/><rect x="9" y="1" width="2.4" height="14" rx="1.2" fill="oklch(0.91 0.17 102)"/><rect x="13" y="5" width="2.4" height="6" rx="1.2" fill="#fff"/></svg></span>
+      Overheard
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#how">How it works</a><a href="#ask">Ask</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-end">
+      <a class="nav-signin" href="#">Sign in</a>
+      <a class="btn btn-ink" href="#start">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="shell">
+      <div>
+        <h1>Stop paraphrasing <span class="mk on" id="heroMark" data-ui="Flip words|flip-words">your customers.</span></h1>
+        <p class="hero-sub">Overheard listens to every customer call, catches the moments that matter, and files them as quotes your whole team can cite.</p>
+        <div class="hero-cta">
+          <a class="btn btn-ink magnetic" href="#start" data-ui="Magnetic button|magnetic-button">Start free <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <p class="hero-proof"><span class="rec" aria-hidden="true"></span><span><b class="live-n" id="liveCalls" data-ui="Number ticker|number-ticker">418</b> customer calls being heard right now</span></p>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="panel call" role="img" aria-label="A call transcript in which Overheard highlights quotes about pricing, onboarding and trust, and files each one on an evidence board.">
+          <div class="call-head">
+            <span class="rec" aria-hidden="true"></span>
+            <span class="call-title">Call 38 · Halcyon Freight, week-2 check-in</span>
+            <span class="call-meta">18:42</span>
+          </div>
+          <div class="wave" id="wave" aria-hidden="true"></div>
+          <div class="lines">
+            <div class="line">
+              <span class="av" style="background:var(--tag-integrations)">DL</span>
+              <div><div class="who"><b>Dana L.</b><span>ops lead · 16:05</span></div>
+              <p class="said">Honestly the setup was fine. <span class="mk on" data-step="0" style="--mk:var(--tag-onboarding)">It took us maybe twenty minutes to get the whole team in.</span><span class="tag on" style="--mk:var(--tag-onboarding)">Onboarding</span></p></div>
+            </div>
+            <div class="line">
+              <span class="av" style="background:var(--muted)">YO</span>
+              <div><div class="who"><b>You</b><span>16:31</span></div>
+              <p class="said">Good to hear. What would stop you rolling it out wider?</p></div>
+            </div>
+            <div class="line">
+              <span class="av" style="background:var(--tag-integrations)">DL</span>
+              <div><div class="who"><b>Dana L.</b><span>ops lead · 16:40</span></div>
+              <p class="said"><span class="mk on" data-step="1" style="--mk:var(--tag-pricing)">Per-seat pricing gets scary once the drivers need logins.</span><span class="tag on" style="--mk:var(--tag-pricing)">Pricing</span> And <span class="mk on" data-step="2" style="--mk:var(--tag-trust)">our security team will ask where the recordings live.</span><span class="tag on" style="--mk:var(--tag-trust)">Trust</span></p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel board" aria-hidden="true">
+          <h4>Evidence this quarter <span>214 calls</span></h4>
+          <div class="cluster" data-cluster="1" style="--mk:var(--tag-pricing)"><i class="sw"></i>Seat pricing at scale<span class="n" data-final="19">19</span></div>
+          <div class="cluster" data-cluster="0" style="--mk:var(--tag-onboarding)"><i class="sw"></i>Fast team setup<span class="n" data-final="31">31</span></div>
+          <div class="cluster" data-cluster="2" style="--mk:var(--tag-trust)"><i class="sw"></i>Data residency questions<span class="n" data-final="12">12</span></div>
+          <div class="cluster" style="--mk:var(--tag-integrations)"><i class="sw"></i>Wants a Slack digest<span class="n">8</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="logos" aria-label="Customers">
+    <div class="shell">
+      <p>Teams that stopped guessing what customers said</p>
+      <div class="marquee" data-ui="Marquee|marquee"><div class="mq-track"><div class="mq-set"><span class="wm a">halcyon</span><span class="wm b">Tallgrass</span><span class="wm c">Northvale</span><span class="wm d">Kitefin</span><span class="wm e">brightyard</span><span class="wm b">Oldmill &amp; Co</span><span class="wm a">quayside</span><span class="wm c">Ferro</span></div><div class="mq-set" aria-hidden="true"><span class="wm a">halcyon</span><span class="wm b">Tallgrass</span><span class="wm c">Northvale</span><span class="wm d">Kitefin</span><span class="wm e">brightyard</span><span class="wm b">Oldmill &amp; Co</span><span class="wm a">quayside</span><span class="wm c">Ferro</span></div></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="how" style="padding-top:0">
+    <div class="shell">
+      <div class="sec-head">
+        <h2>From a 40-minute call to one line in a spec.</h2>
+        <p>Three steps, and you only do the last one. Overheard handles the listening and the filing.</p>
+      </div>
+      <div class="track" data-ui="Timeline|timeline">
+        <svg class="rail" viewBox="0 0 1000 4" preserveAspectRatio="none" aria-hidden="true"><path d="M24 2 H 976" pathLength="1"/></svg>
+        <div class="stop">
+          <div class="stop-n">1</div>
+          <h3>It joins the call</h3>
+          <p>Connect Zoom, Meet or Teams once. Overheard joins the calls you choose, says hello, and stays quiet.</p>
+          <div class="art"><span class="bot"><span class="av" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1" y="6" width="2.4" height="4" rx="1.2" fill="#fff"/><rect x="5" y="3" width="2.4" height="10" rx="1.2" fill="#fff"/><rect x="9" y="1" width="2.4" height="14" rx="1.2" fill="oklch(0.91 0.17 102)"/><rect x="13" y="5" width="2.4" height="6" rx="1.2" fill="#fff"/></svg></span><span>Overheard Notetaker<br><small>joined · recording with consent</small></span></span></div>
+        </div>
+        <div class="stop">
+          <div class="stop-n">2</div>
+          <h3>It marks what matters</h3>
+          <p>Objections, requests and praise get highlighted and tagged as the call happens. Fix a tag and it learns.</p>
+          <p class="art snip">“We’d pay more <span class="mk on" style="--mk:var(--tag-integrations)">if it posted a summary to Slack</span> every Friday.”</p>
+        </div>
+        <div class="stop">
+          <div class="stop-n">3</div>
+          <h3>You cite it</h3>
+          <p>Drop a quote into a spec, a ticket or a deck. Every quote links back to the exact second it was said.</p>
+          <div class="art ticket"><b>Weekly Slack digest</b><div class="cite"><span>8 quotes</span><q>if it posted a summary to Slack</q></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec ask" id="ask">
+    <div class="shell">
+      <div class="sec-head">
+        <h2>Ask your calls a question. Get answers with receipts.</h2>
+        <p>Every answer is built from what customers actually said, and every claim points at its source. Click a number to see it.</p>
+      </div>
+      <div class="ask-grid">
+        <div class="q">
+          <div class="q-input"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="2"/><path d="m14 14 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="qText">Why do teams stall after the trial?</span><span class="caret" aria-hidden="true"></span></div>
+          <div class="answer" id="answer">
+            <p>Mostly cost at scale. Teams that add frontline staff hit per-seat pricing hard, and three accounts said they paused the rollout because of it <button class="ref" data-src="1" aria-expanded="false" aria-label="Source 1">1</button> <button class="ref" data-src="2" aria-expanded="false" aria-label="Source 2">2</button>.</p>
+            <p>The second blocker is security review. Larger accounts ask where recordings are stored before procurement will sign <button class="ref" data-src="3" aria-expanded="false" aria-label="Source 3">3</button>.</p>
+          </div>
+        </div>
+        <div class="sources">
+          <div class="src" id="src1"><div class="src-top"><span class="ref">1</span>Halcyon Freight · Call 38<time>16:40</time></div><q>Per-seat pricing gets scary once the drivers need logins.</q><button class="play"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5v9l8-4.5z" fill="currentColor"/></svg>Play 0:14</button></div>
+          <div class="src" id="src2"><div class="src-top"><span class="ref">2</span>Kitefin · Call 112<time>22:08</time></div><q>We paused at forty seats. The finance team wanted a flat price first.</q><button class="play"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5v9l8-4.5z" fill="currentColor"/></svg>Play 0:09</button></div>
+          <div class="src" id="src3"><div class="src-top"><span class="ref">3</span>Northvale · Call 97<time>05:51</time></div><q>Before anything else, legal needs to know the recordings stay in the EU.</q><button class="play"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1.5v9l8-4.5z" fill="currentColor"/></svg>Play 0:11</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="shell trend-grid">
+      <div class="trend-copy">
+        <h2>Notice the pattern at call 4, not call 40.</h2>
+        <p>Overheard counts every theme across every call, so a new complaint shows up as a line going up, not a hunch in a retro.</p>
+        <ul class="facts">
+          <li><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Alerts when a theme doubles week on week</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Filter by plan, segment or account owner</span></li>
+          <li><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>A Friday digest in Slack, with the quotes attached</span></li>
+        </ul>
+      </div>
+      <div class="panel chart" role="img" aria-label="Bar chart of weekly mentions of data residency. Mentions are low until week 8, then rise sharply after the enterprise trial launched.">
+        <div class="chart-top"><b>“Where is our data stored?”</b><span>mentions per week, last 12 weeks</span></div>
+        <div class="bars" id="bars">
+          <div class="bar" style="--v:8%"><span>W1</span></div>
+          <div class="bar" style="--v:12%"><span>W2</span></div>
+          <div class="bar" style="--v:6%"><span>W3</span></div>
+          <div class="bar" style="--v:10%"><span>W4</span></div>
+          <div class="bar" style="--v:9%"><span>W5</span></div>
+          <div class="bar" style="--v:14%"><span>W6</span></div>
+          <div class="bar" style="--v:11%"><span>W7</span></div>
+          <div class="bar hot" style="--v:38%"><span>W8</span></div>
+          <div class="bar hot" style="--v:52%"><span>W9</span></div>
+          <div class="bar hot" style="--v:61%"><span>W10</span></div>
+          <div class="bar hot" style="--v:74%"><span>W11</span></div>
+          <div class="bar hot" style="--v:88%"><span>W12</span></div>
+          <div class="note"><p>Enterprise trial launched. Mentions up 6× in five weeks.</p><svg width="34" height="64" viewBox="0 0 34 64" fill="none" aria-hidden="true"><path d="M2 6c18 0 28 14 28 52m0 0-4-6m4 6 4-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+        </div>
+        <div class="chart-foot">
+          <span class="chip" style="--mk:var(--tag-trust)"><i></i>Trust</span>
+          <span class="chip" style="--mk:var(--tag-pricing)"><i></i>Pricing</span>
+          <span class="chip" style="--mk:var(--tag-onboarding)"><i></i>Onboarding</span>
+          <span class="chip" style="--mk:var(--tag-integrations)"><i></i>Integrations</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="voice-block" aria-label="Customer story">
+    <figure class="shell vq" style="margin-block:0">
+      <figcaption class="vq-meta"><span class="av" style="background:var(--tag-onboarding)">PR</span><span><b>Priya Raman</b>Head of Research, Tallgrass · quoted from Call 7 at 31:12</span></figcaption>
+      <blockquote id="vqText" data-ui="Text animate|text-animate">“We used to argue about what customers wanted. Now someone just <span class="mk on" id="quoteMark">pastes the quote and the argument ends.</span>”</blockquote>
+      <div class="vq-foot"><span>Research synthesis time: 2 weeks → 2 days</span><span>Read the Tallgrass story →</span></div>
+    </figure>
+  </section>
+
+  <section class="sec" id="pricing" style="padding-top:0">
+    <div class="shell">
+      <div class="price-head">
+        <h2>Pay for the calls,<br>not for every reader.</h2>
+        <div class="toggle" role="group" aria-label="Billing period">
+          <span class="thumb" id="thumb"></span>
+          <button type="button" aria-pressed="false" data-period="m">Monthly</button>
+          <button type="button" aria-pressed="true" data-period="y">Yearly<span class="save">−20%</span></button>
+        </div>
+      </div>
+      <div class="plans" data-ui="Pricing|pricing">
+        <div class="plan">
+          <h3>Notebook</h3>
+          <p class="for">For one person trying it out</p>
+          <div class="amount"><span class="num" data-m="0" data-y="0">$0</span></div>
+          <ul>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>10 recorded calls a month</li>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Highlights and tags</li>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>30-day history</li>
+          </ul>
+          <a class="btn btn-line" href="#start">Start free</a>
+        </div>
+        <div class="plan lead beam" data-ui="Border beam|border-beam">
+          <h3>Team <span class="save" style="margin:0">Most teams pick this</span></h3>
+          <p class="for">Unlimited readers. You pay per recorder.</p>
+          <div class="amount"><span class="num" data-m="30" data-y="24">$24</span><span class="per">per recorder / month</span></div>
+          <div class="seats" data-ui="Seat calculator|pricing-seat-calculator">
+            <label for="seats"><span>People who run customer calls</span><b id="seatN">5</b></label>
+            <input type="range" id="seats" min="1" max="40" value="5">
+            <p><b id="seatTotal">$120</b> a month <span id="seatBill">billed yearly</span>. Everyone else reads free.</p>
+          </div>
+          <ul>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="oklch(0.91 0.17 102)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited calls and history</li>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="oklch(0.91 0.17 102)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Ask, with cited answers</li>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="oklch(0.91 0.17 102)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Theme trends and alerts</li>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="oklch(0.91 0.17 102)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Slack, Linear and Notion</li>
+          </ul>
+          <a class="btn btn-marker" href="#start">Start a 14-day trial</a>
+        </div>
+        <div class="plan">
+          <h3>Organisation</h3>
+          <p class="for">For security reviews and many teams</p>
+          <div class="amount"><span class="num" style="font-size:40px">Let’s talk</span></div>
+          <ul>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Choose EU, US or AU storage</li>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>SSO, SCIM and audit log</li>
+            <li><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Flat yearly price</li>
+          </ul>
+          <a class="btn btn-line" href="#start">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq" style="padding-top:0">
+    <div class="shell faq-grid" data-ui="FAQ|faq">
+      <div>
+        <h2>Questions people ask on our own calls.</h2>
+        <p>Something else? Email hello@overheard.example and a person replies.</p>
+      </div>
+      <div>
+        <details open><summary>Do customers know they’re being recorded?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><p class="a">Yes. The notetaker announces itself when it joins, and you can send a consent line in the invite. Anyone on the call can ask it to leave.</p></details>
+        <details><summary>Where are recordings stored?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><p class="a">In the region you pick when you sign up. Organisation plans can choose EU, US or AU storage and set how long recordings are kept.</p></details>
+        <details><summary>Who counts as a recorder?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><p class="a">Anyone whose calls Overheard joins. Everyone else, from designers to the CEO, reads and cites for free.</p></details>
+        <details><summary>Can I upload old calls?<span class="pm" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></summary><p class="a">Drag in audio or video files and they get the same highlights and tags as live calls.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="start" data-ui="CTA|cta">
+    <div class="shell">
+      <div>
+        <h2>Your next customer call is already booked.</h2>
+        <p>Connect your calendar in two minutes and let Overheard take the notes.</p>
+      </div>
+      <div>
+        <a class="btn btn-ink magnetic" href="#" data-ui="Magnetic button|magnetic-button">Start free <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <p class="close-note">No card needed</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-ui="Footer|footer">
+  <div class="shell">
+    <div class="foot">
+      <div><a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="6" width="2.4" height="4" rx="1.2" fill="#fff"/><rect x="5" y="3" width="2.4" height="10" rx="1.2" fill="#fff"/><rect x="9" y="1" width="2.4" height="14" rx="1.2" fill="oklch(0.91 0.17 102)"/><rect x="13" y="5" width="2.4" height="6" rx="1.2" fill="#fff"/></svg></span>Overheard</a><p>Customer research that remembers every word.</p></div>
+      <div><h5>Product</h5><ul><li><a href="#how">How it works</a></li><li><a href="#ask">Ask</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Changelog</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="#">About</a></li><li><a href="#">Customers</a></li><li><a href="#">Careers</a></li></ul></div>
+      <div><h5>Trust</h5><ul><li><a href="#">Security</a></li><li><a href="#">Privacy</a></li><li><a href="#">Status</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 Overheard. Template copy, swap in your own.</span><span>Made with the UI Library</span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  // Waveform
+  const wave = document.getElementById('wave');
+  const N = 64;
+  for (let i = 0; i < N; i++) {
+    const b = document.createElement('i');
+    const h = 18 + Math.abs(Math.sin(i * 0.9) * 50 + Math.sin(i * 0.31) * 30);
+    b.style.setProperty('--h', Math.min(100, h) + '%');
+    wave.appendChild(b);
+  }
+  const bars = [...wave.children];
+  let head = Math.round(N * 0.38);
+  const paint = () => bars.forEach((b, i) => b.classList.toggle('played', i < head));
+  paint();
+
+  // Hero choreography. Default HTML is the finished state; motion replays it.
+  const marks = [...document.querySelectorAll('.said .mk[data-step]')];
+  const tags = marks.map(m => m.nextElementSibling);
+  const clusters = [...document.querySelectorAll('.cluster[data-cluster]')];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const heroMark = document.getElementById('heroMark');
+
+  async function fly(mark, cluster) {
+    const a = mark.getBoundingClientRect(), b = cluster.getBoundingClientRect();
+    if (!a.width || a.bottom < 0 || a.top > innerHeight) return;
+    const f = document.createElement('div');
+    f.className = 'flyer';
+    f.style.setProperty('--mk', getComputedStyle(mark).getPropertyValue('--mk'));
+    f.textContent = mark.textContent.length > 38 ? mark.textContent.slice(0, 36) + '…' : mark.textContent;
+    f.style.left = a.left + 'px'; f.style.top = a.top + 'px';
+    document.body.appendChild(f);
+    const dx = b.left + 24 - a.left, dy = b.top + 4 - a.top;
+    await f.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1, filter: 'blur(0)' },
+      { transform: `translate(${dx * 0.55}px, ${dy * 0.4 - 30}px) scale(0.85)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0.4)`, opacity: 0, filter: 'blur(2px)' }
+    ], { duration: 900, easing: 'cubic-bezier(0.5, 0, 0.2, 1)' }).finished;
+    f.remove();
+  }
+
+  async function loop() {
+    heroMark.classList.remove('on');
+    await sleep(350);
+    heroMark.classList.add('on');
+    while (true) {
+      marks.forEach(m => m.classList.remove('on'));
+      tags.forEach(t => t.classList.remove('on'));
+      clusters.forEach(c => { const n = c.querySelector('.n'); n.textContent = +n.dataset.final - 1; });
+      head = Math.round(N * 0.38); paint();
+      await sleep(900);
+      for (let i = 0; i < marks.length; i++) {
+        head += 6; paint();
+        marks[i].classList.add('on');
+        await sleep(650);
+        tags[i].classList.add('on');
+        const c = clusters.find(c => c.dataset.cluster == i);
+        await fly(marks[i], c);
+        const n = c.querySelector('.n'); n.textContent = n.dataset.final;
+        c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 700);
+        await sleep(700);
+      }
+      await sleep(4200);
+    }
+  }
+  if (!reduce) loop();
+
+  // Rail draw + bars grow on view
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || reduce) return;
+    io.unobserve(e.target);
+    if (e.target.matches('.rail path')) {
+      e.target.animate([{ strokeDashoffset: 1, strokeDasharray: '1 1' }, { strokeDashoffset: 0, strokeDasharray: '1 1' }], { duration: 1400, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+    }
+    if (e.target.id === 'bars') {
+      [...e.target.querySelectorAll('.bar')].forEach((b, i) => b.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 800, delay: i * 45, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'backwards' }));
+      e.target.querySelector('.note').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 900, easing: 'ease-out', fill: 'backwards' });
+    }
+    if (e.target.id === 'quoteMark') { e.target.classList.remove('on'); requestAnimationFrame(() => requestAnimationFrame(() => e.target.classList.add('on'))); }
+    if (e.target.id === 'answer') typeQuestion();
+  }), { threshold: 0.4 });
+  ['.rail path', '#bars', '#quoteMark', '#answer'].forEach(s => io.observe(document.querySelector(s)));
+
+  // Ask: type the question, then reveal the answer
+  async function typeQuestion() {
+    const q = document.getElementById('qText'), text = q.textContent, ans = document.getElementById('answer');
+    q.textContent = '';
+    ans.style.opacity = 0;
+    for (const ch of text) { q.textContent += ch; await sleep(32); }
+    await sleep(300);
+    ans.animate([{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 700, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+    ans.style.opacity = 1;
+  }
+
+  // Citations light up their source
+  document.querySelectorAll('.answer .ref').forEach(r => {
+    const src = document.getElementById('src' + r.dataset.src);
+    const on = v => { src.classList.toggle('lit', v); r.setAttribute('aria-expanded', v); };
+    r.addEventListener('mouseenter', () => on(true));
+    r.addEventListener('mouseleave', () => on(false));
+    r.addEventListener('focus', () => on(true));
+    r.addEventListener('blur', () => on(false));
+    r.addEventListener('click', () => { on(true); src.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); });
+  });
+
+  // Pricing toggle
+  const thumb = document.getElementById('thumb');
+  const btns = [...document.querySelectorAll('.toggle button')];
+  const place = b => { thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = `translateX(${b.offsetLeft - 4}px)`; };
+  place(btns.find(b => b.getAttribute('aria-pressed') === 'true'));
+  addEventListener('resize', () => place(btns.find(b => b.getAttribute('aria-pressed') === 'true')));
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b));
+    place(b);
+    document.querySelectorAll('.num[data-m]').forEach(n => {
+      const v = '$' + n.dataset[b.dataset.period];
+      if (n.textContent === v) return;
+      if (reduce) { n.textContent = v; return; }
+      n.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-40%)', opacity: 0 }], { duration: 160, easing: 'ease-in' }).finished.then(() => {
+        n.textContent = v;
+        n.animate([{ transform: 'translateY(40%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+      });
+    });
+  }));
+  // Library: flip words on the hero marker
+  const words = ['your customers.', 'your users.', 'your buyers.', 'your patients.'];
+  let wi = 0;
+  heroMark.style.display = 'inline-block';
+  if (!reduce) setInterval(() => {
+    if (document.hidden) return;
+    wi = (wi + 1) % words.length;
+    heroMark.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateY(-30%)', filter: 'blur(6px)' }], { duration: 260, easing: 'ease-in' }).finished.then(() => {
+      heroMark.textContent = words[wi];
+      heroMark.classList.remove('on'); void heroMark.offsetWidth; heroMark.classList.add('on');
+      heroMark.animate([{ opacity: 0, transform: 'translateY(30%)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: 420, easing: 'cubic-bezier(0.16,1,0.3,1)' });
+    });
+  }, 3600);
+
+  // Library: number ticker on the live count
+  const liveEl = document.getElementById('liveCalls');
+  let calls = 418; ticker(liveEl, calls);
+  setInterval(() => { calls = Math.max(380, Math.min(470, calls + Math.round((Math.random() - 0.45) * 7))); ticker(liveEl, calls); }, 2400);
+
+  // Library: magnetic buttons
+  if (!reduce && matchMedia('(pointer: fine)').matches) document.querySelectorAll('.magnetic').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.18}px ${(e.clientY - r.top - r.height / 2) * 0.28}px`; });
+    b.addEventListener('pointerleave', () => { b.animate([{ translate: b.style.translate }, { translate: '0 0' }], { duration: 500, easing: 'cubic-bezier(0.16,1,0.3,1)' }); b.style.translate = '0 0'; });
+  });
+
+  // Library: text animate, word by word, on the customer quote
+  const vq = document.getElementById('vqText');
+  (function wrap(node) {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => { if (!part) return; if (/^\s+$/.test(part)) frag.append(part); else { const w = document.createElement('span'); w.className = 'w'; w.textContent = part; frag.append(w); } });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) wrap(n);
+    });
+  })(vq);
+  const vqIo = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting || reduce) return; vqIo.disconnect();
+    vq.querySelectorAll('.w').forEach((w, i) => w.animate([{ opacity: 0.12, filter: 'blur(4px)', transform: 'translateY(0.15em)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 600, delay: i * 45, easing: 'cubic-bezier(0.16,1,0.3,1)', fill: 'backwards' }));
+  }, { threshold: 0.6 });
+  vqIo.observe(vq);
+
+  // Library: seat calculator; totals roll with the number ticker
+  const seats = document.getElementById('seats'), seatN = document.getElementById('seatN'), seatTotal = document.getElementById('seatTotal'), seatBill = document.getElementById('seatBill');
+  const period = () => document.querySelector('.toggle button[aria-pressed="true"]').dataset.period;
+  function updateSeats() {
+    const n = +seats.value, price = period() === 'y' ? 24 : 30;
+    seatN.textContent = n; ticker(seatTotal, '$' + (n * price).toLocaleString('en-US'));
+    seatBill.textContent = period() === 'y' ? 'billed yearly' : 'billed monthly';
+    seats.setAttribute('aria-valuetext', `${n} people, $${n * price} a month`);
+  }
+  seats.addEventListener('input', updateSeats);
+  btns.forEach(b => b.addEventListener('click', updateSeats));
+  updateSeats();
+})();
+</script>
+</body>
+</html>

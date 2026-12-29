@@ -1,0 +1,18 @@
+{
+  "name": "notification-centre",
+  "title": "Notification centre",
+  "description": "Bell with unread badge and a notification panel: filter, mark read, dismiss and actions. Popover or inline.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "notifications",
+    "inbox",
+    "popover",
+    "bell"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-popover",
+    "tw-animate-css"
+  ]
+}

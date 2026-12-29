@@ -1,0 +1,45 @@
+---
+title: Login + Signup
+description: Login and signup page with OAuth buttons, validation and a password strength meter. Card or split-screen layout.
+---
+
+<ComponentPreview name="auth" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/auth.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | `"card" \| "split"` | `"card"` |
+| mode / defaultMode | `"login" \| "signup"` | uncontrolled, `"login"` |
+| onModeChange | `(mode) => void` | — |
+| providers | `{ id, label, icon? }[]` | `[]` |
+| onOAuth | `(providerId) => void \| Promise<void>` | — |
+| onLogin | `({ email, password, remember }) => void \| Promise<void>` | — |
+| onSignup | `({ name, email, password }) => void \| Promise<void>` | — |
+| onSuccess | `(mode) => void` (e.g. redirect) | — |
+| forgotHref | `string` | `"#"` |
+| logo / terms / visual | `ReactNode` | — |
+| labels | `Partial<AuthLabels>` (every UI string) | English |
+
+Handlers are yours; no backend is bundled. Throw from `onLogin` / `onSignup` to show the error message. Built with react-hook-form and zod. No brand logos are bundled: pass your own provider icons.
+
+## Examples
+
+```tsx
+<AuthPage providers={[{ id: "google", label: "Google" }]} onLogin={signIn} onSignup={register} onOAuth={oauth} />
+<AuthPage variant="split" defaultMode="signup" visual={<Testimonial />} onLogin={signIn} onSignup={register} />
+```
+
+## Accessibility
+
+Labelled fields with errors tied via `aria-describedby` and `aria-invalid`, validation on blur then on change. The password toggle is a pressed-state button, and the strength meter is a `role="meter"` with a polite text announcement. Switching modes moves focus to the first field. Failures are announced with `role="alert"`; the terms checkbox is required on signup.
+
+## Reduced motion
+
+Panels cross-fade instead of sliding, errors fade, and the strength bars snap. The mode slide and layout mirror in RTL, and the split visual hides below `lg`.

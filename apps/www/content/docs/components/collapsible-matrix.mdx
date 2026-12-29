@@ -1,0 +1,58 @@
+---
+title: "Comparison C: Collapsible feature matrix"
+description: Plan comparison table with collapsible feature groups, a sticky plan header and expand all.
+---
+
+<ComponentPreview name="collapsible-matrix" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/collapsible-matrix.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| plans | `MatrixPlan[]` | — |
+| groups | `MatrixGroup[]` | — |
+| title / description | ReactNode | — |
+| defaultOpen | string[] \| "all" | first group |
+| stickyHeader | boolean | true |
+| labels | `{ included, notIncluded, expandAll, collapseAll, features(n), status(open, total) }` | English |
+| as | "h1"–"h4" | "h2" |
+| className | string | — |
+
+- `MatrixPlan`: `{ id, name, price?, description?, badge?, highlighted?, cta? }`.
+- `MatrixGroup`: `{ id, title, features }`. `MatrixFeature`: `{ id, name, hint?, values }`.
+- `values` maps a plan id to `true` (check), `false` or missing (dash), or text or a number shown as is.
+- The header sticks to the top of the viewport from `md` up. If your site has a fixed navbar, give the section `className="[&_thead_th]:md:top-16"`.
+
+## Examples
+
+```tsx
+<CollapsibleMatrix
+  title="Compare plans"
+  plans={[{ id: "free", name: "Free" }, { id: "pro", name: "Pro", highlighted: true, badge: "Popular" }]}
+  groups={[
+    { id: "core", title: "Core", features: [
+      { id: "projects", name: "Projects", values: { free: "3", pro: "Unlimited" } },
+      { id: "sso", name: "Single sign-on", values: { free: false, pro: true } },
+    ] },
+  ]}
+  defaultOpen="all"
+/>
+```
+
+## Accessibility
+
+A real table with column and row headers. Each group header is a button with `aria-expanded`. A polite status line announces how many groups are open. Check and dash cells have screen-reader text.
+
+## Reduced motion
+
+Rows fade in with the short reduced-motion fade. The chevron does not animate.
+
+## RTL
+
+Columns, the pinned feature column and spacing follow the page direction.

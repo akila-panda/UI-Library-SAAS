@@ -1,0 +1,53 @@
+---
+title: "Pricing: Per-seat Calculator"
+description: Per-seat pricing calculator with plans, seat stepper and slider, volume discounts, billing switch and live total.
+---
+
+<ComponentPreview name="pricing-seat-calculator" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pricing-seat-calculator.json
+```
+
+Pro block. Components used: Border Beam, Number Ticker.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title / description | ReactNode | — |
+| plans | SeatPlan[] | — (required) |
+| volumeDiscounts | \{ from, percent \}[] | [] |
+| defaultPlan | string | first plan |
+| defaultSeats | number | 5 |
+| defaultBilling | "monthly" \| "yearly" | "yearly" |
+| onCheckout | (selection) => void | — |
+| checkoutLabel | string | "Continue" |
+| currency / locale | string | "$" / browser |
+| note | ReactNode | — |
+| beamProps | BorderBeam props | — |
+| labels | partial label set | English |
+
+`SeatPlan`: `{ id, name, description?, price: { monthly, yearly }, minSeats?, maxSeats?, features? }` (prices are per seat per month). `onCheckout` receives `{ planId, seats, billing, monthlyTotal }`.
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<PricingSeatCalculator
+  plans={plans}
+  volumeDiscounts={[{ from: 10, percent: 10 }]}
+  onCheckout={(s) => startCheckout(s)}
+/>
+```
+
+## Accessibility
+
+Plans and billing are native radio groups in fieldsets with legends. Seats have a labelled number input, labelled plus / minus buttons and a labelled range, all keyboard operable; typed values are clamped to the plan limits on blur or Enter. The total exposes its final value (Number Ticker) and the breakdown is a description list.
+
+## Reduced motion
+
+The total shows its final value with no counting, the Border Beam is a static gradient border, and entrance is a 150 ms fade with no travel.

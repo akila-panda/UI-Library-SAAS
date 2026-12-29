@@ -1,0 +1,13 @@
+{
+  "name": "card",
+  "title": "Card",
+  "description": "The card primitive: eleven skins, five pointer interactions, loading/empty/error states, a live-update flash and slots.",
+  "category": "cards",
+  "tags": [
+    "card"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-slot"
+  ]
+}

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en" data-side="cook">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furrow · restaurants buy straight from Bay Area growers, matched by an agent (L12 prototype)</title>
+<meta name="description" content="Furrow matches restaurant orders with nearby growers and shows why each match was made. Kitchens pay the grower's price plus $4 a delivery stop. Growers keep 94%, and the first $1,000 each month is free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Furrow","areaServed":"San Francisco Bay Area"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does a kitchen pay?","acceptedAnswer":{"@type":"Answer","text":"The grower's listed price plus $4 per delivery stop. No subscription and no markup on produce."}},{"@type":"Question","name":"What does a grower pay?","acceptedAnswer":{"@type":"Answer","text":"6% of sales after the first $1,000 each month, capped at $300 a month. Payment lands two days after delivery."}}]}]}
+</script>
+<style>
+/* L12 prototype. Organising object: a mail-order catalogue (Winter catalogue, No. 14).
+   Navigation is index tabs on the right edge, A to G.
+   Hero is a dense two-page catalogue spread: the order on the left page, ranked listings on the right.
+   Sections are further spreads with numbered listings. Footer is the order form.
+   Glossy white stock, saturated spot colours. The spot colour flips with the side you pick:
+   tomato for kitchens, spinach for growers. Bodoni Moda (display) + Archivo (text, condensed for listings). */
+:root {
+  --radius: 3px;
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.19 0.02 30);
+  --card: oklch(0.965 0.004 30);
+  --muted-foreground: oklch(0.43 0.02 30);
+  --border: oklch(0.86 0.006 30);
+  --tomato: oklch(0.56 0.2 33);
+  --spinach: oklch(0.45 0.12 155);
+  --saffron: oklch(0.83 0.15 84);
+  --plum: oklch(0.44 0.15 345);
+  --cobalt: oklch(0.47 0.16 262);
+  --primary: var(--tomato);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-wash: oklch(0.95 0.035 33);
+  --serif: "Bodoni Moda", "Didot", Georgia, serif;
+  --sans: "Archivo", system-ui, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --tabs: 58px;
+  --z-beam: 2; --z-tabs: 10; --z-toast: 20;
+}
+:root[data-side="grow"] { --primary: var(--spinach); --primary-wash: oklch(0.95 0.03 155); }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 1; letter-spacing: -0.01em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.num { font-variant-numeric: tabular-nums; }
+.narrow { font-stretch: 72%; }
+[data-side="cook"] .g, [data-side="grow"] .k { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+main, .order-form { margin-right: var(--tabs); }
+
+/* ---------- Index tabs ---------- */
+.tabs { position: fixed; z-index: var(--z-tabs); top: 0; right: 0; bottom: 0; width: var(--tabs); display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; background: var(--foreground); }
+.tabs li { flex: 1; display: flex; }
+.tabs a { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-decoration: none; color: oklch(0.99 0 0); background: var(--c); border-top: 1px solid oklch(0.19 0.02 30 / 0.4); transition: translate 0.35s var(--ease); }
+.tabs a b { font: italic 700 24px/1 var(--serif); }
+.tabs a span { writing-mode: vertical-rl; rotate: 180deg; font: 600 11.5px/1 var(--sans); font-stretch: 75%; letter-spacing: 0.04em; }
+.tabs a:hover, .tabs a[aria-current="true"] { translate: -10px 0; box-shadow: -6px 0 0 var(--c); }
+.tabs a.light { color: var(--foreground); }
+
+/* ---------- Masthead ---------- */
+.mast { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 18px clamp(18px, 4vw, 48px) 12px; border-bottom: 3px solid var(--foreground); }
+.logo { font: italic 800 clamp(34px, 4.6vw, 52px)/0.9 var(--serif); letter-spacing: -0.02em; color: var(--primary); text-decoration: none; transition: color 0.4s; }
+.mast-meta { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 13px; font-stretch: 80%; color: var(--muted-foreground); }
+.mast-meta b { color: var(--foreground); font-weight: 600; }
+
+/* Side switch */
+.side { display: inline-flex; padding: 4px; border: 2px solid var(--foreground); border-radius: 999px; background: var(--background); position: relative; }
+.side button { position: relative; z-index: 1; min-height: 44px; padding: 0 18px; border: 0; background: none; border-radius: 999px; font-weight: 600; font-size: 15px; transition: color 0.3s; }
+.side button[aria-pressed="true"] { color: var(--primary-foreground); }
+.side i { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px; background: var(--primary); transition: translate 0.45s var(--ease), background-color 0.4s; }
+
+/* ---------- Spreads ---------- */
+.spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-bottom: 3px solid var(--foreground); }
+.spread::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 46px; translate: -50% 0; pointer-events: none; background: linear-gradient(90deg, transparent, oklch(0.19 0.02 30 / 0.07) 45%, oklch(0.19 0.02 30 / 0.13) 50%, oklch(0.19 0.02 30 / 0.07) 55%, transparent); }
+.pg { position: relative; padding: clamp(22px, 3.4vw, 46px) clamp(18px, 3.4vw, 48px) 54px; min-width: 0; }
+.folio { position: absolute; bottom: 16px; font-size: 12px; font-stretch: 75%; color: var(--muted-foreground); letter-spacing: 0.03em; }
+.pg:first-child .folio { left: clamp(18px, 3.4vw, 48px); }
+.pg:last-child .folio { right: clamp(18px, 3.4vw, 48px); }
+.sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 18px; }
+.sec-head .tab-l { display: grid; place-items: center; width: 42px; height: 42px; flex: none; background: var(--c); color: oklch(0.99 0 0); font: italic 700 24px/1 var(--serif); }
+.sec-head .tab-l.light { color: var(--foreground); }
+.sec-head h2 { font-size: clamp(32px, 4vw, 52px); }
+.sec-head h2 em { color: var(--primary); transition: color 0.4s; }
+.lede { max-width: 46ch; font-size: 17px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; flex-direction: column; min-height: 52px; padding: 8px 22px; border: 2px solid var(--primary); border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; text-decoration: none; line-height: 1.2; transition: background-color 0.4s, border-color 0.4s, transform 0.2s var(--ease); }
+.btn:hover { transform: translateY(-2px); }
+.btn small { font-weight: 400; font-size: 12.5px; opacity: 0.9; }
+.btn.line { background: transparent; color: var(--foreground); border-color: var(--foreground); }
+
+/* ---------- Hero spread ---------- */
+.hero .pg:first-child { background: var(--primary-wash); transition: background-color 0.5s; }
+.hero h1 { margin-top: 22px; font-size: clamp(44px, 5.6vw, 88px); font-weight: 500; }
+.hero h1 em { font-style: italic; font-weight: 700; color: var(--primary); transition: color 0.4s; }
+.hero .lede { margin-top: 16px; }
+.req { position: relative; margin-top: 26px; padding: 16px 18px; background: var(--background); border: 2px solid var(--foreground); box-shadow: 6px 6px 0 var(--foreground); max-width: 440px; }
+.req-k { display: flex; justify-content: space-between; font-size: 12.5px; font-stretch: 78%; color: var(--muted-foreground); letter-spacing: 0.02em; }
+.req h3 { margin-top: 4px; font-size: 28px; }
+.req p { font-size: 14.5px; margin-top: 4px; }
+.why { margin-top: 26px; max-width: 440px; }
+.why h3 { font-size: 24px; font-style: italic; }
+.why-l { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; }
+.why-l li { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 6px 0; border-bottom: 1px solid oklch(0.19 0.02 30 / 0.18); }
+.why-l b { font-weight: 600; }
+.weights { display: grid; gap: 8px; margin-top: 16px; }
+.weights label { display: grid; grid-template-columns: 7.4em 1fr 2.2em; align-items: center; gap: 10px; font-size: 13.5px; font-stretch: 85%; }
+.weights output { text-align: right; font-weight: 600; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; background: transparent; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: oklch(0.19 0.02 30 / 0.22); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: oklch(0.19 0.02 30 / 0.22); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--primary); border: 3px solid var(--background); box-shadow: 0 0 0 2px var(--foreground); }
+input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--primary); border: 3px solid var(--background); box-shadow: 0 0 0 2px var(--foreground); }
+.doors { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+.cat-k { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 2px solid var(--foreground); font-size: 13px; font-stretch: 78%; }
+.cat-k h2 { font-size: 26px; font-style: italic; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-top: 2px; }
+.lot { position: relative; display: grid; grid-template-rows: auto 1fr; padding: 12px 12px 14px; border-bottom: 1px solid var(--border); text-align: left; background: none; border-top: 0; border-left: 0; border-right: 0; view-transition-class: lot; }
+.lot:nth-child(odd) { border-right: 1px solid var(--border); }
+@media (min-width: 1280px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lot:nth-child(odd) { border-right: 0; }
+  .lot:not(:nth-child(3n)) { border-right: 1px solid var(--border); }
+  .lot .art { aspect-ratio: 1 / 1; }
+}
+.lot .art { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--tint); overflow: hidden; }
+.lot .art svg { width: 74%; height: 74%; filter: drop-shadow(0 8px 10px oklch(0.2 0.03 30 / 0.22)); }
+.lot .art .plate { width: 62%; aspect-ratio: 1; border-radius: 50%; background: oklch(0.99 0 0); display: grid; place-items: center; box-shadow: 0 10px 18px -6px oklch(0.2 0.03 30 / 0.35), inset 0 0 0 8px oklch(0.94 0.005 30); font: italic 700 clamp(22px, 2.4vw, 34px)/1 var(--serif); color: var(--c, var(--foreground)); }
+.rank { position: absolute; top: 8px; left: 8px; min-width: 34px; height: 34px; padding: 0 8px; display: grid; place-items: center; background: var(--background); border: 2px solid var(--foreground); font: 700 15px/1 var(--sans); font-stretch: 75%; }
+.lot.top .rank { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.lot.top .art { box-shadow: inset 0 0 0 4px var(--primary); }
+.lot .no { display: block; margin-top: 10px; font-size: 12px; font-stretch: 72%; letter-spacing: 0.04em; color: var(--muted-foreground); }
+.lot h3 { margin-top: 2px; font-size: 19px; line-height: 1.1; }
+.lot .meta { margin-top: 4px; font-size: 13px; font-stretch: 82%; color: var(--muted-foreground); line-height: 1.4; }
+.lot .price { display: block; margin-top: 4px; font: 700 15px/1.2 var(--sans); }
+.lot .score { position: absolute; top: 8px; right: 8px; padding: 3px 7px; background: oklch(0.19 0.02 30 / 0.82); color: oklch(0.99 0 0); font-size: 11.5px; font-stretch: 78%; }
+::view-transition-group(*.lot) { animation-duration: 0.55s; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+.also { margin-top: 22px; }
+.also h3 { font-size: 20px; font-style: italic; padding-bottom: 6px; border-bottom: 2px solid var(--foreground); }
+.also ol { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 26px; font-size: 13.5px; }
+.also li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px dotted oklch(0.19 0.02 30 / 0.35); break-inside: avoid; }
+.also .no { flex: none; width: 5.4em; font-size: 11.5px; font-stretch: 72%; color: var(--muted-foreground); }
+.also li span:nth-child(2) { flex: 1; min-width: 0; }
+.also b { font-weight: 600; white-space: nowrap; }
+@media (max-width: 760px) { .also ol { columns: 1; } }
+.beam { position: absolute; inset: 0; z-index: var(--z-beam); pointer-events: none; overflow: visible; }
+.beam path { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-dasharray: 6 6; transition: stroke 0.4s; animation: march 0.9s linear infinite; }
+.beam circle { fill: var(--primary); }
+@keyframes march { to { stroke-dashoffset: -24; } }
+
+/* ---------- B: two sides ---------- */
+.sides .pg > * { transition: opacity 0.4s; }
+.sides .pg.dim > :not(.sec-head):not(.folio) { opacity: 0.5; }
+.sides .pg h3 { font-size: clamp(26px, 3vw, 38px); font-style: italic; }
+.sides .tagline { margin-top: 8px; color: var(--muted-foreground); }
+.vlist { margin: 22px 0 0; padding: 0; list-style: none; }
+.vlist li { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+.vlist .big { font: italic 700 40px/0.9 var(--serif); color: var(--c); }
+.vlist b { display: block; font-size: 17px; font-weight: 600; }
+.vlist p { font-size: 15px; color: var(--muted-foreground); }
+.pickme { margin-top: 18px; }
+
+/* ---------- C: checks ---------- */
+.checks { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(20px, 4vw, 56px); padding: clamp(26px, 4vw, 56px) clamp(18px, 4vw, 48px); border-bottom: 3px solid var(--foreground); background: var(--saffron); }
+.checks .sec-head .tab-l { background: var(--foreground); color: var(--saffron); }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 14px 0; border-top: 2px solid var(--foreground); counter-increment: s; }
+.steps li::before { content: counter(s); font: italic 700 40px/0.9 var(--serif); }
+.steps b { display: block; font-size: 17px; }
+.steps p { font-size: 15px; }
+.seals { display: grid; grid-template-columns: repeat(2, 170px); gap: 22px; align-content: center; justify-content: center; }
+.seal { width: 170px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; text-align: center; padding: 18px; background: var(--background); border: 3px solid var(--foreground); box-shadow: inset 0 0 0 5px var(--background), inset 0 0 0 7px var(--foreground); rotate: var(--r); font-size: 12.5px; line-height: 1.25; font-stretch: 82%; }
+.seal b { display: block; font: italic 700 22px/1 var(--serif); margin-bottom: 4px; }
+.refusal { margin-top: 20px; padding: 14px 16px; background: var(--background); border: 2px solid var(--foreground); font-size: 15px; }
+.refusal b { font-weight: 600; }
+
+/* ---------- D: today ---------- */
+.today .pg:first-child { background: var(--foreground); color: oklch(0.97 0.004 30); }
+.today .pg:first-child .folio { color: oklch(0.78 0.01 30); }
+.today .sec-head .tab-l { background: var(--plum); }
+.today .tick { margin-top: 26px; display: grid; gap: 4px; }
+.today .tick b { font: italic 600 clamp(56px, 7vw, 92px)/1 var(--serif); color: var(--saffron); }
+.today .tick > span { font-size: 15px; color: oklch(0.84 0.01 30); }
+.today .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+.today .pair > div > b { display: block; font: 600 28px/1.1 var(--serif); }
+.today .pair > div > span { font-size: 13.5px; color: oklch(0.84 0.01 30); }
+.feed { margin: 14px 0 0; padding: 0; list-style: none; height: 470px; overflow: hidden; mask: linear-gradient(transparent, #000 6%, #000 80%, transparent); }
+.feed li { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; animation: drop 0.6s var(--ease); }
+.feed .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: oklch(0.99 0 0); font: italic 700 18px/1 var(--serif); }
+.feed .dot.light { color: var(--foreground); }
+.feed .t { font-size: 12.5px; font-stretch: 78%; color: var(--muted-foreground); white-space: nowrap; }
+.feed em { font-style: normal; font-weight: 600; }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
+
+/* ---------- E: fees ---------- */
+.fees .pg:last-child { background: var(--primary-wash); transition: background-color 0.5s; }
+.field { margin-top: 18px; }
+.field label { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+.field output { font-weight: 700; color: var(--primary); }
+.field small { display: block; font-size: 13px; color: var(--muted-foreground); }
+.slip { margin-top: 6px; background: var(--background); border: 2px solid var(--foreground); }
+.slip h3 { padding: 12px 16px; font-size: 24px; font-style: italic; border-bottom: 2px solid var(--foreground); }
+.slip table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.slip td { padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.slip td:last-child { text-align: right; font-weight: 600; }
+.slip tr.tot td { border-bottom: 0; border-top: 2px solid var(--foreground); font-size: 18px; font-weight: 700; }
+.slip tr.tot td:last-child { color: var(--primary); }
+.slip p { padding: 12px 16px; font-size: 13.5px; color: var(--muted-foreground); border-top: 1px solid var(--border); }
+.vs { margin-top: 18px; font-size: 14px; color: var(--muted-foreground); }
+.vs b { color: var(--foreground); }
+
+/* ---------- F: questions ---------- */
+.faq-wrap { padding: clamp(26px, 4vw, 56px) clamp(18px, 4vw, 48px); border-bottom: 3px solid var(--foreground); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 60px); }
+.faq-wrap .sec-head .tab-l { background: var(--cobalt); }
+.faq details { border-top: 2px solid var(--foreground); }
+.faq details:last-child { border-bottom: 2px solid var(--foreground); }
+.faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 15px 0; font: 500 21px/1.25 var(--serif); cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 400 28px/0.8 var(--sans); color: var(--primary); transition: rotate 0.3s var(--ease); }
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { padding: 0 0 16px; max-width: 62ch; color: var(--muted-foreground); }
+
+/* ---------- G: order form ---------- */
+.order-form { padding: clamp(26px, 4vw, 56px) clamp(18px, 4vw, 48px) 40px; background: var(--primary); color: var(--primary-foreground); transition: background-color 0.5s; }
+.order-form .sec-head .tab-l { background: var(--background); color: var(--foreground); }
+.order-form .sec-head h2 em { color: var(--saffron); }
+.sheet { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3px; margin-top: 8px; background: var(--foreground); color: var(--foreground); border: 3px solid var(--foreground); }
+.sheet form { padding: 22px; background: var(--background); display: grid; grid-template-columns: 1fr 1fr; gap: 0; align-content: start; }
+.sheet form h3 { grid-column: 1 / -1; font-size: 26px; font-style: italic; padding-bottom: 12px; }
+.box { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--foreground); margin: -1px 0 0 -1px; }
+.box.w { grid-column: 1 / -1; }
+.box span { font-size: 11.5px; font-stretch: 75%; letter-spacing: 0.04em; color: var(--muted-foreground); }
+.box input, .box select { border: 0; padding: 4px 0; background: transparent; font-size: 16px; min-height: 32px; }
+.box input:focus, .box select:focus { outline: none; }
+.box:focus-within { background: var(--primary-wash); box-shadow: inset 0 0 0 2px var(--primary); }
+.sheet form .btn { grid-column: 1 / -1; margin-top: 18px; justify-self: start; }
+.sheet aside { padding: 22px; background: var(--background); display: grid; gap: 14px; align-content: start; }
+.sheet aside h3 { font-size: 24px; font-style: italic; }
+.sheet aside ol { margin: 0; padding: 0 0 0 20px; display: grid; gap: 8px; font-size: 15px; }
+.sheet aside .btn.line { justify-self: start; }
+.colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; margin-top: 30px; font-size: 13.5px; }
+.colophon nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.colophon a { text-decoration: none; } .colophon a:hover { text-decoration: underline; }
+
+.toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: 24px; translate: -50% 20px; max-width: calc(100vw - 32px); padding: 12px 18px; background: var(--foreground); color: var(--background); font-size: 15px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.25s, translate 0.35s var(--ease); }
+.toast.on { opacity: 1; translate: -50% 0; }
+
+@media (max-width: 1100px) {
+  .hero, .sides, .today, .fees { grid-template-columns: 1fr; }
+  .spread::after { display: none; }
+  .pg:last-child { border-top: 3px solid var(--foreground); }
+  .pg:first-child .folio, .pg:last-child .folio { left: auto; right: clamp(18px, 3.4vw, 48px); }
+  .checks, .faq-wrap { grid-template-columns: 1fr; }
+  .sides .pg.dim > * { opacity: 1 !important; }
+}
+@media (max-width: 760px) {
+  :root { --tabs: 0px; }
+  .tabs { top: auto; left: 0; bottom: 0; width: auto; height: 54px; flex-direction: row; }
+  .tabs a { border-top: 0; border-left: 1px solid oklch(0.19 0.02 30 / 0.4); }
+  .tabs a span { display: none; }
+  .tabs a:hover, .tabs a[aria-current="true"] { translate: 0 -8px; box-shadow: 0 8px 0 var(--c); }
+  body { padding-bottom: 54px; }
+  .mast { flex-direction: column; align-items: start; }
+  .grid { grid-template-columns: 1fr 1fr; }
+  .lot { padding: 8px 8px 12px; }
+  .lot h3 { font-size: 16.5px; }
+  .sheet { grid-template-columns: 1fr; }
+  .sheet form { grid-template-columns: 1fr; }
+  .today .pair { grid-template-columns: 1fr; }
+  .weights label { grid-template-columns: 6.4em 1fr 2em; }
+  .seals { grid-template-columns: repeat(2, minmax(0, 150px)); gap: 14px; }
+  .seal { width: 100%; padding: 12px; font-size: 11.5px; }
+  .seal b { font-size: 18px; }
+  .toast { bottom: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+</style>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+</head>
+<body>
+<ol class="tabs" id="tabs" aria-label="Catalogue index">
+  <li><a href="#A" style="--c: var(--tomato)" data-t="A"><b>A</b><span>Matches</span></a></li>
+  <li><a href="#B" style="--c: var(--spinach)" data-t="B"><b>B</b><span>Two sides</span></a></li>
+  <li><a href="#C" style="--c: var(--saffron)" class="light" data-t="C"><b>C</b><span>Checks</span></a></li>
+  <li><a href="#D" style="--c: var(--plum)" data-t="D"><b>D</b><span>Today</span></a></li>
+  <li><a href="#E" style="--c: var(--tomato)" data-t="E"><b>E</b><span>Fees</span></a></li>
+  <li><a href="#F" style="--c: var(--cobalt)" data-t="F"><b>F</b><span>Questions</span></a></li>
+  <li><a href="#G" style="--c: var(--spinach)" data-t="G"><b>G</b><span>Order form</span></a></li>
+</ol>
+
+<main>
+  <header class="mast">
+    <a class="logo" href="#A">Furrow</a>
+    <div class="mast-meta"><span><b>Winter catalogue, No. 14</b></span><span>Bay Area · 212 growers · 640 kitchens</span><span>Prices updated 6:10 this morning</span></div>
+    <div class="side" role="group" aria-label="Show the page for" data-ui="Controls|controls">
+      <i id="sideInk" aria-hidden="true"></i>
+      <button type="button" data-side="cook" aria-pressed="true">I run a kitchen</button>
+      <button type="button" data-side="grow" aria-pressed="false">I grow food</button>
+    </div>
+  </header>
+
+  <!-- A: hero spread -->
+  <section class="spread hero" id="A" data-sec="A" aria-labelledby="h1">
+    <div class="pg">
+      <h1 id="h1"><span class="k">Order from the farm. <em>We find</em> the right one.</span><span class="g">Grow it. <em>We find</em> the kitchens that want it.</span></h1>
+      <p class="lede"><span class="k">Tell Furrow what you need and when. An agent checks 212 local growers and picks the best one for this order, then shows you why. You pay the grower's price plus $4 a delivery stop.</span><span class="g">List what's ready. An agent matches it to kitchens nearby that pay on time and order again, and shows you why it picked each one. You keep 94%, paid two days after delivery.</span></p>
+      <div class="req" id="req">
+        <div class="req-k"><span class="k">Order FR-2291 · Café Lune, Oakland</span><span class="g">Your listing · Halvorsen Farm, Sebastopol</span><span>Needed Fri</span></div>
+        <h3><span class="k">30 lb winter squash</span><span class="g">400 lb delicata squash</span></h3>
+        <p><span class="k">For a roast squash plate. Any variety that roasts well, delivered before 10 a.m.</span><span class="g">Picked Tuesday, cured, $1.85 a lb. Delivers within 60 miles, Wed to Fri.</span></p>
+      </div>
+      <div class="why" aria-live="polite">
+        <h3>Why this match</h3>
+        <ul class="why-l" id="whyL"></ul>
+        <div class="weights" id="weights">
+          <p style="font-size:13.5px;color:var(--muted-foreground)">Change what matters and the right page re-ranks.</p>
+        </div>
+      </div>
+      <div class="doors" data-ui="CTA|cta">
+        <a class="btn" href="#G"><span class="k">Place a first order</span><span class="g">List your first crop</span><small class="k">About 3 minutes, no subscription</small><small class="g">About 10 minutes, we visit within 2 weeks</small></a>
+        <a class="btn line" href="#E">See the fees<small>Worked out on your numbers</small></a>
+      </div>
+      <span class="folio">p. 2 · Furrow, Winter No. 14</span>
+    </div>
+    <div class="pg">
+      <div class="cat-k"><h2><span class="k">Winter squash, this week</span><span class="g">Kitchens asking for squash</span></h2><span id="catN">6 listings</span></div>
+      <div class="grid" id="grid" data-ui="Animated beam|animated-beam"></div>
+      <div class="also">
+        <h3><span class="k">Also in this week's catalogue</span><span class="g">Also asked for this week</span></h3>
+        <ol class="k">
+          <li><span class="no">No. 0440</span><span>Chanterelles, Pescadero</span><b>$18.00 / lb</b></li>
+          <li><span class="no">No. 0446</span><span>Little Gems, Watsonville</span><b>$1.10 / head</b></li>
+          <li><span class="no">No. 0451</span><span>Pastured eggs, Petaluma</span><b>$7.50 / doz</b></li>
+          <li><span class="no">No. 0458</span><span>Meyer lemons, Winters</span><b>$2.40 / lb</b></li>
+          <li><span class="no">No. 0463</span><span>Lacinato kale, Half Moon Bay</span><b>$2.00 / bunch</b></li>
+          <li><span class="no">No. 0470</span><span>Fresh shelling beans, Brentwood</span><b>$4.25 / lb</b></li>
+          <li><span class="no">No. 0474</span><span>Bloomsdale spinach, Sunol</span><b>$3.60 / lb</b></li>
+          <li><span class="no">No. 0479</span><span>Fuyu persimmons, Capay</span><b>$2.80 / lb</b></li>
+        </ol>
+        <ol class="g">
+          <li><span class="no">FR-2322</span><span>Brussels sprouts, a Berkeley diner</span><b>60 lb</b></li>
+          <li><span class="no">FR-2325</span><span>Purple carrots, a SoMa café</span><b>25 lb</b></li>
+          <li><span class="no">FR-2329</span><span>Duck eggs, an Oakland bakery</span><b>10 doz</b></li>
+          <li><span class="no">FR-2334</span><span>Chicories, a Healdsburg wine bar</span><b>15 lb</b></li>
+          <li><span class="no">FR-2338</span><span>Sunchokes, a Palo Alto bistro</span><b>20 lb</b></li>
+          <li><span class="no">FR-2341</span><span>Green garlic, a Mission taqueria</span><b>8 lb</b></li>
+          <li><span class="no">FR-2345</span><span>Rainbow chard, a school kitchen</span><b>90 lb</b></li>
+          <li><span class="no">FR-2349</span><span>Satsumas, a hotel in San Jose</span><b>120 lb</b></li>
+        </ol>
+      </div>
+      <span class="folio">p. 3</span>
+    </div>
+    <svg class="beam" id="beam" aria-hidden="true"><path id="beamP"/><circle id="beamA" r="5"/><circle id="beamB" r="5"/></svg>
+  </section>
+
+  <!-- B: two sides -->
+  <section class="spread sides" id="B" data-sec="B" aria-labelledby="hB">
+    <div class="pg" data-for="cook">
+      <div class="sec-head"><span class="tab-l" style="--c: var(--spinach)">B</span><h2 id="hB">Good for <em>both</em> sides</h2></div>
+      <h3>For kitchens</h3>
+      <p class="tagline">One order form for every grower in the Bay Area.</p>
+      <ul class="vlist">
+        <li style="--c: var(--tomato)"><span class="big">1</span><div><b>One invoice a week</b><p>However many farms you buy from. Net 14 terms once you've ordered twice.</p></div></li>
+        <li style="--c: var(--tomato)"><span class="big">2</span><div><b>Substitutions you approve</b><p>If a crop fails, the agent texts you two alternatives with prices before anything ships.</p></div></li>
+        <li style="--c: var(--tomato)"><span class="big">3</span><div><b>Picked days ago, not weeks</b><p>Median time from field to your walk-in: 2.4 days. Wholesale averages over a week.</p></div></li>
+      </ul>
+      <button class="btn line pickme" type="button" data-pick="cook">Show me the kitchen side</button>
+      <span class="folio">p. 4</span>
+    </div>
+    <div class="pg dim" data-for="grow">
+      <h3 style="margin-top: 60px">For growers</h3>
+      <p class="tagline">Sell to restaurants without a sales rep or a truck route of your own.</p>
+      <ul class="vlist">
+        <li style="--c: var(--spinach)"><span class="big">1</span><div><b>Paid two days after delivery</b><p>Furrow carries the credit risk. If a kitchen pays late, you still get paid on day two.</p></div></li>
+        <li style="--c: var(--spinach)"><span class="big">2</span><div><b>Kitchens that come back</b><p>The agent weights repeat buyers, so 61% of growers' orders come from kitchens that have ordered before.</p></div></li>
+        <li style="--c: var(--spinach)"><span class="big">3</span><div><b>Shared delivery runs</b><p>Drop at one hub in Petaluma or San Jose, or join a shared route. No cold chain to build.</p></div></li>
+      </ul>
+      <button class="btn line pickme" type="button" data-pick="grow">Show me the grower side</button>
+      <span class="folio">p. 5</span>
+    </div>
+  </section>
+
+  <!-- C: checks -->
+  <section class="checks" id="C" data-sec="C" aria-labelledby="hC">
+    <div>
+      <div class="sec-head"><span class="tab-l">C</span><h2 id="hC"><span class="k">Every grower is visited</span><span class="g">Every kitchen is checked</span></h2></div>
+      <ol class="steps k">
+        <li><div><b>A person walks the farm</b><p>Before the first listing goes live. We photograph the fields, the cooler and the wash station.</p></div></li>
+        <li><div><b>Food safety paperwork, checked</b><p>GAP or a county food safety certificate, plus product liability insurance of at least $1M.</p></div></li>
+        <li><div><b>Graded on every delivery</b><p>Kitchens rate weight, quality and timing. Growers under 4.5 stars get a call, then a pause.</p></div></li>
+      </ol>
+      <ol class="steps g">
+        <li><div><b>Business licence and health permit</b><p>Checked against the county record before a kitchen can order.</p></div></li>
+        <li><div><b>Payment set up before the first order</b><p>A card or bank account on file. Furrow pays you on day two either way.</p></div></li>
+        <li><div><b>Rated by growers too</b><p>Kitchens that reject good produce or change orders late lose access to the agent's top matches.</p></div></li>
+      </ol>
+      <p class="refusal"><b>We turned down 38% of growers who applied this year</b>, mostly over insurance or a cooler that couldn't hold temperature. If you were one of them, you can reapply after 90 days.</p>
+    </div>
+    <div class="seals" aria-label="Checks every account passes">
+      <div class="seal" style="--r: -6deg"><div><b>Visited</b>by a Furrow field buyer</div></div>
+      <div class="seal" style="--r: 4deg"><div><b>Insured</b>$1M product liability</div></div>
+      <div class="seal" style="--r: -2deg"><div><b>Paid on day 2</b>whatever the kitchen does</div></div>
+      <div class="seal" style="--r: 7deg"><div><b>Rated</b>on every delivery, both ways</div></div>
+    </div>
+  </section>
+
+  <!-- D: today -->
+  <section class="spread today" id="D" data-sec="D" aria-labelledby="hD">
+    <div class="pg">
+      <div class="sec-head"><span class="tab-l" style="--c: var(--plum)">D</span><h2 id="hD" style="color:inherit">Matched <em style="color:var(--saffron)">today</em></h2></div>
+      <div class="tick" data-ui="Number ticker|number-ticker"><b class="num" id="tN">0</b><span>orders matched since 5 a.m. Pacific</span></div>
+      <div class="pair">
+        <div><b class="num" id="tLb">0 lb</b><span>of produce moved</span></div>
+        <div><b class="num">38 mi</b><span>median farm to kitchen</span></div>
+        <div><b class="num">96.2%</b><span>delivered complete and on time, last 30 days</span></div>
+        <div><b class="num">2.4 days</b><span>median from field to walk-in</span></div>
+      </div>
+      <span class="folio">p. 8</span>
+    </div>
+    <div class="pg">
+      <div class="cat-k"><h2>Just matched</h2><span>Names left out on purpose</span></div>
+      <ul class="feed" id="feed" aria-live="off" data-ui="Marquee|marquee"></ul>
+      <span class="folio">p. 9</span>
+    </div>
+  </section>
+
+  <!-- E: fees -->
+  <section class="spread fees" id="E" data-sec="E" aria-labelledby="hE">
+    <div class="pg">
+      <div class="sec-head"><span class="tab-l" style="--c: var(--tomato)">E</span><h2 id="hE">Every fee, <em>on your numbers</em></h2></div>
+      <div class="k">
+        <p class="lede">Kitchens pay the grower's price, unchanged, plus a flat fee for each delivery stop. No subscription.</p>
+        <div class="field"><label for="kSpend">Produce a week <output id="oKS">$1,800</output></label><input type="range" id="kSpend" min="200" max="8000" step="100" value="1800"></div>
+        <div class="field"><label for="kStops">Delivery stops a week <output id="oKD">3</output></label><input type="range" id="kStops" min="1" max="7" value="3"><small>Each stop can bring produce from up to 6 growers.</small></div>
+      </div>
+      <div class="g">
+        <p class="lede">Growers pay a share of sales, with a free allowance and a monthly cap. Listing is free.</p>
+        <div class="field"><label for="gSales">Sales a month <output id="oGS">$9,000</output></label><input type="range" id="gSales" min="500" max="40000" step="500" value="9000"></div>
+        <div class="field"><label for="gHub">Delivery <output id="oGH">Hub drop-off</output></label><input type="range" id="gHub" min="0" max="1" value="0"><small>Drop at a hub for free, or join a shared route for $18 a run.</small></div>
+      </div>
+      <span class="folio">p. 10</span>
+    </div>
+    <div class="pg">
+      <div class="slip" data-ui="Pricing|pricing-seat-calculator" aria-live="polite">
+        <h3><span class="k">Your month with Furrow</span><span class="g">Your payout</span></h3>
+        <table><tbody id="slip"></tbody></table>
+        <p id="slipNote"></p>
+      </div>
+      <p class="vs" id="vs"></p>
+      <span class="folio">p. 11</span>
+    </div>
+  </section>
+
+  <!-- F: questions -->
+  <section class="faq-wrap" id="F" data-sec="F" aria-labelledby="hF">
+    <div>
+      <div class="sec-head"><span class="tab-l" style="--c: var(--cobalt)">F</span><h2 id="hF">Questions <em class="k">kitchens</em><em class="g">growers</em> ask</h2></div>
+      <p class="lede">Switch sides at the top to see the other set.</p>
+    </div>
+    <div class="faq" data-ui="FAQ|faq">
+      <div class="k">
+        <details><summary>What if the produce isn't right?</summary><p>Reject it at the door or report it within 24 hours with a photo. You get a full credit on the next invoice, and the grower's rating takes the hit, not yours.</p></details>
+        <details><summary>Can I pick my growers myself?</summary><p>Yes. Pin a grower and the agent always tries them first. The match card shows you when someone else would have been cheaper or closer.</p></details>
+        <details><summary>Why does the agent pick who it picks?</summary><p>Distance, price, days since harvest and the grower's record of complete, on-time deliveries. Every match lists the reasons, and you can change the weights.</p></details>
+        <details><summary>Is there a minimum order?</summary><p>$75 per delivery stop. Below that the $4 stop fee stops making sense for anyone.</p></details>
+      </div>
+      <div class="g">
+        <details><summary>When do I get paid?</summary><p>Two days after delivery, by bank transfer, whether or not the kitchen has paid yet. Furrow carries the credit risk.</p></details>
+        <details><summary>Who sets my prices?</summary><p>You do. The agent shows you what similar growers are getting this week, but it never changes your price.</p></details>
+        <details><summary>What if a kitchen rejects good produce?</summary><p>You can appeal with photos from pickup. If the rejection doesn't hold up, you're paid in full and the kitchen's rating drops.</p></details>
+        <details><summary>Do I need my own truck?</summary><p>No. Drop at the Petaluma or San Jose hub for free, or join a shared route for $18 a run.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- G: order form -->
+<footer class="order-form" id="G" data-sec="G" aria-labelledby="hG">
+  <div class="sec-head"><span class="tab-l">G</span><h2 id="hG">The <em>order form</em></h2></div>
+  <div class="sheet">
+    <form id="form" novalidate>
+      <h3><span class="k">Open a kitchen account</span><span class="g">Apply to sell on Furrow</span></h3>
+      <label class="box w"><span class="k">Restaurant name</span><span class="g">Farm name</span><input name="org" autocomplete="organization" required></label>
+      <label class="box"><span>Your name</span><input name="name" autocomplete="name" required></label>
+      <label class="box"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <label class="box"><span>City</span><input name="city" autocomplete="address-level2"></label>
+      <label class="box"><span class="k">Produce a week</span><span class="g">Acres in production</span><select name="size" class="k"><option>Under $500</option><option selected>$500 to $2,000</option><option>Over $2,000</option></select><select name="acres" class="g"><option>Under 5</option><option selected>5 to 40</option><option>Over 40</option></select></label>
+      <button class="btn" type="submit"><span class="k">Open my account</span><span class="g">Send my application</span><small class="k">First order can go out tomorrow</small><small class="g">We'll call within 3 days to book a visit</small></button>
+    </form>
+    <aside>
+      <h3>What happens next</h3>
+      <ol class="k"><li>You get a login and this week's catalogue for your area.</li><li>Place an order. The agent sends its matches and reasons for you to approve.</li><li>Your first delivery stop fee is on us.</li></ol>
+      <ol class="g"><li>We call to book a farm visit, usually within 2 weeks.</li><li>You list what's ready, with your own prices.</li><li>The agent starts sending orders. Your first $1,000 of sales each month is fee-free.</li></ol>
+      <a class="btn line" href="#F">Read the questions first</a>
+    </aside>
+  </div>
+  <div class="colophon">
+    <span>Furrow Market Co. · Oakland, California · © 2026</span>
+    <nav aria-label="Footer"><a href="#C">How we check</a><a href="#E">Fees</a><a href="#F">Questions</a><a href="#A">Press</a><a href="#A">Careers</a></nav>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" data-ui="Toast|toast"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-delicata" viewBox="0 0 100 100"><g transform="rotate(-28 50 50)"><rect x="16" y="34" width="68" height="32" rx="16" fill="oklch(0.88 0.12 90)"/><path d="M26 36v28M38 34v32M50 34v32M62 34v32M74 36v28" stroke="oklch(0.5 0.11 150)" stroke-width="4" stroke-linecap="round" opacity="0.85"/><rect x="82" y="45" width="10" height="10" rx="3" fill="oklch(0.45 0.07 70)"/></g></symbol>
+    <symbol id="i-butternut" viewBox="0 0 100 100"><path d="M44 10c10 0 12 8 12 18 0 10 22 22 22 42 0 16-12 24-28 24S22 86 22 70c0-20 22-32 22-42 0-6-6-18 0-18z" fill="oklch(0.8 0.1 70)"/><path d="M44 10c4-4 10-4 12 0" stroke="oklch(0.42 0.07 70)" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="50" cy="74" rx="10" ry="6" fill="oklch(0.72 0.11 60)"/></symbol>
+    <symbol id="i-kabocha" viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="40" ry="30" fill="oklch(0.42 0.08 150)"/><path d="M30 30q-8 26 0 52M50 26v60M70 30q8 26 0 52" stroke="oklch(0.33 0.06 150)" stroke-width="3" fill="none"/><path d="M36 50q4-6 10-2" stroke="oklch(0.62 0.09 120)" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="45" y="18" width="10" height="12" rx="3" fill="oklch(0.5 0.08 80)"/></symbol>
+    <symbol id="i-kuri" viewBox="0 0 100 100"><path d="M50 18c16 6 38 24 38 46 0 18-16 26-38 26S12 82 12 64c0-22 22-40 38-46z" fill="oklch(0.66 0.18 45)"/><path d="M50 22v66M32 30q-10 30 0 56M68 30q10 30 0 56" stroke="oklch(0.56 0.17 40)" stroke-width="3" fill="none"/><path d="M48 10q4 6 2 12" stroke="oklch(0.42 0.08 90)" stroke-width="6" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-acorn" viewBox="0 0 100 100"><path d="M50 14c20 0 36 18 36 38 0 22-18 36-36 36S14 74 14 52c0-20 16-38 36-38z" fill="oklch(0.33 0.07 155)"/><path d="M50 16v70M30 22q-12 30 0 58M70 22q12 30 0 58" stroke="oklch(0.25 0.05 155)" stroke-width="4" fill="none"/><path d="M58 70q12-6 16-20" stroke="oklch(0.75 0.14 70)" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="45" y="6" width="10" height="12" rx="3" fill="oklch(0.48 0.08 80)"/></symbol>
+    <symbol id="i-spaghetti" viewBox="0 0 100 100"><ellipse cx="50" cy="52" rx="40" ry="26" fill="oklch(0.88 0.14 95)" transform="rotate(-18 50 52)"/><path d="M22 58q28-24 58-20" stroke="oklch(0.8 0.13 90)" stroke-width="3" fill="none"/><path d="M24 68q30-22 56-26" stroke="oklch(0.8 0.13 90)" stroke-width="3" fill="none"/><rect x="84" y="28" width="9" height="10" rx="3" fill="oklch(0.48 0.08 80)" transform="rotate(-18 88 33)"/></symbol>
+  </defs>
+</svg>
+
+<script>
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const usd = n => '$' + Math.round(n).toLocaleString('en-US');
+  const usd2 = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3000); };
+  const vt = fn => { if (document.startViewTransition && !RM.matches && !document.hidden) { const t = document.startViewTransition(fn); t.ready.catch(() => {}); t.finished.catch(() => {}); } else fn(); };
+
+  // ================= Data =================
+  // Kitchen side: a squash order, ranked growers. Grower side: a squash listing, ranked kitchen orders.
+  const SIDES = {
+    cook: {
+      unit: 'growers',
+      factors: [
+        { k: 'dist', label: 'Distance', w: 2, lowBetter: true, fmt: v => `${v} mi away` },
+        { k: 'price', label: 'Price', w: 2, lowBetter: true, fmt: v => `$${v.toFixed(2)} a lb` },
+        { k: 'fresh', label: 'Picked', w: 1, lowBetter: true, fmt: v => `picked ${v} day${v > 1 ? 's' : ''} ago` },
+        { k: 'rel', label: 'Reliability', w: 2, lowBetter: false, fmt: v => `${v}% complete, on time` }
+      ],
+      items: [
+        { id: 'l1', no: 'No. 0412', name: 'Delicata', who: 'Halvorsen Farm, Sebastopol', art: 'i-delicata', tint: 'oklch(0.93 0.05 90)', dist: 52, price: 1.85, fresh: 3, rel: 98 },
+        { id: 'l2', no: 'No. 0417', name: 'Butternut', who: 'Two Creeks, Brentwood', art: 'i-butternut', tint: 'oklch(0.92 0.05 60)', dist: 34, price: 1.65, fresh: 6, rel: 93 },
+        { id: 'l3', no: 'No. 0421', name: 'Kabocha', who: 'Ojo Verde, Hollister', art: 'i-kabocha', tint: 'oklch(0.92 0.04 150)', dist: 88, price: 1.90, fresh: 2, rel: 99 },
+        { id: 'l4', no: 'No. 0428', name: 'Red kuri', who: 'Little Hill, Petaluma', art: 'i-kuri', tint: 'oklch(0.92 0.05 45)', dist: 41, price: 2.45, fresh: 1, rel: 95 },
+        { id: 'l5', no: 'No. 0433', name: 'Acorn', who: 'Mariposa Acres, Gilroy', art: 'i-acorn', tint: 'oklch(0.91 0.04 155)', dist: 71, price: 1.40, fresh: 8, rel: 89 },
+        { id: 'l6', no: 'No. 0436', name: 'Spaghetti', who: 'Sunol Ag Park, Sunol', art: 'i-spaghetti', tint: 'oklch(0.94 0.06 95)', dist: 22, price: 1.95, fresh: 4, rel: 91 }
+      ],
+      card: it => `${it.who.split(',')[0]} · ${it.no}`
+    },
+    grow: {
+      unit: 'kitchens',
+      factors: [
+        { k: 'dist', label: 'Distance', w: 2, lowBetter: true, fmt: v => `${v} mi from you` },
+        { k: 'qty', label: 'Order size', w: 1, lowBetter: false, fmt: v => `${v} lb this week` },
+        { k: 'pays', label: 'Pays on time', w: 2, lowBetter: false, fmt: v => `${v}% of invoices on time` },
+        { k: 'repeat', label: 'Comes back', w: 2, lowBetter: false, fmt: v => `${v} repeat orders` }
+      ],
+      items: [
+        { id: 'k1', no: 'Order FR-2291', name: 'Café Lune', who: 'Oakland · bistro', mono: 'CL', c: 'var(--tomato)', tint: 'oklch(0.93 0.04 33)', dist: 58, qty: 30, pays: 99, repeat: 41 },
+        { id: 'k2', no: 'Order FR-2296', name: 'Verjus', who: 'Healdsburg · tasting menu', mono: 'V', c: 'var(--plum)', tint: 'oklch(0.92 0.04 345)', dist: 18, qty: 12, pays: 100, repeat: 26 },
+        { id: 'k3', no: 'Order FR-2302', name: 'Sixth St. Canteen', who: 'San Francisco · lunch counter', mono: '6', c: 'var(--cobalt)', tint: 'oklch(0.92 0.04 262)', dist: 55, qty: 80, pays: 92, repeat: 63 },
+        { id: 'k4', no: 'Order FR-2307', name: 'Osteria Nove', who: 'Petaluma · Italian', mono: 'ON', c: 'var(--spinach)', tint: 'oklch(0.92 0.04 155)', dist: 9, qty: 25, pays: 97, repeat: 18 },
+        { id: 'k5', no: 'Order FR-2311', name: 'Hearth & Ash', who: 'Berkeley · wood oven', mono: 'H', c: 'oklch(0.5 0.12 60)', tint: 'oklch(0.93 0.05 70)', dist: 61, qty: 40, pays: 88, repeat: 9 },
+        { id: 'k6', no: 'Order FR-2318', name: 'Marin School District', who: 'San Rafael · school meals', mono: 'M', c: 'var(--foreground)', tint: 'oklch(0.93 0.004 30)', dist: 32, qty: 220, pays: 100, repeat: 74 }
+      ],
+      card: it => `${it.name} · ${it.no.replace('Order ', '')}`
+    }
+  };
+  let side = 'cook';
+
+  // ================= Ranking =================
+  function ranked() {
+    const S = SIDES[side];
+    const span = {}; S.factors.forEach(f => { const vs = S.items.map(i => i[f.k]); span[f.k] = [Math.min(...vs), Math.max(...vs)]; });
+    const tot = S.factors.reduce((a, f) => a + f.w, 0) || 1;
+    return S.items.map(it => {
+      let sc = 0; const parts = {};
+      S.factors.forEach(f => { const [lo, hi] = span[f.k]; let n = hi === lo ? 1 : (it[f.k] - lo) / (hi - lo); if (f.lowBetter) n = 1 - n; parts[f.k] = n; sc += n * f.w; });
+      return { it, sc: sc / tot, parts };
+    }).sort((a, b) => b.sc - a.sc);
+  }
+
+  function lotHTML(r, i) {
+    const it = r.it, S = SIDES[side];
+    const art = side === 'cook'
+      ? `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${it.art}"/></svg>`
+      : `<span class="plate" style="--c:${it.c}" aria-hidden="true">${it.mono}</span>`;
+    const meta = side === 'cook'
+      ? `${it.who}<br>${it.dist} mi · picked ${it.fresh}d ago · ${it.rel}% on time`
+      : `${it.who}<br>${it.dist} mi · ${it.pays}% paid on time · ${it.repeat} repeats`;
+    const price = side === 'cook' ? `$${it.price.toFixed(2)} / lb` : `${it.qty} lb · offers $1.85 / lb`;
+    return `<article class="lot${i === 0 ? ' top' : ''}" id="${it.id}" style="view-transition-name:${it.id}">
+      <div class="art" style="--tint:${it.tint};background:${it.tint}">${art}<span class="rank num">${i === 0 ? 'Match' : '#' + (i + 1)}</span><span class="score num">${Math.round(r.sc * 100)} pts</span></div>
+      <div><span class="no">${it.no}</span><h3>${it.name}</h3><p class="meta">${meta}</p><span class="price num">${price}</span></div>
+    </article>`;
+  }
+
+  function why(top, second) {
+    const S = SIDES[side];
+    const lines = S.factors.map(f => {
+      const v = top.it[f.k], better = top.parts[f.k] >= (second ? second.parts[f.k] : 0);
+      return `<li><span><b>${f.label}:</b> ${f.fmt(v)}</span><span>${better ? 'better' : 'worse'} than #2</span></li>`;
+    });
+    $('#whyL').innerHTML = `<li><span><b>${S.card(top.it)}</b></span><span class="num">${Math.round(top.sc * 100)} vs ${Math.round(second.sc * 100)} pts</span></li>` + lines.join('');
+  }
+
+  function draw(animate = true) {
+    const r = ranked();
+    const go = () => { $('#grid').innerHTML = r.map(lotHTML).join(''); why(r[0], r[1]); requestAnimationFrame(beam); };
+    animate ? vt(go) : go();
+    $('#catN').textContent = `${r.length} ${SIDES[side].unit}`;
+  }
+
+  function weights() {
+    const S = SIDES[side];
+    $('#weights').innerHTML = '<p style="font-size:13.5px;color:var(--muted-foreground)">Change what matters and the right page re-ranks.</p>' +
+      S.factors.map(f => `<label><span>${f.label}</span><input type="range" min="0" max="3" step="1" value="${f.w}" data-k="${f.k}" aria-label="Weight for ${f.label}"><output class="num">${'●'.repeat(f.w) || '–'}</output></label>`).join('');
+    $$('#weights input').forEach(inp => inp.addEventListener('input', () => {
+      const f = S.factors.find(x => x.k === inp.dataset.k); f.w = +inp.value; inp.nextElementSibling.textContent = '●'.repeat(f.w) || '–'; draw();
+    }));
+  }
+
+  // Beam from the order card to the top match
+  function beam() {
+    const sec = $('#A'), svg = $('#beam'), top = $('#grid .lot.top .art'), req = $('#req');
+    if (!top || innerWidth <= 1100) { $('#beamP').setAttribute('d', ''); svg.style.display = 'none'; return; }
+    svg.style.display = '';
+    const s = sec.getBoundingClientRect(), a = req.getBoundingClientRect(), b = top.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${s.width} ${s.height}`); svg.setAttribute('width', s.width); svg.setAttribute('height', s.height);
+    const x1 = a.right - s.left, y1 = a.top - s.top + a.height / 2, x2 = b.left - s.left + 4, y2 = b.top - s.top + b.height / 2;
+    const mx = (x1 + x2) / 2;
+    $('#beamP').setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+    $('#beamA').setAttribute('cx', x1); $('#beamA').setAttribute('cy', y1);
+    $('#beamB').setAttribute('cx', x2); $('#beamB').setAttribute('cy', y2);
+  }
+  addEventListener('resize', () => { clearTimeout(beam._t); beam._t = setTimeout(beam, 120); });
+
+  // ================= Side switch =================
+  const sideBtns = $$('.side button');
+  function placeInk() { const on = sideBtns.find(b => b.getAttribute('aria-pressed') === 'true'); const ink = $('#sideInk'); ink.style.width = on.offsetWidth + 'px'; ink.style.translate = (on.offsetLeft - 4) + 'px 0'; }
+  function setSide(s, scroll) {
+    if (s === side) { if (scroll) $('#A').scrollIntoView(); return; }
+    side = s;
+    vt(() => {
+      document.documentElement.dataset.side = s;
+      sideBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.side === s));
+      $$('.sides .pg').forEach(p => p.classList.toggle('dim', p.dataset.for !== s));
+      weights(); draw(false); fees(); placeInk();
+    });
+    if (scroll) $('#A').scrollIntoView();
+  }
+  sideBtns.forEach(b => b.addEventListener('click', () => setSide(b.dataset.side)));
+  $$('[data-pick]').forEach(b => b.addEventListener('click', () => setSide(b.dataset.pick, true)));
+
+  // ================= Fees =================
+  const kS = $('#kSpend'), kD = $('#kStops'), gS = $('#gSales'), gH = $('#gHub');
+  function fees() {
+    if (side === 'cook') {
+      const spend = +kS.value * 4.33, stops = +kD.value * 4.33, fee = stops * 4;
+      $('#oKS').textContent = usd(+kS.value); $('#oKD').textContent = kD.value;
+      $('#slip').innerHTML = `<tr><td>Produce, at growers' prices</td><td class="num">${usd(spend)}</td></tr><tr><td>Delivery stops, ${Math.round(stops)} × $4</td><td class="num">${usd(fee)}</td></tr><tr><td>Markup on produce</td><td class="num">$0</td></tr><tr><td>Subscription</td><td class="num">$0</td></tr><tr class="tot"><td>You pay a month</td><td class="num">${usd(spend + fee)}</td></tr>`;
+      $('#slipNote').textContent = `Furrow's share is ${((fee / (spend + fee)) * 100).toFixed(1)}% of what you spend. Card payments add nothing; we absorb the processing fee.`;
+      $('#vs').innerHTML = `A broadline distributor typically marks local produce up 25 to 40%. On ${usd(spend)} of produce that's <b>${usd(spend * 0.25)} to ${usd(spend * 0.4)}</b> a month. They do deliver six days a week, which we don't.`;
+    } else {
+      const sales = +gS.value, free = Math.min(sales, 1000), fee = Math.min(300, (sales - free) * 0.06), route = +gH.value ? 18 * 8 : 0;
+      $('#oGS').textContent = usd(sales); $('#oGH').textContent = +gH.value ? 'Shared route' : 'Hub drop-off';
+      $('#slip').innerHTML = `<tr><td>Sales to kitchens</td><td class="num">${usd(sales)}</td></tr><tr><td>First $1,000, fee-free</td><td class="num">$0</td></tr><tr><td>6% on the rest${fee >= 300 ? ', capped' : ''}</td><td class="num">−${usd2(fee)}</td></tr><tr><td>${route ? 'Shared route, 8 runs × $18' : 'Hub drop-off'}</td><td class="num">${route ? '−' + usd(route) : '$0'}</td></tr><tr class="tot"><td>You keep</td><td class="num">${usd(sales - fee - route)}</td></tr>`;
+      $('#slipNote').textContent = `That's ${(((sales - fee - route) / sales) * 100).toFixed(1)}% of sales, paid two days after each delivery.`;
+      $('#vs').innerHTML = `Selling through a distributor usually means getting 50 to 60% of what the restaurant pays. At a farmers' market you keep it all, but you also pay for the stall and the Saturday.`;
+    }
+  }
+  [kS, kD, gS, gH].forEach(i => i.addEventListener('input', fees));
+
+  // ================= Live feed + ticker =================
+  const EV = [
+    ['A bistro in Oakland', 'took', '30 lb delicata', 'a grower 52 mi out', 'T', 'var(--tomato)'],
+    ['A school district in Marin', 'took', '220 lb mixed squash', 'two growers sharing a route', 'S', 'var(--cobalt)'],
+    ['A taqueria in the Mission', 'took', '40 lb tomatillos', 'a grower in Hollister', 'T', 'var(--spinach)'],
+    ['A bakery in Berkeley', 'took', '18 dozen eggs', 'a farm 29 mi out', 'B', 'var(--saffron)'],
+    ['A grower in Sebastopol', 'sold', '60 lb chanterelles', 'three kitchens in one run', 'G', 'var(--plum)'],
+    ['A hotel in San Jose', 'took', '25 lb Little Gems', 'a grower in Watsonville', 'H', 'var(--tomato)'],
+    ['A grower in Brentwood', 'sold', 'the last 80 lb of butternut', 'a lunch counter in SF', 'G', 'var(--spinach)'],
+    ['A ramen bar in Japantown', 'took', '15 lb shiitake', 'a grower in Pescadero', 'R', 'var(--cobalt)'],
+    ['A café in Petaluma', 'swapped', 'kale for chard', 'after the grower\u2019s frost, approved by text', 'C', 'var(--plum)']
+  ];
+  let ei = 0, matched = 1284, lb = 41870;
+  const feed = $('#feed');
+  function event() {
+    const [who, verb, what, from, m, c] = EV[ei % EV.length]; ei++;
+    const li = document.createElement('li'); const mins = ei < 3 ? 'just now' : `${Math.min(59, ei)} min ago`;
+    li.innerHTML = `<span class="dot${c.includes('saffron') ? ' light' : ''}" style="--c:${c}">${m}</span><span>${who} ${verb} <em>${what}</em> ${verb === 'sold' ? 'to' : 'from'} ${from}.</span><span class="t">${ei < 3 ? 'just now' : 'now'}</span>`;
+    feed.prepend(li); while (feed.children.length > 9) feed.lastChild.remove();
+    [...feed.children].forEach((x, i) => { x.querySelector('.t').textContent = i === 0 ? 'just now' : `${i * 2} min ago`; });
+    matched += 1; lb += 20 + Math.round(Math.random() * 60);
+    ticker($('#tN'), matched.toLocaleString('en-US')); ticker($('#tLb'), lb.toLocaleString('en-US') + '\u00a0lb');
+  }
+  for (let i = 0; i < 6; i++) event();
+  if (!RM.matches) {
+    let t = null, vis = false;
+    const run = () => { clearInterval(t); if (vis && !document.hidden) t = setInterval(event, 2600); };
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe($('#D'));
+    document.addEventListener('visibilitychange', run);
+  }
+
+  // ================= Index tabs =================
+  const tabs = $$('#tabs a');
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; const k = e.target.dataset.sec;
+    tabs.forEach(a => a.setAttribute('aria-current', a.dataset.t === k ? 'true' : 'false'));
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  $$('[data-sec]').forEach(s => io.observe(s));
+
+  // ================= Form =================
+  $('#form').addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target;
+    const bad = [...f.querySelectorAll('[required]')].find(i => !i.value.trim() || (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(i.value)));
+    if (bad) { bad.focus(); toast(bad.type === 'email' ? 'That email doesn\u2019t look right yet.' : 'Fill in the boxes marked, then send it again.'); return; }
+    toast(side === 'cook' ? `Account opened for ${f.org.value}. This week\u2019s catalogue is in your inbox.` : `Application received for ${f.org.value}. We\u2019ll call within 3 days.`);
+    f.reset();
+  });
+
+  weights(); draw(false); fees(); placeInk();
+  addEventListener('load', () => { placeInk(); beam(); });
+  if (document.fonts) document.fonts.ready.then(() => { placeInk(); beam(); });
+})();
+</script>
+</body>
+</html>

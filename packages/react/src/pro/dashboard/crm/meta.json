@@ -1,0 +1,16 @@
+{
+  "name": "dashboard-crm",
+  "title": "Dashboard D: CRM",
+  "description": "CRM dashboard with KPI cards, a drag-and-drop pipeline board, a searchable deal list and an activity feed.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "dashboard",
+    "crm",
+    "pipeline",
+    "kanban"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

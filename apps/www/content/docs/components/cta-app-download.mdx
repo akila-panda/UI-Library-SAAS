@@ -1,0 +1,51 @@
+---
+title: "CTA: App Download"
+description: Call-to-action with store buttons, an optional QR code and rating beside a phone mock.
+---
+
+<ComponentPreview name="cta-app-download" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/cta-app-download.json
+```
+
+Pro block. No other components are required.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| eyebrow | ReactNode | — |
+| title | ReactNode | — (required) |
+| description | ReactNode | — |
+| stores | \{ name, href, prefix?, icon? \}[] | — (required) |
+| qr | \{ node, caption \} | — |
+| rating | \{ value, label \} | — |
+| screen | ReactNode | sample screen |
+| screenLabel | string | "App preview" |
+| reverse | boolean | false |
+
+Store buttons are neutral and text-based. Official store badges have their own brand rules, so supply them through `icon` or replace the buttons if you need them. Supply your own QR code image or SVG.
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<CtaAppDownload
+  title="Take your whole workspace with you"
+  stores={[{ name: "App Store", href: "/ios" }, { name: "Google Play", prefix: "Get it on", href: "/android" }]}
+  qr={{ node: <img src="/qr.svg" alt="" />, caption: "Scan with your phone's camera" }}
+  rating={{ value: 4.8, label: "4.8 · 12K ratings" }}
+/>
+```
+
+## Accessibility
+
+The title is an `h2`. Store buttons are links with readable text ("Download on App Store"); icons are decorative. The QR code has a caption and the same links exist as buttons, so it is never the only way in. The rating is one `role="img"` ("4.8 out of 5") plus the text label. The phone mock is a single labelled image.
+
+## Reduced motion
+
+Entrance is a 150 ms fade with no travel. Nothing loops.

@@ -1,0 +1,8 @@
+{
+  "name": "hero-waitlist",
+  "title": "Hero: Waitlist",
+  "description": "Hero with an email waitlist form, validation, a success state, a live count and an avatar stack. The submit handler is a prop.",
+  "category": "pro",
+  "tags": ["hero", "waitlist", "form", "email", "pro"],
+  "dependencies": ["motion"]
+}

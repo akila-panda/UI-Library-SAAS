@@ -1,0 +1,50 @@
+---
+title: "Settings C: Billing"
+description: Billing settings with current plan, usage meters, payment method, invoice table and a confirmed cancel flow.
+---
+
+<ComponentPreview name="pro-settings-billing" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pro-settings-billing.json
+```
+
+## Spec
+
+A billing tab body: current plan card (name, status badge, price, renewal line, change/cancel actions), payment method card, usage meters (spring fill; text warns at 90% and over the limit) and an invoice table with status badges and download links. Cancel asks for confirmation in an alert dialog and shows errors inside it. All amounts and dates are passed in already formatted, so the block has no locale or currency logic.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| plan | \{ name, price, interval, description?, renews?, status? \} | — (required) |
+| usage | \{ id, label, used, limit, format? \}[] | [] |
+| paymentMethod | \{ brand, last4, expires \} \| null | — |
+| invoices | \{ id, date, description, amount, status, href? \}[] | [] |
+| onChangePlan / onUpdatePaymentMethod | () => void | — |
+| onCancelPlan | () => void \| Promise&lt;void> (cancel button hidden when omitted) | — |
+| labels | Partial&lt;SettingsBillingLabels> | English |
+
+`status` is `"active" | "trialing" | "past_due" | "canceled"`; invoice status is `"paid" | "open" | "failed" | "refunded"`.
+
+## Examples
+
+```tsx
+<SettingsBilling
+  plan={{ name: "Pro", price: "$29", interval: "month", renews: "Renews on 1 Jan 2027" }}
+  usage={[{ id: "seats", label: "Seats", used: 4, limit: 5 }]}
+  paymentMethod={{ brand: "Visa", last4: "4242", expires: "08/28" }}
+  invoices={invoices}
+  onCancelPlan={() => api.cancel()}
+/>
+```
+
+## Accessibility
+
+Each card is a labelled section. Usage meters are `role="progressbar"` with `aria-valuenow`, `aria-valuemax` and `aria-valuetext` and a text warning (never colour alone). The invoice table has column headers with `scope`; download links include the invoice date for screen readers. Status badges carry text. The cancel dialog is a Radix alert dialog (focus trap, Escape, focus return), is `aria-busy` while pending and shows failures with `role="alert"`.
+
+## Reduced motion
+
+Meters jump to their value and invoice rows fade (150 ms) without travel or stagger. The dialog fades only. Nothing loops.

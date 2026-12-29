@@ -1,0 +1,16 @@
+{
+  "name": "footer-cta",
+  "title": "Footer D: CTA footer",
+  "description": "Footer with a large call-to-action panel (buttons or email capture), link columns, socials, status and an oversized wordmark.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "footer",
+    "cta",
+    "newsletter",
+    "links"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

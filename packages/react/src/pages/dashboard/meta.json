@@ -1,0 +1,16 @@
+{
+  "name": "dashboard",
+  "title": "Dashboard Overview",
+  "description": "Analytics and SaaS-admin overview page: KPI cards, a trend or bar chart, a donut or activity feed, and a data table.",
+  "category": "pages",
+  "tags": [
+    "page",
+    "dashboard",
+    "analytics",
+    "kpi",
+    "charts"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

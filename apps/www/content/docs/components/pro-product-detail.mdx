@@ -1,0 +1,58 @@
+---
+title: Product detail page
+description: Product detail page with gallery and zoom, swatch and size options, quantity stepper, add-to-cart states, accordion details and a mobile sticky buy bar.
+---
+
+<ComponentPreview name="pro-product-detail" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pro-product-detail.json
+```
+
+## Spec
+
+A two-column product page: gallery on one side, buy box on the other. The gallery cross-fades between images, has previous/next buttons and a thumbnail strip, and zooms under a fine pointer (not on touch or with reduced motion). Option groups (colour swatches, size chips) are radio groups; sold-out values are marked and skipped by the keyboard; picking an option can jump the gallery to the image whose `optionValue` matches. Quantity is capped by `stock`/`maxQuantity`. The add-to-cart button has idle, pending, added and error states and a reserved message line. Below `md`, a sticky bar with price and button slides in once the main button scrolls out of view. Price, compare-at price and all copy come from props; nothing is formatted for you.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| name, price | string | — (required) |
+| compareAt, badge | string | — |
+| rating | \{ value, count \} | — |
+| onReviewsClick | () => void | — |
+| description | ReactNode | — |
+| highlights | string[] | — |
+| images | \{ src, alt, optionValue? \}[] | — (required) |
+| options | \{ id, label, kind?: "swatch" \| "size", values: \{ value, label, color?, disabled? \}[] \}[] | [] |
+| stock / maxQuantity / lowStockAt | number | — / stock or 10 / 5 |
+| sections | \{ id, title, content \}[] (accordion) | [] |
+| defaultSection | string | — |
+| breadcrumbs | \{ label, href? \}[] | — |
+| onAddToCart | (\{ quantity, options \}) => void \| Promise&lt;void> | — |
+| wishlisted / onWishlistChange | boolean / (on) => void | — |
+| note | ReactNode | — |
+| labels | Partial&lt;ProductDetailLabels> | English |
+
+## Examples
+
+```tsx
+<ProductDetail
+  name="Everyday tote"
+  price="$68.00"
+  images={[{ src: "/tote-1.jpg", alt: "Front view" }]}
+  options={[{ id: "size", label: "Size", kind: "size", values: [{ value: "m", label: "M" }] }]}
+  stock={4}
+  onAddToCart={async ({ quantity, options }) => { await cart.add(sku, quantity, options); }}
+/>
+```
+
+## Accessibility
+
+One `h1`. The gallery is a labelled group with a live "Image n of N" announcement; thumbnails are buttons named with the image description and `aria-current`. Options are `radiogroup`s with roving tabindex; sold-out values are `aria-disabled` and read as "(sold out)". The star rating is an image with a full text alternative. Quantity buttons are named and the value is a live `output`. Errors use `role="alert"`; the added confirmation is a polite status on a reserved line. The mobile bar is `inert` and hidden from assistive technology while the main button is visible. Breadcrumbs use `aria-current="page"`.
+
+## Reduced motion
+
+Images and the button label fade (150 ms); no zoom, no spring, no clip reveal, no travel or stagger. The sticky bar fades instead of sliding. Nothing loops.

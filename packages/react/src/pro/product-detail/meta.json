@@ -1,0 +1,18 @@
+{
+  "name": "pro-product-detail",
+  "title": "Product detail page",
+  "description": "Product detail page: image gallery with zoom, swatch and size options, quantity stepper, add-to-cart with states, accordion details and a mobile sticky buy bar.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "ecommerce",
+    "product",
+    "gallery",
+    "cart"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-accordion"
+  ],
+  "registryDependencies": []
+}

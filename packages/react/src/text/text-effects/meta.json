@@ -1,0 +1,14 @@
+{
+  "name": "text-effects",
+  "title": "Text Effects",
+  "description": "Sixteen text effects for every part of a page: typewriter, scramble, shimmer, highlight, line reveal, rolling, hover wave, velocity marquee, glitch, circular badge, proximity, outline fill, spotlight, fancy links, media text and scroll reveal.",
+  "category": "text",
+  "tags": [
+    "text",
+    "typography",
+    "animation"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

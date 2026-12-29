@@ -1,0 +1,8 @@
+{
+  "name": "bento-grid",
+  "title": "Bento Grid",
+  "description": "Container-aware grid of feature cards with a featured anchor, shared spotlight and live backgrounds.",
+  "category": "cards",
+  "tags": ["grid", "cards", "features", "reveal"],
+  "dependencies": ["motion"]
+}

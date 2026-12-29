@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understudy · drag a ticket, get a pull request (L1 prototype)</title>
+<meta name="description" content="Understudy is a coding agent that lives on your ticket board. Drag a ticket to it, see what it will touch, and review the pull request it opens. You pay per merged PR.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Albert+Sans:wght@400..700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Understudy","applicationCategory":"DeveloperApplication","offers":{"@type":"Offer","price":"4","priceCurrency":"USD","description":"Per merged pull request, first 25 each month free"}}
+</script>
+<style>
+/* L1 prototype, concept: the page is a ticket board and the agent is a column on it.
+   shadcn variable names so the built template re-themes.
+   Template-only roles: --ink / --ink-muted (text on cards), --line (card borders), --risk-*. */
+:root {
+  --radius: 12px;
+  --background: oklch(0.23 0.02 255);
+  --foreground: oklch(0.96 0.008 255);
+  --card: oklch(0.985 0.004 255);
+  --card-foreground: oklch(0.22 0.025 255);
+  --muted: oklch(0.275 0.022 255);
+  --muted-foreground: oklch(0.77 0.02 255);
+  --border: oklch(0.35 0.022 255);
+  --primary: oklch(0.85 0.14 195);
+  --primary-foreground: oklch(0.2 0.03 230);
+  --ring: oklch(0.85 0.14 195);
+  --ink: var(--card-foreground);
+  --ink-muted: oklch(0.47 0.02 255);
+  --line: oklch(0.9 0.008 255);
+  --risk-low: oklch(0.72 0.15 150);
+  --risk-mid: oklch(0.8 0.15 80);
+  --risk-high: oklch(0.66 0.19 28);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --display: "Anybody", system-ui, sans-serif;
+  --mono: "Spline Sans Mono", ui-monospace, monospace;
+  --z-sticky: 10; --z-drag: 30; --z-popover: 20; --z-toast: 40;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 16px/1.55 "Albert Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1, h2 { font-family: var(--display); font-weight: 780; font-stretch: 72%; letter-spacing: -0.02em; line-height: 0.98; }
+h3 { font-weight: 650; font-size: 17px; letter-spacing: -0.005em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+.mono { font-family: var(--mono); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 28px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: var(--z-sticky); background: color-mix(in oklab, var(--background) 90%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.top-in { height: 60px; display: flex; align-items: center; gap: 28px; }
+.logo { display: flex; align-items: center; gap: 10px; font: 800 21px/1 var(--display); font-stretch: 80%; text-decoration: none; letter-spacing: -0.01em; }
+.logo-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--primary); display: grid; place-items: center; }
+.links { display: flex; gap: 22px; font-size: 15px; color: var(--muted-foreground); }
+.links a { text-decoration: none; transition: color 0.15s; }
+.links a:hover { color: var(--foreground); }
+.top-end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn { height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent; font-weight: 650; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; white-space: nowrap; transition: background-color 0.15s, border-color 0.15s, transform 0.1s; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: color-mix(in oklab, var(--primary) 85%, white); }
+.btn-ghost { border-color: var(--border); }
+.btn-ghost:hover { border-color: var(--muted-foreground); }
+.btn-sm { height: 34px; padding: 0 12px; font-size: 14px; border-radius: 9px; }
+.btn-ink { background: var(--ink); color: var(--card); }
+.btn-ink:hover { background: color-mix(in oklab, var(--ink) 85%, white); }
+.btn-line { border-color: var(--line); color: var(--ink); background: var(--card); }
+.btn-line:hover { border-color: var(--ink-muted); }
+
+/* Hero */
+.hero { padding: 44px 0 0; }
+.hero-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px; align-items: end; }
+.hero h1 { font-size: clamp(46px, 6.6vw, 94px); }
+.hero h1 .arrow { display: inline-block; color: var(--primary); font-stretch: 100%; transform: translateY(-0.04em); }
+.hero-side p { color: var(--muted-foreground); font-size: 18px; max-width: 38ch; }
+.hero-cta { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.hero-cta small { flex-basis: 100%; color: var(--muted-foreground); font-size: 13.5px; }
+
+/* The board */
+.board-wrap { margin-top: 36px; padding: 18px 0 64px; background-image: radial-gradient(oklch(1 0 0 / 0.06) 1px, transparent 1px); background-size: 22px 22px; border-top: 1px solid var(--border); }
+.board { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.col { background: var(--muted); border: 1px solid var(--border); border-radius: 16px; padding: 10px; min-height: 420px; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.2s, background-color 0.2s; }
+.col-h { display: flex; align-items: center; gap: 8px; padding: 4px 6px 6px; font-weight: 650; font-size: 14px; }
+.col-h .n { font-family: var(--mono); font-size: 12px; color: var(--muted-foreground); padding: 1px 7px; border-radius: 6px; background: oklch(1 0 0 / 0.06); }
+.col-h .end { margin-left: auto; }
+.col.agent { border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); background: color-mix(in oklab, var(--primary) 7%, var(--muted)); }
+.col.agent .col-h { color: var(--primary); }
+.col.drop { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 16%, var(--muted)); }
+.limit { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: var(--muted-foreground); font-weight: 500; }
+.limit button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: none; color: var(--foreground); display: grid; place-items: center; line-height: 1; padding: 0; }
+.limit button:hover { border-color: var(--muted-foreground); }
+.limit b { font-family: var(--mono); font-weight: 500; color: var(--foreground); min-width: 22px; text-align: center; }
+.slot { border: 1.5px dashed color-mix(in oklab, var(--primary) 45%, transparent); border-radius: 12px; padding: 18px 14px; text-align: center; color: var(--muted-foreground); font-size: 14px; display: grid; gap: 4px; justify-items: center; }
+.slot b { color: var(--primary); font-weight: 650; }
+.slot[hidden] { display: none; }
+.slot.pulse { animation: slotPulse 1.8s ease-in-out 3; }
+@keyframes slotPulse { 50% { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 10%, transparent); } }
+
+.card { background: var(--card); color: var(--ink); border-radius: var(--radius); padding: 12px 12px 11px; box-shadow: 0 1px 0 oklch(0 0 0 / 0.2), 0 8px 18px -12px oklch(0 0 0 / 0.6); position: relative; touch-action: auto; user-select: none; }
+.card.can-drag { cursor: grab; }
+.card.ghosted { opacity: 0.3; }
+.card.dragging { position: fixed; z-index: var(--z-drag); pointer-events: none; cursor: grabbing; transform: rotate(-2.5deg) scale(1.03); box-shadow: 0 30px 50px -20px oklch(0 0 0 / 0.7); }
+.c-top { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--ink-muted); }
+.c-top .who { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 700 9.5px/1 "Albert Sans"; background: var(--c, oklch(0.9 0.03 255)); color: var(--ink); }
+.c-top .who.bot { background: var(--primary); }
+.card h3 { margin-top: 6px; font-size: 15px; line-height: 1.3; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.tag { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: oklch(0.95 0.008 255); color: var(--ink-muted); }
+.tag.hit { background: color-mix(in oklab, var(--primary) 40%, white); color: var(--ink); }
+.give { margin-top: 10px; width: 100%; height: 32px; border-radius: 8px; border: 1px dashed oklch(0.8 0.02 255); background: none; color: var(--ink-muted); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; transition: border-color 0.15s, color 0.15s, background-color 0.15s; }
+.give:hover, .give:focus-visible { border-style: solid; border-color: var(--ink); color: var(--ink); }
+.riskrow { margin-top: 10px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--ink-muted); }
+.rbar { grid-column: 1 / -1; position: relative; height: 5px; border-radius: 3px; background: oklch(0.93 0.008 255); }
+.rbar i { position: absolute; inset: 0; border-radius: 3px; background: var(--rc); transform: scaleX(var(--rv)); transform-origin: left; transition: transform 0.7s var(--ease-out); }
+.rbar b { position: absolute; top: -3px; width: 2px; height: 11px; border-radius: 1px; background: var(--ink); left: var(--lim); transition: left 0.3s var(--ease-out); }
+.steps { margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.steps span { height: 4px; border-radius: 2px; background: oklch(0.92 0.008 255); overflow: hidden; position: relative; }
+.steps span::after { content: ""; position: absolute; inset: 0; background: var(--primary-foreground); transform: scaleX(0); transform-origin: left; transition: transform 1.1s linear; }
+.steps span.on::after { transform: scaleX(1); }
+.logline { margin-top: 8px; font: 400 11.5px/1.45 var(--mono); color: var(--ink-muted); min-height: 2.9em; }
+.wait { margin-top: 10px; padding: 10px; border-radius: 9px; background: color-mix(in oklab, var(--risk-mid) 26%, white); font-size: 13px; }
+.wait ul { margin: 6px 0 0; padding-left: 16px; display: grid; gap: 2px; }
+.hold { position: relative; overflow: hidden; user-select: none; touch-action: none; width: 100%; margin-top: 10px; }
+.hold .fill { position: absolute; inset: 0; background: var(--primary); transform: scaleX(0); transform-origin: left; pointer-events: none; }
+.hold span { position: relative; }
+.hold.holding { color: var(--primary-foreground); }
+.hold.holding .fill { transform: scaleX(1); transition: transform 1.1s linear; }
+.prline { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--ink-muted); }
+.prline .a { color: oklch(0.48 0.13 150); font-weight: 600; } .prline .d { color: oklch(0.52 0.17 28); font-weight: 600; }
+.prline b { color: var(--ink); font-weight: 650; }
+.note { margin-top: 8px; font-size: 12.5px; padding: 8px 9px; border-radius: 8px; background: oklch(0.96 0.006 255); }
+.approve { margin-top: 10px; width: 100%; }
+.card.merged { padding: 10px 12px; }
+.card.merged h3 { font-size: 14px; color: var(--ink-muted); font-weight: 600; }
+.card.merged .c-top .ok { color: oklch(0.48 0.13 150); font-weight: 500; }
+.board-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; font-size: 14px; color: var(--muted-foreground); }
+.board-foot b { color: var(--foreground); }
+.reset { border: 0; background: none; padding: 0; color: var(--muted-foreground); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Section frame: column-style headers instead of eyebrows */
+section { padding: 96px 0; }
+.sh { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: end; margin-bottom: 36px; }
+.sh h2 { font-size: clamp(36px, 4.6vw, 64px); }
+.sh p { color: var(--muted-foreground); font-size: 17px; max-width: 46ch; }
+
+/* Merged wall */
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat { display: inline-flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--muted); text-align: left; transition: border-color 0.15s; }
+.stat:hover { border-color: var(--primary); }
+.stat b { font: 780 30px/1 var(--display); font-stretch: 75%; }
+.stat span { font-size: 14px; color: var(--muted-foreground); }
+.stat i { font-style: normal; font-size: 12px; color: var(--primary); font-weight: 650; }
+.receipt { position: fixed; inset: auto; margin: 0; width: min(330px, calc(100vw - 24px)); border: 0; border-radius: 12px; padding: 16px; background: var(--card); color: var(--ink); box-shadow: 0 30px 60px -24px oklch(0 0 0 / 0.7); font-size: 14px; z-index: var(--z-popover); }
+.receipt h4 { margin: 0; font-size: 15px; }
+.receipt dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+.receipt dt { color: var(--ink-muted); }
+.receipt dd { margin: 0; }
+.wall-bar { margin-top: 28px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.seg { display: inline-flex; padding: 3px; border-radius: 10px; border: 1px solid var(--border); gap: 2px; }
+.seg button { border: 0; background: none; height: 32px; padding: 0 12px; border-radius: 7px; font-size: 14px; font-weight: 550; color: var(--muted-foreground); }
+.seg button[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.wall { margin-top: 14px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.wall .card { scroll-snap-align: start; animation: rise 0.35s var(--ease-out) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.outc { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 650; padding: 2px 8px; border-radius: 99px; }
+.outc.m { background: color-mix(in oklab, var(--risk-low) 25%, white); color: oklch(0.42 0.12 150); }
+.outc.c { background: oklch(0.94 0.01 255); color: var(--ink); }
+.outc.r { background: color-mix(in oklab, var(--risk-high) 18%, white); color: oklch(0.5 0.17 28); }
+
+/* Who should do it */
+.who-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; }
+.kinds { display: grid; gap: 6px; }
+.kind { text-align: left; border: 1px solid var(--border); background: none; border-radius: 12px; padding: 14px 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; transition: border-color 0.15s, background-color 0.15s; }
+.kind:hover { border-color: var(--muted-foreground); }
+.kind[aria-checked="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+.verdict { background: var(--card); color: var(--ink); border-radius: 18px; padding: 28px; display: grid; align-content: start; gap: 12px; min-height: 300px; }
+.verdict .pick { font: 780 clamp(32px, 3.6vw, 48px)/1 var(--display); font-stretch: 72%; letter-spacing: -0.02em; }
+.verdict .pick.us { color: oklch(0.45 0.11 200); }
+.verdict p { color: var(--ink-muted); font-size: 16px; max-width: 52ch; }
+.verdict .alts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.alt { border-radius: 10px; padding: 10px 12px; background: oklch(0.96 0.006 255); font-size: 13.5px; }
+.alt b { display: block; font-size: 14px; }
+.alt.best { background: color-mix(in oklab, var(--primary) 35%, white); }
+.view-in { animation: rise 0.3s var(--ease-out); }
+
+/* Before you say yes: a second board */
+.board2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.board2 .col { min-height: 0; }
+.board2 .card h3 { font-size: 15px; }
+.board2 .card p { margin-top: 4px; font-size: 13.5px; color: var(--ink-muted); }
+.when { display: inline-block; margin-top: 8px; font: 500 11px/1 var(--mono); padding: 4px 6px; border-radius: 5px; background: oklch(0.95 0.008 255); color: var(--ink-muted); }
+.qa .a { font: 780 22px/1 var(--display); font-stretch: 75%; margin-top: 8px; color: oklch(0.45 0.11 200); }
+.rolebtn { width: 100%; text-align: left; border: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.rolebtn:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Pricing receipt */
+.price-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 48px; align-items: start; }
+.ctrl label { font-weight: 600; display: flex; justify-content: space-between; margin-top: 24px; }
+.ctrl label output { font-family: var(--mono); color: var(--muted-foreground); font-weight: 400; font-size: 14px; }
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 3px; background: var(--border); margin: 14px 0 0; }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); border: 0; box-shadow: 0 0 0 5px color-mix(in oklab, var(--primary) 22%, transparent); }
+.range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); border: 0; }
+.tiers { margin-top: 34px; display: grid; gap: 0; border-top: 1px solid var(--border); }
+.tier { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.tier b { font: 780 20px/1 var(--display); font-stretch: 80%; }
+.tier p { color: var(--muted-foreground); font-size: 14.5px; }
+.tier .p { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+.slip { background: var(--card); color: var(--ink); padding: 26px 26px 36px; font-family: var(--mono); font-size: 13.5px; position: relative; transform: rotate(1.2deg); box-shadow: 0 30px 60px -30px oklch(0 0 0 / 0.8); -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 16px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat; }
+.slip h3 { font: 800 22px/1 var(--display); font-stretch: 80%; text-align: center; }
+.slip .sub { text-align: center; color: var(--ink-muted); font-size: 12px; margin-top: 6px; }
+.slip hr { border: 0; border-top: 1.5px dashed oklch(0.8 0.01 255); margin: 16px 0; }
+.ln { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.ln.muted { color: var(--ink-muted); }
+.ln.total { font-size: 17px; font-weight: 500; }
+.ln.total b { font: 800 34px/1 var(--display); font-stretch: 80%; }
+.ln s { color: oklch(0.52 0.17 28); }
+.capline { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-family: "Albert Sans"; font-size: 14px; }
+.switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.switch input { appearance: none; width: 34px; height: 20px; border-radius: 99px; background: oklch(0.85 0.01 255); position: relative; margin: 0; cursor: pointer; transition: background-color 0.15s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: white; box-shadow: 0 1px 2px oklch(0 0 0 / 0.3); transition: transform 0.2s var(--ease-out); }
+.switch input:checked { background: var(--ink); }
+.switch input:checked::after { transform: translateX(14px); }
+
+/* Shipped + FAQ */
+.duo { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+.ship { list-style: none; margin: 20px 0 0; padding: 0; }
+.ship li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 15px; }
+.ship time { font: 400 12px/1.8 var(--mono); color: var(--muted-foreground); }
+.ship b { font-weight: 650; }
+.status { margin-top: 16px; display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted-foreground); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--risk-low); box-shadow: 0 0 0 3px color-mix(in oklab, var(--risk-low) 25%, transparent); }
+.faq details { border-top: 1px solid var(--border); }
+.faq details:last-child { border-bottom: 1px solid var(--border); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 0; font-size: 17px; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--muted-foreground); border-bottom: 2px solid var(--muted-foreground); transform: rotate(45deg); margin-top: 4px; transition: transform 0.25s var(--ease-out); flex: none; }
+.faq details[open] summary::after { transform: rotate(-135deg); margin-top: 9px; }
+.faq details p { padding: 0 0 18px; color: var(--muted-foreground); max-width: 66ch; }
+
+/* Final: your first ticket */
+.first { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px; align-items: center; border: 1px solid var(--border); border-radius: 24px; padding: 48px; background: var(--muted); }
+.first h2 { font-size: clamp(36px, 4.4vw, 60px); }
+.first p { color: var(--muted-foreground); margin-top: 14px; font-size: 17px; max-width: 44ch; }
+.first form { margin-top: 24px; display: flex; gap: 8px; }
+.first input { flex: 1; min-width: 0; height: 48px; border-radius: 10px; border: 1px solid var(--border); background: var(--background); padding: 0 14px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.first input::placeholder { color: var(--muted-foreground); }
+.first input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 25%, transparent); }
+.est { min-height: 220px; display: grid; align-items: center; }
+.est .card { transform: rotate(-1.5deg); }
+.est .ph { border: 1.5px dashed var(--border); border-radius: 14px; padding: 36px 20px; text-align: center; color: var(--muted-foreground); font-size: 14px; }
+footer { padding: 40px 0; font-size: 14px; color: var(--muted-foreground); border-top: 1px solid var(--border); }
+.foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.foot a { text-decoration: none; } .foot a:hover { color: var(--foreground); }
+.copy-md { border: 0; background: none; padding: 0; font-weight: 600; color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Dialog + toast */
+dialog.pack { border: 0; padding: 0; width: min(540px, calc(100% - 24px)); border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 40px 80px -30px oklch(0 0 0 / 0.8); }
+dialog.pack::backdrop { background: oklch(0.15 0.02 255 / 0.6); }
+dialog.pack[open] { animation: rise 0.25s var(--ease-out); }
+.pack-in { padding: 24px; }
+.pack-h { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+.pack-h h3 { font: 800 28px/1.05 var(--display); font-stretch: 78%; }
+.pack-body { margin-top: 16px; display: grid; gap: 10px; font-size: 15px; }
+.pack-body div { padding: 12px 14px; border-radius: 10px; background: oklch(0.96 0.006 255); }
+.pack-body b { display: block; margin-bottom: 2px; }
+.pack-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.x { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: none; display: grid; place-items: center; flex: none; }
+.toast { position: fixed; z-index: var(--z-toast); bottom: 20px; left: 50%; translate: -50% 0; background: var(--card); color: var(--ink); padding: 12px 18px; border-radius: 12px; font-size: 14.5px; font-weight: 600; opacity: 0; transform: translateY(10px); transition: opacity 0.2s, transform 0.2s var(--ease-out); pointer-events: none; box-shadow: 0 20px 40px -16px oklch(0 0 0 / 0.6); }
+.toast.on { opacity: 1; transform: none; }
+
+@media (max-width: 1100px) {
+  .hero-top, .sh, .who-grid, .price-grid, .duo, .first { grid-template-columns: minmax(0, 1fr); }
+  .board { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(280px, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; }
+  .board .col { scroll-snap-align: start; }
+  .board2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  .links, .top-end .btn-ghost { display: none; }
+  .hero { padding-top: 28px; }
+  section { padding: 64px 0; }
+  .board { grid-auto-columns: 84%; }
+  .verdict .alts { grid-template-columns: minmax(0, 1fr); }
+  .tier { grid-template-columns: minmax(0, 1fr) auto; }
+  .tier p { grid-column: 1 / -1; grid-row: 2; }
+  .first { padding: 28px 18px; }
+  .first form { flex-direction: column; }
+  .slip { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#" aria-label="Understudy home"><span class="logo-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h8M7 3l4 4-4 4" stroke="oklch(0.2 0.03 230)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Understudy</a>
+    <nav class="links" aria-label="Main"><a href="#merged">Results</a><a href="#who">When to use it</a><a href="#yes">Security</a><a href="#pricing">Pricing</a><a href="#shipped">Changelog</a></nav>
+    <div class="top-end"><a class="btn btn-ghost btn-sm" href="#">Sign in</a><a class="btn btn-primary btn-sm" href="#">Start free</a></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1" style="padding-bottom:0">
+    <div class="wrap hero-top">
+      <h1 id="h1">Drag a ticket to Understudy <span class="arrow" aria-hidden="true">→</span> get back a pull request.</h1>
+      <div class="hero-side">
+        <p>A coding agent that works as a column on your board. It shows what a ticket will touch, asks first when the risk is high, and opens PRs your team reviews. It never merges by itself.</p>
+        <div class="hero-cta"><a class="btn btn-primary" href="#">Connect your board, free</a><a class="btn btn-ghost" href="#">Try it on your code with us</a><small>Linear, Jira or GitHub Issues · 25 merged PRs a month free · no card</small></div>
+      </div>
+    </div>
+    <div class="board-wrap">
+      <div class="wrap">
+        <div class="board" id="board" aria-label="Example board. Give a ticket to Understudy to see what it does.">
+          <div class="col" data-col="backlog"><div class="col-h">Backlog <span class="n" data-count>0</span></div></div>
+          <div class="col agent" data-col="agent" data-ui="Drag and drop|kanban"><div class="col-h"><span>Understudy</span> <span class="n" data-count>0</span>
+            <span class="end limit" data-ui="Controls|controls"><span>asks above</span><button type="button" id="limDown" aria-label="Lower the risk limit">−</button><b id="limV" aria-live="polite">50</b><button type="button" id="limUp" aria-label="Raise the risk limit">+</button></span></div>
+            <div class="slot" id="slot"><b>Drop a ticket here</b><span>or press “Give to Understudy”</span></div>
+          </div>
+          <div class="col" data-col="review"><div class="col-h">In review <span class="n" data-count>0</span><span class="end" style="font-size:12px;color:var(--muted-foreground);font-weight:500">a person approves</span></div></div>
+          <div class="col" data-col="merged"><div class="col-h">Merged today <span class="n" data-count data-ui="Number ticker|number-ticker">0</span></div></div>
+        </div>
+        <div class="board-foot"><span>Try <b>“Upgrade to Node 22”</b>: it’s over the limit, so it stops and asks. Raise the limit with <b>+</b> and watch it start.</span><button class="reset" type="button" id="reset">Reset the board</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="merged" aria-labelledby="mH">
+    <div class="wrap">
+      <div class="sh"><h2 id="mH">The merged column, last quarter</h2><p>18,402 pull requests from 214 teams. Tap a number to see exactly how we counted it.</p></div>
+      <div class="stats" data-ui="Tooltip|tooltip">
+        <button class="stat" type="button" popovertarget="rc1"><b>71%</b><span>merged without edits</span><i>how?</i></button>
+        <button class="stat" type="button" popovertarget="rc2"><b>11 min</b><span>median review time</span><i>how?</i></button>
+        <button class="stat" type="button" popovertarget="rc3"><b>0.8%</b><span>reverted (humans: 1.4%)</span><i>how?</i></button>
+      </div>
+      <div class="receipt" id="rc1" popover><h4>“Merged without edits”</h4><dl><dt>Sample</dt><dd>18,402 PRs, 214 teams</dd><dt>Period</dt><dd>1 Jul – 30 Sep 2026</dd><dt>Counts as</dt><dd>No commits added after review started</dd><dt>Left out</dt><dd>PRs the team closed (12%)</dd></dl></div>
+      <div class="receipt" id="rc2" popover><h4>Review time</h4><dl><dt>From</dt><dd>First reviewer opens the PR</dd><dt>To</dt><dd>Approve or request changes</dd><dt>Compare</dt><dd>Human PRs at the same teams: 34 min</dd></dl></div>
+      <div class="receipt" id="rc3" popover><h4>Reverts</h4><dl><dt>Sample</dt><dd>13,065 merged PRs</dd><dt>Counts as</dt><dd>Reverted or hot-fixed within 14 days</dd><dt>Result</dt><dd>105 PRs. None of them billed.</dd></dl></div>
+      <div class="wall-bar"><h3>Merged this week, shared with permission</h3>
+        <div class="seg" role="group" aria-label="Filter by language" id="langSeg"><button type="button" aria-pressed="true" data-l="all">All</button><button type="button" aria-pressed="false" data-l="TypeScript">TypeScript</button><button type="button" aria-pressed="false" data-l="Python">Python</button><button type="button" aria-pressed="false" data-l="Go">Go</button></div></div>
+      <div class="wall" id="wall" data-ui="Transactions list|transactions-list" tabindex="0" aria-label="Merged pull requests"></div>
+    </div>
+  </section>
+
+  <section id="who" style="padding-top:0" aria-labelledby="wH">
+    <div class="wrap">
+      <div class="sh"><h2 id="wH">Should Understudy take this ticket?</h2><p>Sometimes the honest answer is no. Pick the kind of work and we’ll tell you who should do it.</p></div>
+      <div class="who-grid">
+        <div class="kinds" role="radiogroup" aria-label="Kind of ticket" id="kinds"></div>
+        <div class="verdict" id="verdict" aria-live="polite" data-ui="Comparison|comparison"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="yes" style="padding-top:0" aria-labelledby="yH">
+    <div class="wrap">
+      <div class="sh"><h2 id="yH">Before you say yes</h2><p>What it can’t do, what happens to your code, and the short version for everyone who has to sign off.</p></div>
+      <div class="board2">
+        <div class="col"><div class="col-h">Can’t do yet <span class="n">4</span></div>
+          <div class="card"><h3>Changes across more than five services</h3><p>It plans them, then splits the work into PRs you approve one at a time.</p><span class="when">planned · Q2 2027</span></div>
+          <div class="card"><h3>Judging whether a UI looks right</h3><p>It attaches screenshots; a person decides if it looks good.</p><span class="when">research</span></div>
+          <div class="card"><h3>Repos with almost no tests</h3><p>It writes tests first, which roughly doubles the time.</p><span class="when">works, slowly</span></div>
+          <div class="card"><h3>Monorepos over 2M lines</h3><p>First indexing takes up to an hour.</p><span class="when">planned · Feb 2027</span></div>
+        </div>
+        <div class="col" data-ui="Card effects|card-effects"><div class="col-h">Your code <span class="n">4</span></div>
+          <div class="card qa"><h3>Does it train on our code?</h3><div class="a">Never</div><p>On any plan. There is no setting to turn it on.</p></div>
+          <div class="card qa"><h3>Where does it run?</h3><div class="a">US or EU</div><p>A fresh sandbox per ticket, deleted when the PR opens.</p></div>
+          <div class="card qa"><h3>What can it touch?</h3><div class="a">One repo</div><p>Scoped token, no production secrets, no permission to merge or deploy.</p></div>
+          <div class="card qa"><h3>Who has checked?</h3><div class="a">SOC 2 · Oct 2026</div><p>Type II audit, plus an outside pen test every six months.</p></div>
+        </div>
+        <div class="col" id="roles" data-ui="Dialog|dialog"><div class="col-h">Send to your team <span class="n">3</span></div>
+          <button class="card rolebtn" type="button" data-role="security"><span><h3>Security lead</h3><p>Data, sandboxing, audits, permissions</p></span><span aria-hidden="true">→</span></button>
+          <button class="card rolebtn" type="button" data-role="finance"><span><h3>Finance</h3><p>Cost model, caps, refunds, invoices</p></span><span aria-hidden="true">→</span></button>
+          <button class="card rolebtn" type="button" data-role="eng"><span><h3>Engineers</h3><p>Setup, review flow, what it’s good at</p></span><span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" style="padding-top:0" aria-labelledby="pH">
+    <div class="wrap price-grid">
+      <div class="ctrl">
+        <h2 id="pH" style="font-size:clamp(36px,4.6vw,64px)">You pay when a PR merges</h2>
+        <p style="margin-top:14px;color:var(--muted-foreground);font-size:17px;max-width:44ch">No seats. Closed PRs are free, reverted ones come off your next invoice. Move the sliders and the receipt updates.</p>
+        <label for="prs">Merged PRs a month <output id="prsO">120</output></label>
+        <input class="range" type="range" id="prs" min="10" max="400" step="10" value="120">
+        <label for="hrs">Engineer hours one would take <output id="hrsO">2.5 h</output></label>
+        <input class="range" type="range" id="hrs" min="0.5" max="8" step="0.5" value="2.5">
+        <div class="tiers">
+          <div class="tier"><b>Free</b><p>25 merged PRs a month, 2 repos</p><span class="p">$0</span></div>
+          <div class="tier"><b>Team</b><p>Unlimited repos, risk limits per team, EU hosting</p><span class="p">$4 / merged PR</span></div>
+          <div class="tier"><b>Enterprise</b><p>Self-hosted runner, SSO, zero retention, audit export</p><span class="p">from $2.50</span></div>
+        </div>
+      </div>
+      <div class="slip" data-ui="Pricing calculator|pricing-seat-calculator" aria-live="polite">
+        <h3>Understudy</h3><p class="sub">Monthly estimate · Team plan</p>
+        <hr>
+        <div class="ln"><span>Merged PRs</span><span id="rPrs">120</span></div>
+        <div class="ln muted"><span>Free each month</span><span>−25</span></div>
+        <div class="ln"><span>Billed × $4.00</span><span id="rBilled">95</span></div>
+        <div class="ln muted" id="rCapLn"><span>Monthly cap</span><span>$500</span></div>
+        <div class="ln muted"><span>Closed / reverted</span><span>$0.00</span></div>
+        <hr>
+        <div class="ln total"><span>Total</span><b id="rTotal">$380</b></div>
+        <div class="ln muted" style="margin-top:8px"><span>Same work in engineer time</span><s id="rHuman">$28,500</s></div>
+        <hr>
+        <div class="capline"><label class="switch"><input type="checkbox" id="capSw" checked><span>Stop at a monthly cap</span></label></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="shipped" style="padding-top:0" aria-label="Changelog and questions">
+    <div class="wrap duo">
+      <div>
+        <h2 style="font-size:clamp(30px,3.4vw,46px)">Shipped this month</h2>
+        <ul class="ship" data-ui="Timeline|timeline">
+          <li><time>18 Dec</time><span><b>Ask-first limits</b> per team</span></li>
+          <li><time>11 Dec</time><span><b>Go</b> is generally available</span></li>
+          <li><time>4 Dec</time><span><b>Replies to review comments</b> in under a minute</span></li>
+          <li><time>27 Nov</time><span><b>EU hosting</b> on Team</span></li>
+        </ul>
+        <p class="status"><span class="dot" aria-hidden="true"></span><span><b style="color:var(--foreground)">All systems normal</b> · 99.98% over 90 days</span></p>
+      </div>
+      <div class="faq" data-ui="FAQ|faq">
+        <h2 style="font-size:clamp(30px,3.4vw,46px);margin-bottom:12px">Questions engineers ask</h2>
+        <details><summary>What happens when it gets something wrong?</summary><p>Your reviewer requests changes and it replies with new commits, usually within a minute. A merged PR reverted within 14 days isn’t billed.</p></details>
+        <details><summary>Which languages does it handle?</summary><p>TypeScript, JavaScript, Python, Go, Ruby and Java are generally available. Rust and Kotlin are in beta.</p></details>
+        <details><summary>Can it see our secrets?</summary><p>No. Each sandbox gets a token for one repo and no production credentials.</p></details>
+        <details><summary>How is this different from autocomplete?</summary><p>Autocomplete helps you type. Understudy takes whole tickets on its own branch while you do something else.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0" aria-labelledby="fH">
+    <div class="wrap">
+      <div class="first">
+        <div>
+          <h2 id="fH">Type the ticket you’ve been putting off.</h2>
+          <p>We’ll estimate the risk, the time and the cost before you connect anything.</p>
+          <form id="estForm"><label class="sr" for="estIn">Ticket title</label><input id="estIn" placeholder="e.g. Migrate the payments webhook to the new API" autocomplete="off" maxlength="90"><button class="btn btn-primary" type="submit" style="height:48px">Estimate it</button></form>
+        </div>
+        <div class="est" id="est"><div class="ph">Your ticket appears here, sized up.</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Understudy, Inc. · <button class="copy-md" type="button" id="copyMd">Copy this page as Markdown for your AI</button></span>
+    <nav aria-label="Footer"><a href="#">Docs</a><a href="#">Trust centre</a><a href="#">Status</a><a href="#">Privacy</a></nav>
+  </div>
+</footer>
+
+<dialog class="pack" id="pack" aria-labelledby="packH">
+  <div class="pack-in">
+    <div class="pack-h"><h3 id="packH"></h3><button class="x" type="button" id="packX" aria-label="Close"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <div class="pack-body" id="packBody"></div>
+    <div class="pack-actions"><button class="btn btn-ink btn-sm" type="button" id="packLink">Copy link to send</button><button class="btn btn-line btn-sm" type="button" id="packMd">Copy as Markdown</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" data-ui="Toast|toast"></div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const tick = (el, v) => window.ticker ? window.ticker(el, String(v)) : (el.textContent = v);
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+  const riskColor = r => r > 55 ? 'var(--risk-high)' : r > 30 ? 'var(--risk-mid)' : 'var(--risk-low)';
+
+  // ---------- Board ----------
+  const PEOPLE = { MC: 'oklch(0.88 0.06 300)', TR: 'oklch(0.88 0.07 60)', DL: 'oklch(0.88 0.06 160)', PR: 'oklch(0.88 0.06 20)' };
+  const SEED = [
+    { id: 'UI-207', title: 'Date picker breaks on Safari 17', who: 'MC', areas: ['web'], files: 2, risk: 9, pr: 4176, add: 14, del: 5, tests: 2, mins: 6,
+      log: ['Reproduced in Safari 17 with Playwright WebKit', 'Input type="date" fallback missing', 'Added polyfill branch + 2 tests'], note: 'Only affects Safari 17.0–17.3. Checked in 4 browsers.' },
+    { id: 'CHK-412', title: 'Checkout test fails 1 in 20 runs', who: 'TR', areas: ['web', 'tests'], files: 2, risk: 12, pr: 4180, add: 6, del: 2, tests: 2, mins: 9,
+      log: ['Ran the test 50×: 3 failures', 'Race: total computed before tax returns', 'Awaiting tax, 200 runs: 0 failures'], note: 'Old test failed 3 of 50 runs. New one passed 200 of 200.' },
+    { id: 'INV-88', title: 'CSV export for the invoices table', who: 'DL', areas: ['api', 'web', 'billing'], files: 7, risk: 34, pr: 4187, add: 142, del: 6, tests: 4, mins: 14,
+      log: ['Planned GET /invoices/export with filters', 'Reused billing.read permission check', 'Streams 10k rows in 1.6 s'], note: 'Streams rows, so a 50k-row export stays under 40 MB.' },
+    { id: 'API-530', title: 'Rate-limit the public search endpoint', who: 'PR', areas: ['api', 'infra'], files: 5, risk: 46, pr: 4191, add: 61, del: 4, tests: 3, mins: 17,
+      log: ['Found existing Redis token bucket', '60 req/min per key, 429 with Retry-After', 'Load test: p99 unchanged'], note: 'Limits are config, not code. Defaults chosen from last month’s traffic.' },
+    { id: 'OPS-31', title: 'Upgrade to Node 22 everywhere', who: 'MC', areas: ['web', 'api', 'billing', 'worker', 'infra'], files: 23, risk: 71, pr: 4195, add: 38, del: 31, tests: 2, mins: 31,
+      log: ['Updated .nvmrc, Dockerfiles, CI matrix', 'Replaced 3 removed url.parse fallbacks', 'Suite green on Node 20 and 22'], note: 'One commit per service, so you can review or revert each separately.',
+      why: ['Touches infra and all 4 services', 'bcrypt is in the login path', 'Owners: Platform, Payments, Web'] }
+  ];
+  const PRE_REVIEW = { id: 'WH-77', title: 'Retry webhook deliveries with backoff', who: 'TR', areas: ['api'], files: 3, risk: 18, pr: 4171, add: 84, del: 12, tests: 5, mins: 11, note: 'Backoff 1s → 5 min, max 8 tries. Dead letters show in the admin.' };
+  const PRE_MERGED = [{ id: 'DOC-12', title: 'Fix broken links in API docs', who: 'PR', mins: 4, rev: '3 min' }, { id: 'DB-40', title: 'Index orders.created_at', who: 'DL', mins: 7, rev: '5 min' }];
+
+  let limit = 50, tickets = [], touched = false;
+  const board = $('#board'), slot = $('#slot');
+  const col = k => board.querySelector(`[data-col="${k}"]`);
+  const timers = new Map();
+
+  function cardHTML(t) {
+    const who = t.state === 'agent' || t.state === 'wait' ? '<span class="who bot" title="Understudy">U</span>' : `<span class="who" style="--c:${PEOPLE[t.who]}">${t.who}</span>`;
+    const top = `<div class="c-top"><span>${t.id}</span>${t.state === 'merged' ? '<span class="ok">✓ merged</span>' : ''}${who}</div>`;
+    if (t.state === 'merged') return `${top}<h3>${esc(t.title)}</h3><div class="prline"><span>reviewed in <b>${t.rev || '9 min'}</b></span></div>`;
+    let h = `${top}<h3>${esc(t.title)}</h3>`;
+    const tags = (hit) => `<div class="tags">${(t.areas || []).map(a => `<span class="tag${hit ? ' hit' : ''}">${a}</span>`).join('')}</div>`;
+    const risk = () => `<div class="riskrow"><span>Risk <b style="color:var(--ink)">${t.risk}</b> · ${t.files} files</span><span>limit ${limit}</span><div class="rbar" style="--rc:${riskColor(t.risk)};--rv:${t.mapped ? t.risk / 100 : 0};--lim:${limit}%"><i></i><b></b></div></div>`;
+    if (t.state === 'backlog') return h + tags(false) + `<button class="give" type="button" data-give="${t.id}">Give to Understudy <span aria-hidden="true">→</span></button>`;
+    if (t.state === 'agent') return h + tags(t.mapped) + risk() + `<div class="steps" aria-hidden="true">${[0, 1, 2, 3].map(i => `<span class="${i < t.step ? 'on' : ''}"></span>`).join('')}</div><p class="logline" data-ui="Text effects|text-effects">${esc(t.line || 'Mapping what this ticket touches…')}</p>`;
+    if (t.state === 'wait') return h + tags(true) + risk() + `<div class="wait"><b>Over your limit, so it’s waiting.</b><ul>${(t.why || []).map(w => `<li>${w}</li>`).join('')}</ul></div><button class="btn btn-ink btn-sm hold" type="button" data-hold="${t.id}" data-ui="Hold button|hold-buttons"><span class="fill"></span><span>Hold to let it start</span></button>`;
+    if (t.state === 'review') return h + `<div class="prline"><span>#${t.pr}</span><span><b>${t.files}</b> files</span><span class="a">+${t.add}</span><span class="d">−${t.del}</span><span><b>${t.tests}</b> new tests</span><span>CI <b style="color:oklch(0.48 0.13 150)">passed</b></span></div><p class="note">${esc(t.note)}</p><button class="btn btn-ink btn-sm approve" type="button" data-approve="${t.id}">Approve and merge (that’s you)</button>`;
+    return h;
+  }
+  function el(t) { return board.querySelector(`.card[data-id="${t.id}"]`); }
+  function place(t, animate) {
+    let node = el(t);
+    const first = node && animate && !reduce ? node.getBoundingClientRect() : null;
+    if (!node) { node = document.createElement('div'); node.className = 'card'; node.dataset.id = t.id; }
+    node.classList.toggle('merged', t.state === 'merged');
+    node.classList.toggle('can-drag', t.state === 'backlog');
+    node.innerHTML = cardHTML(t);
+    const target = col(t.state === 'wait' ? 'agent' : t.state);
+    if (node.parentElement !== target) {
+      if (t.state === 'merged') target.querySelector('.col-h').after(node); else target.appendChild(node);
+    }
+    if (first) {
+      const last = node.getBoundingClientRect(), dx = first.left - last.left, dy = first.top - last.top;
+      if (dx || dy) node.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    }
+    if (animate && touched && board.scrollWidth > board.clientWidth + 4) board.scrollTo({ left: target.offsetLeft - 4, behavior: reduce ? 'auto' : 'smooth' });
+    const hb = node.querySelector('[data-hold]'); if (hb) holdable(hb, () => { t.ok = true; run(t); });
+    counts();
+  }
+  function counts() {
+    ['backlog', 'agent', 'review', 'merged'].forEach(k => { const n = col(k).querySelectorAll('.card').length; tick(col(k).querySelector('[data-count]'), n); });
+    slot.hidden = col('agent').querySelectorAll('.card').length > 0;
+  }
+  const later = (t, fn, ms) => { const id = setTimeout(fn, reduce ? 0 : ms); (timers.get(t.id) || timers.set(t.id, []).get(t.id)).push(id); };
+  function typeLine(t, text) {
+    t.line = text; const node = el(t); const p = node && node.querySelector('.logline'); if (!p) return;
+    if (reduce) { p.textContent = text; return; }
+    let i = 0; const id = setInterval(() => { i += 2; p.textContent = text.slice(0, i); if (i >= text.length) clearInterval(id); }, 18);
+  }
+  function setStep(t, s) { t.step = s; const n = el(t); n && n.querySelectorAll('.steps span').forEach((x, i) => x.classList.toggle('on', i < s)); }
+  function assign(t) {
+    if (t.state !== 'backlog') return;
+    t.state = 'agent'; t.mapped = false; t.step = 0; t.line = '';
+    place(t, true);
+    later(t, () => { t.mapped = true; place(t, false); typeLine(t, `Touches ${t.files} files in ${t.areas.join(', ')}. Risk ${t.risk}.`); }, 450);
+    later(t, () => run(t), 1500);
+  }
+  function run(t) {
+    if (t.state !== 'agent' && t.state !== 'wait') return;
+    if (t.risk > limit && !t.ok) { t.state = 'wait'; place(t, false); return; }
+    if (t.state === 'wait') { t.state = 'agent'; place(t, false); }
+    const L = t.log || [];
+    [0, 1, 2].forEach(i => later(t, () => { setStep(t, i + 1); typeLine(t, L[i] || 'Working…'); }, 200 + i * 1300));
+    later(t, () => { setStep(t, 4); typeLine(t, `Opened PR #${t.pr}. Assigned to ${t.who}.`); }, 4100);
+    later(t, () => { t.state = 'review'; place(t, true); }, 5000);
+  }
+  function approve(t) {
+    if (t.state !== 'review') return;
+    t.state = 'merged'; t.rev = t.rev || `${3 + (t.files % 7)} min`; place(t, true);
+    toast(`Merged #${t.pr}. That’s $4 on this month’s receipt.`);
+  }
+  function setLimit(v) {
+    limit = Math.max(10, Math.min(90, v)); tick($('#limV'), limit);
+    tickets.forEach(t => {
+      const n = el(t); if (n) n.querySelectorAll('.rbar').forEach(b => b.style.setProperty('--lim', limit + '%'));
+      if (n) n.querySelectorAll('.riskrow span:nth-child(2)').forEach(s => s.textContent = 'limit ' + limit);
+      if (t.state === 'wait' && t.risk <= limit) run(t);
+    });
+  }
+  function reset() {
+    timers.forEach(a => a.forEach(clearTimeout)); timers.clear();
+    board.querySelectorAll('.card').forEach(n => n.remove());
+    tickets = SEED.map(t => ({ ...t, state: 'backlog' }));
+    tickets.push({ ...PRE_REVIEW, state: 'review' }, ...PRE_MERGED.map(m => ({ ...m, state: 'merged' })));
+    tickets.forEach(t => place(t, false));
+    setLimit(50);
+  }
+  const find = id => tickets.find(t => t.id === id);
+  board.addEventListener('click', e => {
+    const g = e.target.closest('[data-give]'); if (g) { touched = true; assign(find(g.dataset.give)); return; }
+    const a = e.target.closest('[data-approve]'); if (a) { touched = true; approve(find(a.dataset.approve)); }
+  });
+  $('#limUp').addEventListener('click', () => { touched = true; setLimit(limit + 5); });
+  $('#limDown').addEventListener('click', () => { touched = true; setLimit(limit - 5); });
+  $('#reset').addEventListener('click', reset);
+
+  // Drag with a mouse or pen (touch keeps native scrolling and uses the button)
+  let drag = null;
+  board.addEventListener('pointerdown', e => {
+    const node = e.target.closest('.card.can-drag');
+    if (!node || e.pointerType === 'touch' || e.button !== 0 || e.target.closest('button')) return;
+    const r = node.getBoundingClientRect();
+    drag = { node, id: node.dataset.id, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, ghost: null };
+  });
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    if (!drag.ghost) {
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+      touched = true;
+      drag.ghost = drag.node.cloneNode(true); drag.ghost.classList.add('dragging'); drag.ghost.style.width = drag.w + 'px';
+      document.body.appendChild(drag.ghost); drag.node.classList.add('ghosted');
+    }
+    drag.ghost.style.left = e.clientX - drag.ox + 'px'; drag.ghost.style.top = e.clientY - drag.oy + 'px';
+    const r = col('agent').getBoundingClientRect();
+    drag.over = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+    col('agent').classList.toggle('drop', drag.over);
+  });
+  addEventListener('pointerup', () => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    col('agent').classList.remove('drop');
+    if (!d.ghost) return;
+    d.ghost.remove(); d.node.classList.remove('ghosted');
+    if (d.over) assign(find(d.id));
+  });
+
+  function holdable(btn, onDone) {
+    let h = null;
+    const start = e => {
+      if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; if (e.repeat) return; e.preventDefault(); }
+      touched = true; btn.classList.add('holding'); h = setTimeout(() => { btn.classList.remove('holding'); onDone(); }, reduce ? 400 : 1100);
+    };
+    const stop = () => { clearTimeout(h); btn.classList.remove('holding'); };
+    btn.addEventListener('pointerdown', start); btn.addEventListener('keydown', start);
+    ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(ev => btn.addEventListener(ev, stop));
+  }
+
+  reset();
+  // If nobody touches the board, show one ticket moving through it
+  setTimeout(() => { if (!touched) { slot.classList.add('pulse'); assign(find('CHK-412')); } }, reduce ? 0 : 2200);
+
+  // ---------- Merged wall ----------
+  const PRS = [
+    ['Retry webhook deliveries with backoff', 'parcelwise/api', 'TypeScript', 84, 12, 5, '6 min', 'm'],
+    ['Fix N+1 query on the orders page', 'halcyon/core', 'Python', 22, 9, 2, '4 min', 'm'],
+    ['Paginate /v2/shipments', 'halcyon/core', 'Python', 131, 18, 6, '19 min', 'c'],
+    ['Drop deprecated grpc-gateway flags', 'tessel/edge', 'Go', 15, 41, 1, '3 min', 'm'],
+    ['Timezone bug in the weekly digest', 'brightwater/app', 'TypeScript', 9, 3, 2, '8 min', 'm'],
+    ['Parallelise the image resize worker', 'tessel/media', 'Go', 77, 30, 4, '26 min', 'r'],
+    ['Type the analytics event payloads', 'kitefin/web', 'TypeScript', 212, 160, 0, '14 min', 'c'],
+    ['Handle an empty CSV upload', 'lumen/intake', 'Python', 18, 2, 3, '5 min', 'm']
+  ];
+  const OUT = { m: 'Merged as is', c: 'Merged after 1 change', r: 'Reverted · not billed' };
+  function wall(l) {
+    $('#wall').innerHTML = PRS.filter(p => l === 'all' || p[2] === l).map((p, k) => `<article class="card" style="animation-delay:${k * 45}ms"><div class="c-top"><span>${p[1]}</span><span style="margin-left:auto">${p[2]}</span></div><h3>${esc(p[0])}</h3><div class="prline"><span class="a">+${p[3]}</span><span class="d">−${p[4]}</span><span><b>${p[5]}</b> tests</span><span>review <b>${p[6]}</b></span></div><span class="outc ${p[7]}">${OUT[p[7]]}</span></article>`).join('');
+  }
+  $('#langSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#langSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); wall(b.dataset.l); });
+  wall('all');
+  document.querySelectorAll('.receipt').forEach(p => p.addEventListener('toggle', e => {
+    if (e.newState !== 'open') return;
+    const b = document.querySelector(`[popovertarget="${p.id}"]`).getBoundingClientRect();
+    p.style.top = Math.min(innerHeight - p.offsetHeight - 12, b.bottom + 10) + 'px';
+    p.style.left = Math.max(12, Math.min(innerWidth - p.offsetWidth - 12, b.left)) + 'px';
+  }));
+
+  // ---------- Who should do it ----------
+  const KINDS = [
+    ['A bug with a failing test', 'Understudy', true, 'The test tells it what “fixed” means. This is where it’s most reliable: 84% merged without edits.', ['Minutes, in parallel', 'Your afternoon', 'Days, plus hand-off']],
+    ['A dependency or framework upgrade', 'Understudy', true, 'Tedious, wide, and well covered by your test suite. Set the risk limit so big ones ask first.', ['Done per service, revertable', 'Hours of reading changelogs', 'Billable hours']],
+    ['A new feature with a clear spec', 'Understudy, then you', true, 'It builds the plumbing and tests. Expect one round of review comments on naming and edge cases.', ['First PR in ~15 min', 'Faster with autocomplete', 'Good if they know the domain']],
+    ['A new product idea, still fuzzy', 'A person', false, 'Deciding what to build is a human job. Hand Understudy the pieces once the shape is clear.', ['Weak at open questions', 'You lead', 'A strong contractor could lead']],
+    ['Visual polish and layout', 'You, with autocomplete', false, 'It can write the CSS but can’t judge whether it looks right. You’ll go faster doing it yourself.', ['Can’t see the result', 'Fastest here', 'A designer-developer']]
+  ];
+  const kinds = $('#kinds'), verdict = $('#verdict'); let kSel = 0;
+  kinds.innerHTML = KINDS.map((k, i) => `<button class="kind" type="button" role="radio" aria-checked="${i === 0}" data-k="${i}">${k[0]}<span aria-hidden="true">→</span></button>`).join('');
+  function showKind(i) {
+    kSel = i; kinds.querySelectorAll('.kind').forEach((b, j) => { b.setAttribute('aria-checked', j === i); b.tabIndex = j === i ? 0 : -1; });
+    const [, pick, us, why, alts] = KINDS[i];
+    const names = ['Understudy', 'You + autocomplete', 'A contractor'];
+    const best = us ? 0 : pick.startsWith('You') ? 1 : 2;
+    verdict.innerHTML = `<div class="view-in" style="display:grid;gap:12px"><span style="font-size:14px;color:var(--ink-muted)">Who should take it</span><div class="pick ${us ? 'us' : ''}">${pick}</div><p>${why}</p><div class="alts">${names.map((n, j) => `<div class="alt ${j === best ? 'best' : ''}"><b>${n}</b>${alts[j]}</div>`).join('')}</div></div>`;
+  }
+  kinds.addEventListener('click', e => { const b = e.target.closest('.kind'); if (b) showKind(+b.dataset.k); });
+  kinds.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (kSel + d + KINDS.length) % KINDS.length; showKind(n); kinds.children[n].focus(); });
+  showKind(0);
+
+  // ---------- Receipt ----------
+  const prs = $('#prs'), hrs = $('#hrs'), capSw = $('#capSw');
+  const money = v => '$' + Math.round(v).toLocaleString('en-US');
+  function receipt() {
+    const n = +prs.value, h = +hrs.value, billed = Math.max(0, n - 25), raw = billed * 4, capped = capSw.checked && raw > 500;
+    $('#prsO').textContent = n; $('#hrsO').textContent = h + ' h';
+    $('#rPrs').textContent = n; $('#rBilled').textContent = billed;
+    $('#rCapLn').style.display = capSw.checked ? '' : 'none';
+    $('#rCapLn').lastElementChild.textContent = capped ? `$500 · pauses at PR ${25 + 125}` : '$500';
+    tick($('#rTotal'), money(capSw.checked ? Math.min(raw, 500) : raw));
+    $('#rHuman').textContent = money(n * h * 95);
+  }
+  [prs, hrs, capSw].forEach(x => x.addEventListener('input', receipt)); receipt();
+
+  // ---------- Team pack ----------
+  const PACK = {
+    security: ['For your security lead', [['Data', 'Never used for training. Per-ticket sandbox, deleted when the PR opens. US or EU.'], ['Access', 'Scoped token for one repo. No production credentials. No permission to merge, deploy or edit branch rules.'], ['Assurance', 'SOC 2 Type II (Oct 2026). Outside pen test every 6 months. Audit log export on Enterprise.']]],
+    finance: ['For finance', [['Cost model', '$4 per merged PR, first 25 a month free, no seats. Enterprise from $2.50.'], ['Control', 'Hard monthly cap, email at 80%. Closed and reverted PRs are never billed.'], ['Example', '120 merged PRs a month: $380, against about $28,500 of engineer time.']]],
+    eng: ['For your engineers', [['Setup', 'Connect Linear, Jira or GitHub Issues and pick repos. About 2 minutes.'], ['Review', 'PRs go through your CI and reviewers. Comment and it replies with commits.'], ['Good at', 'Bugs with tests, upgrades, clear features. Not yet: fuzzy product work or visual polish.']]]
+  };
+  const pack = $('#pack'); let role = 'security';
+  $('#roles').addEventListener('click', e => {
+    const b = e.target.closest('[data-role]'); if (!b) return; role = b.dataset.role;
+    $('#packH').textContent = PACK[role][0];
+    $('#packBody').innerHTML = PACK[role][1].map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+    pack.showModal();
+  });
+  $('#packX').addEventListener('click', () => pack.close());
+  pack.addEventListener('click', e => { if (e.target === pack) pack.close(); });
+  const copy = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(msg), () => toast(msg));
+  $('#packLink').addEventListener('click', () => copy(location.href.split('#')[0] + '#for-' + role, 'Link copied. It opens their short version.'));
+  $('#packMd').addEventListener('click', () => copy(`# Understudy: ${PACK[role][0].toLowerCase()}\n\n` + PACK[role][1].map(([k, v]) => `- **${k}:** ${v}`).join('\n'), 'Copied as Markdown'));
+  $('#copyMd').addEventListener('click', () => copy(['# Understudy', 'Coding agent that works as a column on your ticket board. Shows the blast radius, asks first above your risk limit, opens PRs for human review. Never merges.', '', '## Pricing', '- $4 per merged PR, first 25 a month free, no seats', '- Closed or reverted PRs free; monthly cap', '', '## Data', '- Never trains on your code', '- Per-ticket sandbox, US or EU', '- SOC 2 Type II, Oct 2026', '', '## Not a fit', '- Fuzzy product work', '- Visual polish'].join('\n'), 'Page copied as Markdown. Paste it into your AI.'));
+
+  // ---------- Estimate your ticket ----------
+  $('#estForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = $('#estIn').value.trim(); if (!raw) { $('#estIn').focus(); return; }
+    const s = raw.toLowerCase();
+    let risk = 22, areas = ['web'];
+    if (/upgrade|migrat|rewrite|refactor|monorepo|framework/.test(s)) { risk += 34; areas = ['api', 'web', 'infra']; }
+    if (/auth|login|payment|billing|stripe|webhook|secur|permission/.test(s)) { risk += 22; areas = [...new Set([...areas, 'api', 'billing'])]; }
+    if (/test|flaky|typo|copy|link|lint|bug|fix|crash/.test(s)) risk -= 10;
+    if (/design|look|ui|layout|polish|redesign/.test(s)) { areas = ['web']; }
+    risk = Math.max(5, Math.min(92, risk + (s.length % 7)));
+    const mins = Math.round(5 + risk * 0.35), files = Math.max(1, Math.round(risk / 6));
+    const visual = /design|look|layout|polish|redesign/.test(s);
+    $('#est').innerHTML = `<div class="card view-in"><div class="c-top"><span>YOUR-1</span><span class="who bot">U</span></div><h3>${esc(raw)}</h3><div class="tags">${areas.map(a => `<span class="tag hit">${a}</span>`).join('')}</div>
+      <div class="riskrow"><span>Risk <b style="color:var(--ink)">${risk}</b> · about ${files} files</span><span>limit 50</span><div class="rbar" style="--rc:${riskColor(risk)};--rv:${risk / 100};--lim:50%"><i></i><b></b></div></div>
+      <p class="note">${visual ? 'Honest take: it can write this, but a person should judge how it looks. Pair it with your designer.' : risk > 50 ? `Over the default limit, so it would ask you first. Likely ${mins}–${mins + 15} minutes once approved, $4 if merged.` : `Likely ${mins}–${mins + 8} minutes to a PR. $4 if you merge it, nothing if you don’t.`}</p>
+      <a class="btn btn-ink btn-sm" href="#" style="margin-top:10px;width:100%">Connect your board to assign it</a></div>`;
+  });
+})();
+</script>
+</body>
+</html>

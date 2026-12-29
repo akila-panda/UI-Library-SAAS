@@ -1,0 +1,53 @@
+---
+title: Kanban board
+description: Kanban board with drag and drop, keyboard moves, a column menu on every card and animated moves.
+---
+
+<ComponentPreview name="kanban-board" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/kanban-board.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| columns | `KanbanColumn[]` (controlled) | — |
+| defaultColumns | `KanbanColumn[]` (uncontrolled) | — |
+| onColumnsChange | `(columns) => void` | — |
+| allowAdd | boolean | false |
+| onAddCard | `(columnId, card) => void` | — |
+| locale | string (BCP 47) | browser |
+| labels | `Partial<KanbanLabels>` | English |
+| className | string | — |
+
+- `KanbanColumn`: `{ id, title, limit?, cards }`. Going over `limit` shows a warning, moves are still allowed.
+- `KanbanCard`: `{ id, title, description?, tags?, assignee?, due?, priority? }`.
+
+## Moving cards
+
+- Mouse: drag a card; a line shows where it will land.
+- Keyboard: focus a card, press Space to pick it up, use the arrow keys, press Space to drop or Escape to cancel.
+- Touch and screen readers: use the column menu on the card.
+
+## Examples
+
+```tsx
+const [columns, setColumns] = useState(initial);
+<KanbanBoard columns={columns} onColumnsChange={setColumns} allowAdd />
+```
+
+## Accessibility
+
+Cards are focusable and described by the keyboard hint. Every pick-up, move and drop is announced with the column and position. The column menu is a native select, so moving never needs a drag.
+
+## Reduced motion
+
+Cards jump to their new place without a layout animation.
+
+## RTL
+
+Columns flow in reading direction and Left/Right arrows follow it.

@@ -1,0 +1,8 @@
+{
+  "name": "dashboard-fintech-overview",
+  "title": "Dashboard E: Fintech Overview",
+  "description": "Money overview: counting total balance, account cards with sparklines, cash flow bars, spending split and recent transactions. No chart library.",
+  "category": "pro",
+  "tags": ["dashboard", "fintech", "finance", "balance", "transactions", "pro", "page"],
+  "dependencies": ["motion"]
+}

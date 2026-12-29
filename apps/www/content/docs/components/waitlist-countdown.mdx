@@ -1,0 +1,65 @@
+---
+title: "Waitlist C: Countdown Launch"
+description: Launch teaser with a live countdown and an email capture. Digits roll as they change, the clock pauses off-screen, and the block swaps to a live state at zero.
+---
+
+<ComponentPreview name="waitlist-countdown" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/waitlist-countdown.json
+```
+
+Dependencies: `motion`, `react-hook-form`, `zod`. Self-contained otherwise; no backend is bundled.
+
+## Components used
+
+None. For a plain inline signup use the Newsletter / Waitlist section.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| launchAt | Date \| string \| number | — |
+| onSubmit | `(email) => void \| { position?: number } \| Promise<…>` | — |
+| onLaunch | `() => void` | — |
+| eyebrow / title / description | ReactNode | — |
+| joined | number | — |
+| launchedContent | ReactNode | "We're live" message |
+| locale | string | browser |
+| now | `() => number` | `Date.now` |
+| labels | `Partial<WaitlistCountdownLabels>` | English |
+| headingLevel | 2 \| 3 \| 4 \| 5 \| 6 | 2 |
+
+Throw from `onSubmit` to show an error under the field. Return `{ position }` to tell the person where they are in line.
+
+## Examples
+
+```tsx
+import { WaitlistCountdown } from "@/components/blocks/waitlist-countdown";
+
+<WaitlistCountdown
+  launchAt="2027-01-12T09:00:00Z"
+  title="Be first in line"
+  description="Join the waitlist and get early access."
+  joined={2481}
+  onSubmit={async (email) => {
+    const { position } = await api.joinWaitlist(email);
+    return { position };
+  }}
+  onLaunch={() => router.refresh()}
+/>
+```
+
+## Accessibility
+
+The wrapper is `role="timer"`, which is never announced on its own. The visual digits are hidden from assistive tech and a sentence ("3 days, 4 hours, 5 minutes left") updates once a minute. The launch date is visible text inside a `<time>`, so the page reads without JavaScript. The form has a real label, inline `role="alert"` errors and a `role="status"` success message.
+
+## Reduced motion
+
+Digits swap instantly; nothing moves. The clock itself still runs.
+
+## RTL
+
+The four unit cards mirror with `dir`; the digits inside each card stay left-to-right.

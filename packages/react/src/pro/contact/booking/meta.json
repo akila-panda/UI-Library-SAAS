@@ -1,0 +1,19 @@
+{
+  "name": "contact-booking",
+  "title": "Contact C: Booking",
+  "description": "Booking flow: pick a date, pick a time, enter details, get a confirmation with an .ics download.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "contact",
+    "booking",
+    "calendar",
+    "form"
+  ],
+  "dependencies": [
+    "motion",
+    "date-fns",
+    "react-hook-form",
+    "zod"
+  ]
+}

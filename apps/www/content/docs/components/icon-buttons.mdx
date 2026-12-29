@@ -1,0 +1,24 @@
+---
+title: Icon Buttons
+description: "Arrow, external, expand on hover, spin, menu, theme, play/pause, copy and disclosure."
+---
+
+<ComponentPreview name="icon-buttons" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/icon-buttons.json
+```
+
+## Animation
+
+- **Arrow / External:** the icon slides out and a copy slides in from the other side (400 ms).
+- **Expand:** the label's width grows from 0 on hover or focus (250 ms, enter easing; exit easing on close).
+- **Spin:** half a turn on hover; spins continuously while `busy`.
+- **Menu, Theme, Play/pause:** paths morph on a snappy spring; the theme's rays retract as the moon's shadow slides in.
+- **Copy:** the copy icon rotates and scales into a check, then back after 1.5 s.
+
+## Reduced motion
+
+Morphs jump to their end state; arrows, spin and expand do not move; copy swaps instantly. Toggle buttons still expose `aria-pressed` or `aria-expanded`.

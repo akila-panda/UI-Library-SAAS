@@ -1,0 +1,8 @@
+{
+  "name": "testimonials-video",
+  "title": "Testimonials: Video",
+  "description": "Video testimonial cards that play inline with native controls and captions, one at a time. Grid or featured layout.",
+  "category": "pro",
+  "tags": ["testimonials", "video", "social proof", "pro"],
+  "dependencies": ["motion"]
+}

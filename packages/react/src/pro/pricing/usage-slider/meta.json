@@ -1,0 +1,8 @@
+{
+  "name": "pricing-usage-slider",
+  "title": "Pricing: Usage Slider",
+  "description": "Pricing card with a usage slider that snaps to stops, a ticking monthly price, unit cost and a contact-sales tier.",
+  "category": "pro",
+  "tags": ["pricing", "usage", "slider", "calculator", "pro"],
+  "dependencies": ["motion"]
+}

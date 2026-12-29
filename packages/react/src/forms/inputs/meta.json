@@ -1,0 +1,13 @@
+{
+  "name": "inputs",
+  "title": "Inputs",
+  "description": "TextField (floating label, prefix, suffix, clear, count), autosizing Textarea, PasswordField, OtpField and TagsInput, in eight skins.",
+  "category": "forms",
+  "tags": [
+    "inputs",
+    "form"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

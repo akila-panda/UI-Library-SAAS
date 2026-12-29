@@ -1,0 +1,16 @@
+{
+  "name": "pro-settings-team",
+  "title": "Settings D: Team members",
+  "description": "Team settings with an invite form, seat counter, per-member role select, pending invites and a confirmed remove flow.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "settings",
+    "page"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-alert-dialog"
+  ],
+  "registryDependencies": []
+}

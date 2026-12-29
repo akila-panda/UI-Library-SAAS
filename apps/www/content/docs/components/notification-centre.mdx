@@ -1,0 +1,49 @@
+---
+title: Notification centre
+description: "Bell with unread badge and a notification panel: filter, mark read, dismiss and actions. Popover or inline."
+---
+
+<ComponentPreview name="notification-centre" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/notification-centre.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| notifications | \{ id, title, body?, time, read?, type?, icon?, actions? \}[] | — |
+| variant | "popover" \| "inline" | "popover" |
+| open / defaultOpen / onOpenChange | boolean | false |
+| onMarkRead | (id, read) => void | — |
+| onMarkAllRead | () => void | — |
+| onDismiss | (id) => void | — |
+| onAction | (notification, actionId) => void | — |
+| onNotificationClick | (notification) => void | — |
+| title / locale | string | "Notifications" / browser |
+| maxHeight | number (px) | 420 |
+| emptyState | ReactNode | built-in |
+
+## Examples
+
+```tsx
+<NotificationCentre notifications={items} onMarkRead={(id, read) => api.setRead(id, read)} onDismiss={(id) => api.dismiss(id)} />
+<NotificationCentre variant="inline" notifications={items} />
+```
+
+State updates optimistically in the component; persist it in the callbacks. Pass a fresh `notifications` array to replace the list (for example after polling).
+
+## Components used
+
+Bell, badge, tabs, list and action buttons are built in, so the block installs on its own.
+
+## Accessibility
+
+The bell's label includes the unread count. The panel is a labelled region; the filter uses `aria-pressed`. Item buttons are named with the notification title, unread state is spoken ("Unread:"), and changes are announced politely. Up / Down arrows move between items; Esc closes the popover and returns focus to the bell.
+
+## Reduced motion
+
+Items fade without sliding, the dot and badge fade instead of scaling, the popover loses its scale-in.

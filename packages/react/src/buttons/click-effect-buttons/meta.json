@@ -1,0 +1,12 @@
+{
+  "name": "click-effect-buttons",
+  "title": "Click Effect Buttons",
+  "description": "Buttons that play an effect where they are clicked: ripple, ring, shockwave, burst, sparkles, confetti, float and jelly.",
+  "category": "buttons",
+  "tags": [
+    "button"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

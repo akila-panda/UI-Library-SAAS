@@ -1,0 +1,45 @@
+---
+title: Empty States Pack
+description: Seven illustrated empty and edge states in one component.
+---
+
+<ComponentPreview name="empty-states" layout="full" copyAll />
+
+## Usage
+
+```tsx
+import { EmptyState } from "@/components/pro/empty-states";
+
+<EmptyState
+  variant="no-results"
+  actions={<button onClick={clear}>Clear filters</button>}
+/>
+```
+
+Variants: `no-results`, `no-data`, `inbox-zero`, `error`, `offline`, `no-permission`, `first-run`. Each has default copy in `emptyStatePresets`; override `title` and `description` as needed.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| `variant` | `EmptyStateVariant` | `"no-data"` |
+| `title` / `description` | `ReactNode` | preset copy |
+| `actions` | `ReactNode` | none |
+| `illustration` | `ReactNode \| null` | variant drawing |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` |
+| `headingLevel` | `2 \| 3 \| 4` | `3` |
+| `announce` | `boolean` | `false` |
+
+## Accessibility
+
+- A labelled `section` with one heading; choose `headingLevel` to fit the page outline.
+- The drawing is hidden from assistive tech; the title and description carry the meaning.
+- Set `announce` when the state appears after load (offline, error) so it is spoken.
+
+## Reduced motion
+
+Content fades in without travel and the drawing does not float. The float also pauses while off-screen.
+
+## RTL
+
+Centred layout, no direction-specific styles.

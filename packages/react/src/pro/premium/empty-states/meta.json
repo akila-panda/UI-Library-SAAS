@@ -1,0 +1,11 @@
+{
+  "name": "empty-states",
+  "title": "Empty States Pack",
+  "category": "pro/premium",
+  "description": "Seven illustrated empty and edge states: no results, no data, inbox zero, error, offline, no permission and first run.",
+  "tier": "pro",
+  "motion": ["reveal", "float"],
+  "dependencies": ["motion", "clsx", "tailwind-merge"],
+  "rtl": true,
+  "reducedMotion": true
+}

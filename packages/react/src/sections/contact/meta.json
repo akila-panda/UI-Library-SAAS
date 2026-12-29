@@ -1,0 +1,18 @@
+{
+  "name": "contact",
+  "title": "Contact Form",
+  "description": "Validated contact section with a form beside contact details or a map. Honeypot, success state and no backend bundled.",
+  "category": "sections",
+  "tags": [
+    "contact",
+    "form",
+    "validation",
+    "section"
+  ],
+  "dependencies": [
+    "motion",
+    "react-hook-form",
+    "zod",
+    "@hookform/resolvers"
+  ]
+}

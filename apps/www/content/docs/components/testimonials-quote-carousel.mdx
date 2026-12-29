@@ -1,0 +1,51 @@
+---
+title: "Testimonials: Single-quote Carousel"
+description: One large quote at a time with direction-aware transitions, arrows, dots, keyboard control and optional auto-advance.
+---
+
+<ComponentPreview name="testimonials-quote-carousel" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/testimonials-quote-carousel.json
+```
+
+Pro block. No other components are required.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title | ReactNode | — |
+| items | QuoteItem[] | — (required) |
+| index / defaultIndex | number | — / 0 |
+| onIndexChange | (index) => void | — |
+| autoPlay | boolean | false |
+| interval | number (s) | 6 |
+| loop | boolean | true |
+| label | string | "Customer testimonials" |
+| labels | \{ previous, next, goTo, pause, play, slide \} | English |
+
+`QuoteItem`: `{ quote, name, role?, company?, avatar?, logo? }`.
+
+All other `section` props and `className` are forwarded.
+
+## Examples
+
+```tsx
+<TestimonialsQuoteCarousel
+  title="What customers say"
+  items={items}
+  autoPlay
+  interval={6}
+/>
+```
+
+## Accessibility
+
+Follows the WAI-ARIA carousel pattern: a labelled region with `aria-roledescription="carousel"`, slides as labelled groups ("2 of 4"), Previous / Next buttons, dot buttons with `aria-current`, and Left / Right arrow keys (swapped in RTL). Auto-advance is off by default; when on it pauses on hover, on focus, off-screen, in hidden tabs, and with a Pause button (WCAG 2.2.2), and the live region switches to polite only while it is not rotating.
+
+## Reduced motion
+
+Auto-advance is disabled and the Pause button is hidden. Slides cross-fade over 150 ms with no sideways travel.

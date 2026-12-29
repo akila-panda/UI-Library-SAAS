@@ -1,0 +1,16 @@
+{
+  "name": "background-layers",
+  "title": "Background Layers",
+  "description": "Sixteen background layers: grid, flickering grid, retro grid, meteors, particles, starfield, noise, mesh gradient, cursor spotlight, light beams, rays, ripple, guide lines, halftone wave, WebGL fluid gradient and AI glow.",
+  "category": "backgrounds",
+  "tags": [
+    "background",
+    "grid",
+    "particles",
+    "gradient",
+    "webgl"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

@@ -1,0 +1,43 @@
+---
+title: Contact Form
+description: Validated contact section with a form beside contact details or a map. Honeypot, success state and no backend bundled.
+---
+
+<ComponentPreview name="contact" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/contact.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | `"map" \| "info"` | `"info"` |
+| title / description | `ReactNode` | — |
+| topics | `string[]` (adds a required select) | — |
+| info | `{ label, value, href?, icon? }[]` | `[]` |
+| map / address | `ReactNode` | placeholder / — |
+| onSubmit | `(values) => void \| Promise<void>` (throw to show an error) | — |
+| onSuccess | `() => void` (e.g. show a toast) | — |
+| successTitle / successMessage | `ReactNode` | defaults |
+| labels | `Partial<ContactLabels>` (every UI string) | English |
+
+Built with react-hook-form and zod; no backend is bundled. Components used: none required. When the Toast component ships, call it from `onSuccess`.
+
+## Examples
+
+```tsx
+<ContactForm title="Let’s talk" topics={["Sales", "Support"]} info={info} onSubmit={post} />
+<ContactForm variant="map" title="Visit us" map={<iframe … />} address="12 Galle Road" onSubmit={post} onSuccess={toast} />
+```
+
+## Accessibility
+
+Labelled fields, errors tied with `aria-describedby` and `aria-invalid`, validation on blur then on change. A hidden honeypot field catches bots without affecting assistive tech. On success the confirmation takes focus and is announced as a status; failures are announced with `role="alert"`.
+
+## Reduced motion
+
+Blocks fade in without moving, errors fade, and the success check is shown without drawing. Layout uses logical properties and mirrors in RTL.

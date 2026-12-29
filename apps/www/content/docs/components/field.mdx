@@ -1,0 +1,60 @@
+---
+title: Field & Form
+description: "The base every input uses: label, description, animated error and status, reward-early, punish-late validation, async checks, an error summary, drafts, an unsaved-changes guard and opt-in haptics."
+---
+
+<ComponentPreview name="field" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/field.json
+```
+
+## Usage
+
+```tsx
+<Form onSubmit={async (data) => (await save(data)) /* return { field: "message" } to show errors */} draftKey="signup" guardUnsaved>
+  {({ submitting }) => (
+    <>
+      <TextField name="email" label="Email" required validate={isEmail} />
+      <button disabled={submitting}>Save</button>
+    </>
+  )}
+</Form>
+```
+
+## Validation timing
+
+- **Reward early, punish late.** An error appears only after the person leaves the field or submits. Once shown, it clears on the keystroke that fixes it. A drawn check confirms a valid value as soon as it passes.
+- **Async validators** run after a 400 ms pause in typing. The field shows a spinner and sets `aria-busy`, and only the latest result counts.
+- **On submit,** every field reveals its errors. If `onSubmit` returns `{ name: message }`, a linked error summary appears at the top and takes focus. Each link moves focus to its field.
+
+## Building your own control
+
+`useField` provides value, status, error and blur/submit handling. `<Field>` renders the label, description and error and passes the right `id`, `aria-describedby`, `aria-invalid` and `aria-errormessage` to your control through a render prop. `fieldSkins` holds the eight surface styles: default, filled, underline, glass, brutal, editorial, terminal and soft.
+
+## Forms
+
+| Prop | What it does |
+| --- | --- |
+| `onSubmit` | Receives `FormData`. Return field errors to show the summary. |
+| `summary` | Linked error summary after a failed submit (default on). |
+| `draftKey` | Saves non-password values to localStorage while typing and restores them on load. Cleared after a successful submit. |
+| `guardUnsaved` | Asks before leaving the page with unsaved edits. |
+
+## Feedback
+
+`<FeedbackProvider haptics sound>` turns on short vibration (where the device supports it) and soft clicks for the controls inside it. It is off by default, never the only signal, and does nothing under reduced motion.
+
+## Animation
+
+Errors grow in with `duration.base`, and the control shakes once (`duration.slow`) when a new error appears. The valid check draws itself with `ease.enter`. All of these follow `MotionProvider` tempo.
+
+## Reduced motion
+
+No shake or slide. Errors and checks fade in, and haptics stay off.
+
+## Accessibility
+
+Errors use `role="alert"` and are linked with `aria-errormessage`, and descriptions with `aria-describedby`. The required marker is hidden from screen readers because the native `required` attribute already announces it. The error summary is focusable, and its links move focus to the matching field.

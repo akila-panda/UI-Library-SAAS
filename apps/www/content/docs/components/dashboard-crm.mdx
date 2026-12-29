@@ -1,0 +1,48 @@
+---
+title: "Dashboard D: CRM"
+description: CRM dashboard with KPI cards, a drag-and-drop pipeline board, a searchable deal list and an activity feed.
+---
+
+<ComponentPreview name="dashboard-crm" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/dashboard-crm.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| title / description / actions | ReactNode | — |
+| stages | \{ id, label \}[] | — |
+| deals | \{ id, title, company, value, stage, owner, due? \}[] | — |
+| kpis | \{ id, label, value, format?, change? \}[] | derived from deals |
+| activity | \{ id, text, time \}[] | [] |
+| currency / locale | string | "USD" / browser |
+| defaultView | "pipeline" \| "list" | "pipeline" |
+| onDealMove | (deal, toStage) => void | — |
+| onDealClick | (deal) => void | — |
+| emptyState / loading | ReactNode / boolean | — / false |
+
+## Examples
+
+```tsx
+<CrmDashboard title="Sales pipeline" stages={stages} deals={deals}
+  onDealMove={(deal, to) => api.moveDeal(deal.id, to)} onDealClick={(d) => router.push(`/deals/${d.id}`)} />
+```
+
+The board updates optimistically; persist the change in `onDealMove`. When `kpis` is omitted they are derived from the deals (last stage counts as won).
+
+## Components used
+
+KPI cards, board, list and activity feed are built in, so the block installs on its own.
+
+## Accessibility
+
+Drag and drop is an enhancement. Every card has a native "Move to" select, so moving works with a keyboard, touch and screen readers, and each move is announced in a polite live region. Columns are labelled lists, the view switch uses `aria-pressed`, the table has header scopes and the search is labelled.
+
+## Reduced motion
+
+Cards jump between columns instead of gliding, KPI values show their final number, panels fade without movement.

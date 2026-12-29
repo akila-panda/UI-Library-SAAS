@@ -1,0 +1,63 @@
+---
+title: "Features F: Feature Timeline"
+description: Vertical timeline of steps or capabilities; the line fills down to each marker as it is reached. Side or alternating layout.
+---
+
+<ComponentPreview name="features-timeline" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/features-timeline.json
+```
+
+Self-contained: no runtime dependencies beyond `clsx` and `tailwind-merge`.
+
+## Components used
+
+None. For a changelog timeline use the Changelog page instead.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| items | `{ title, description, meta?, icon?, visual? }[]` | — |
+| layout | "side" \| "alternate" | "side" |
+| numbered | boolean | true |
+| title / description | ReactNode | — |
+| headingLevel | 2 \| 3 \| 4 \| 5 \| 6 | 3 |
+| className | string | — |
+
+`alternate` zig-zags around a centre line from the `md` breakpoint; on mobile it is the same as `side`.
+
+## Examples
+
+```tsx
+import { FeaturesTimeline } from "@/components/blocks/features-timeline";
+
+<FeaturesTimeline
+  title="From zero to insight in five steps"
+  items={[
+    { meta: "Step 1", title: "Connect your data", description: "Link a database, spreadsheet or API." },
+    { meta: "Step 2", title: "Build your first dashboard", description: "Drag in charts and filter by any field." },
+  ]}
+/>
+```
+
+Roadmap with icons:
+
+```tsx
+<FeaturesTimeline layout="alternate" numbered={false} items={[{ meta: "Q1", title: "Dashboards 2.0", description: "…", icon: <ChartIcon /> }]} />
+```
+
+## Accessibility
+
+An ordered list with real headings; the step label lives in `meta`, and marker numbers are decorative. The filled state is visual only, so nothing depends on colour. Content is readable before hydration and for items already on screen.
+
+## Reduced motion
+
+Markers and line segments are shown filled from the start; content only fades (150 ms). Nothing loops.
+
+## RTL
+
+Logical layout only: the line, markers and the alternating sides mirror with `dir`.

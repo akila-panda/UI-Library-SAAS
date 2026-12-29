@@ -1,0 +1,27 @@
+---
+title: Text Effects
+description: "Sixteen text effects for every part of a page, from hero headlines to nav links and loading labels."
+---
+
+<ComponentPreview name="text-effects" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/text-effects.json
+```
+
+## Animation
+
+- **Typewriter:** 60 ms per character, 30 ms to delete, 1.6 s hold, blinking caret (bar, block, underscore). Pauses off-screen. Screen readers hear the phrase list once.
+- **Scramble:** letters cycle through glyphs and lock left to right over 900 ms, on view, hover or mount. The real text renders first (SSR-safe).
+- **Shimmer:** a light band sweeps every 2 s. **Highlight:** a marker, underline, box or strike draws across the words on view (1 s), wrapping across lines.
+- **Line reveal:** each line rises out of its own mask (700 ms, 80 ms apart). **Rolling:** each letter rolls up to its copy on hover, 18 ms apart. **Hover wave:** letters hop in turn.
+- **Velocity marquee:** drifts sideways and speeds up with scroll velocity, flipping with scroll direction. **Circular:** text on a ring turns every 14 s, faster on hover.
+- **Proximity:** letters swell up to 1.35x near the pointer within 90 px. **Spotlight:** a lit gradient circle follows the pointer. **Outline fill:** stroked type floods with colour on hover.
+- **Fancy link:** slide, grow-centre, swap and highlight underlines. **Media text:** an image or gradient clipped to the letters, slowly panning. **Scroll reveal:** words brighten in reading order as the paragraph scrolls.
+- Every looping effect pauses off-screen.
+
+## Reduced motion
+
+Typewriter swaps whole phrases; scramble, wave, glitch, proximity, spotlight and marquee do not move; shimmer, circular and media text stand still; highlight and scroll reveal show their final state; line reveal and links fade or change instantly.

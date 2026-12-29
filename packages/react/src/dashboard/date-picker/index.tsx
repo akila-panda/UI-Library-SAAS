@@ -39,6 +39,10 @@ interface BaseProps
   weekStartsOn?: WeekDay;
   /** Trigger text when nothing is selected. */
   placeholder?: string;
+  /** Form field name: submits ISO dates (yyyy-mm-dd) in hidden inputs (`name` / `name.from`, `name.to`). */
+  name?: string;
+  /** Single mode: a text box at the top of the calendar accepts typed dates ("tomorrow", "next fri", "in 2 weeks", "12 mar", "2026-03-12"). @default true */
+  typeable?: boolean;
 }
 
 export interface SingleDatePickerProps extends BaseProps {
@@ -121,6 +125,8 @@ export function DatePicker(props: DatePickerProps) {
     locale,
     weekStartsOn,
     placeholder,
+    name,
+    typeable = true,
     className,
     disabled,
     ...rest
@@ -142,6 +148,8 @@ export function DatePicker(props: DatePickerProps) {
   const [anchor, setAnchor] = React.useState<Date | null>(null);
   const [hover, setHover] = React.useState<Date | null>(null);
   const [slide, setSlide] = React.useState(1);
+  const [typed, setTyped] = React.useState("");
+  const typedDate = typed ? parseNaturalDate(typed, new Date(), locale) : null;
 
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const focusRef = React.useRef<HTMLButtonElement>(null);
@@ -300,6 +308,14 @@ export function DatePicker(props: DatePickerProps) {
           </svg>
         </button>
       </Popover.Trigger>
+      {name && mode === "single" && <input type="hidden" name={name} value={single ? iso(single) : ""} />}
+      {name && mode === "range" && (
+        <>
+          <input type="hidden" name={`${name}.from`} value={range.from ? iso(range.from) : ""} />
+          <input type="hidden" name={`${name}.to`} value={range.to ? iso(range.to) : ""} />
+        </>
+      )}
+      {name && mode === "multiple" && dates.map((d) => <input key={+d} type="hidden" name={name} value={iso(d)} />)}
 
       <AnimatePresence>
         {open && (
@@ -345,6 +361,34 @@ export function DatePicker(props: DatePickerProps) {
                 )}
 
                 <div className="w-72 p-3">
+                  {mode === "single" && typeable && (
+                    <div className="mb-3">
+                      <input
+                        aria-label="Type a date"
+                        placeholder="Type a date: tomorrow, next fri…"
+                        value={typed}
+                        onChange={(e) => {
+                          setTyped(e.target.value);
+                          const d = parseNaturalDate(e.target.value, new Date(), locale);
+                          if (d && !blocked(startOfDay(d))) {
+                            setView(startOfMonth(d));
+                            setFocus(startOfDay(d));
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.nativeEvent.isComposing && typedDate && !blocked(startOfDay(typedDate))) {
+                            e.preventDefault();
+                            choose(startOfDay(typedDate));
+                            setTyped("");
+                          }
+                        }}
+                        className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-sm outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25"
+                      />
+                      <p aria-live="polite" className="mt-1 h-4 text-xs text-muted-foreground">
+                        {typed ? (typedDate ? (blocked(startOfDay(typedDate)) ? "That date isn't available" : `${fmt({ dateStyle: "full" }).format(typedDate)} · Enter to pick`) : "Not a date yet") : ""}
+                      </p>
+                    </div>
+                  )}
                   <div className="mb-2 flex items-center justify-between">
                     <button
                       type="button"
@@ -468,4 +512,64 @@ export function DatePicker(props: DatePickerProps) {
       </AnimatePresence>
     </Popover.Root>
   );
+}
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/**
+ * Small English natural-language date parser: "today", "tomorrow", "yesterday", "next fri", "mon",
+ * "in 3 days", "in 2 weeks", "3 days ago", "12 mar", "mar 12 2027", ISO "2026-03-12", and numeric
+ * dates in the locale's order (12/03 vs 03/12). Returns null when unsure.
+ */
+export function parseNaturalDate(input: string, now = new Date(), locale?: string): Date | null {
+  const s = input.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!s) return null;
+  const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const add = (n: number) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + n);
+  if (s === "today" || s === "now") return base;
+  if (s === "tomorrow" || s === "tmr") return add(1);
+  if (s === "yesterday") return add(-1);
+  const rel = s.match(/^in (\d+) (day|week|month|year)s?$/) ?? s.match(/^(\d+) (day|week|month|year)s? ago$/);
+  if (rel) {
+    const n = Number(rel[1]) * (s.endsWith("ago") ? -1 : 1);
+    const u = rel[2];
+    if (u === "day") return add(n);
+    if (u === "week") return add(n * 7);
+    if (u === "month") return new Date(base.getFullYear(), base.getMonth() + n, base.getDate());
+    return new Date(base.getFullYear() + n, base.getMonth(), base.getDate());
+  }
+  const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+  const wd = s.match(/^(next |this )?(sun|mon|tue|wed|thu|fri|sat)[a-z]*$/);
+  if (wd) {
+    const target = days.indexOf(wd[2]!);
+    const diff = (target - base.getDay() + 7) % 7;
+    // Bare "fri" on a Friday means today; "next fri" means the coming one.
+    return add(wd[1] === "next " && diff === 0 ? 7 : diff);
+  }
+  const isoM = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (isoM) return valid(Number(isoM[1]), Number(isoM[2]) - 1, Number(isoM[3]));
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const named = s.match(/^(\d{1,2}) ([a-z]{3})[a-z]*,? ?(\d{4})?$/) ?? s.match(/^([a-z]{3})[a-z]* (\d{1,2}),? ?(\d{4})?$/);
+  if (named) {
+    const dayFirst = /^\d/.test(named[1]!);
+    const m = months.indexOf((dayFirst ? named[2] : named[1])!);
+    const d = Number(dayFirst ? named[1] : named[2]);
+    if (m < 0) return null;
+    const y = named[3] ? Number(named[3]) : base.getFullYear();
+    const out = valid(y, m, d);
+    // No year given and the date already passed this year → assume next year.
+    return out && !named[3] && out < base ? valid(y + 1, m, d) : out;
+  }
+  const num = s.match(/^(\d{1,2})[/.](\d{1,2})(?:[/.](\d{2,4}))?$/);
+  if (num) {
+    const monthFirst = new Intl.DateTimeFormat(locale).formatToParts(new Date(2000, 10, 22)).findIndex((p) => p.type === "month") < new Intl.DateTimeFormat(locale).formatToParts(new Date(2000, 10, 22)).findIndex((p) => p.type === "day");
+    const [a, b] = [Number(num[1]), Number(num[2])];
+    const y = num[3] ? Number(num[3].length === 2 ? `20${num[3]}` : num[3]) : base.getFullYear();
+    return monthFirst ? valid(y, a - 1, b) : valid(y, b - 1, a);
+  }
+  return null;
+}
+function valid(y: number, m: number, d: number) {
+  const out = new Date(y, m, d);
+  return out.getFullYear() === y && out.getMonth() === m && out.getDate() === d ? out : null;
 }

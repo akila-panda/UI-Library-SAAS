@@ -1,0 +1,53 @@
+---
+title: "Features C: Tabs + Screenshots"
+description: Tabbed features section with a framed screenshot per tab and an animated pill indicator.
+---
+
+<ComponentPreview name="features-tabs-screenshots" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/features-tabs-screenshots.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| tabs | \{ id, label, icon?, title, description, bullets?, image?, visual?, visualLabel?, action? \}[] | — |
+| title / description | ReactNode | — |
+| value / defaultValue | string | first tab |
+| onValueChange | (id: string) => void | — |
+| tabsLabel | string | "Features" |
+| aspectRatio | string (CSS) | "16 / 10" |
+| frame | "browser" \| "none" | "browser" |
+| className | string | — |
+
+## Examples
+
+```tsx
+import { FeaturesTabs } from "@/components/pro/features-tabs-screenshots";
+
+<FeaturesTabs
+  title="One product, four ways it saves you time"
+  tabs={[
+    {
+      id: "analytics",
+      label: "Analytics",
+      title: "See what is working, as it happens",
+      description: "Live dashboards update the moment data lands.",
+      bullets: ["Real-time charts", "Share a view with one link"],
+      image: { src: "/shots/analytics.png", alt: "Analytics dashboard with a weekly signups chart", width: 1600, height: 1000 },
+    },
+  ]}
+/>
+```
+
+## Accessibility
+
+WAI-ARIA tabs: `tablist`, `tab` and one labelled `tabpanel`. Roving tabindex; ←/→ (flipped in RTL), Home and End move and select. `image.alt` is required. A custom `visual` is announced only when you give it a `visualLabel`.
+
+## Reduced motion
+
+No travel and no sliding pill: the panel changes with a short opacity fade and the tab strip scrolls without smooth scrolling.

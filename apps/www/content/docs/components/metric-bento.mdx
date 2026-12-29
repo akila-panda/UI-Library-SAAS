@@ -1,0 +1,55 @@
+---
+title: "Stats C: Metric bento"
+description: Bento grid of metric tiles with count-up numbers, change chips and bar, line or segment visuals.
+---
+
+<ComponentPreview name="metric-bento" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/metric-bento.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| metrics | `BentoMetric[]` | — |
+| title / description | ReactNode | — |
+| locale | string (BCP 47) | browser |
+| labels | `{ up, down }` | English |
+| as | "h1"–"h4" | "h2" |
+| className | string | — |
+
+`BentoMetric`: `{ id, label, value, prefix?, suffix?, decimals?, compact?, description?, change?, visual?, size? }`.
+
+- `size`: `"sm"` (1×1), `"wide"` (2×1), `"tall"` (1×2), `"lg"` (2×2). On phones every tile is one column.
+- `change`: `{ value, label?, positive? }`. `value` is a percent. The arrow follows the sign. Set `positive` when a falling number is good news (response time, errors).
+- `visual`: `{ type: "bars", data }`, `{ type: "line", data }` or `{ type: "segments", filled, total? }`. Add `label` to describe it to screen readers.
+
+## Examples
+
+```tsx
+<MetricBento
+  title="Numbers that scale with you"
+  metrics={[
+    { id: "r", label: "Requests served", value: 4.2e9, compact: true, decimals: 1, size: "lg",
+      change: { value: 18.4, label: "vs last year" },
+      visual: { type: "line", data: [18, 22, 27, 31, 38, 49, 61], label: "Rising over 12 months" } },
+    { id: "u", label: "Uptime", value: 99.99, suffix: "%", decimals: 2 },
+  ]}
+/>
+```
+
+## Accessibility
+
+Tiles are list items. The counting number is hidden from assistive tech and replaced by the final value. The change chip has text and an arrow, not colour alone. Visuals are decorative unless you pass a `label`.
+
+## Reduced motion
+
+Numbers show their final value at once. Tiles and visuals fade in without moving or scaling.
+
+## RTL
+
+Spacing, segments and bars follow the page direction.

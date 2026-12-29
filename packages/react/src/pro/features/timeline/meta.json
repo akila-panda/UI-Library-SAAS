@@ -1,0 +1,15 @@
+{
+  "name": "features-timeline",
+  "title": "Features F: Feature Timeline",
+  "description": "Vertical timeline of steps or capabilities; the line fills down to each marker as it is reached. Side or alternating layout.",
+  "category": "pro",
+  "tags": [
+    "features",
+    "timeline",
+    "steps",
+    "roadmap",
+    "pro",
+    "section"
+  ],
+  "dependencies": []
+}

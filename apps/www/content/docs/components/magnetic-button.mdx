@@ -1,6 +1,6 @@
 ---
 title: Magnetic Button
-description: Button and wrapper that spring toward the cursor, with press and loading states.
+description: "AnimatedButton plus a magnetic pull toward the cursor, optional 3D tilt and a pointer highlight. Also a Magnetic wrapper for any element."
 ---
 
 <ComponentPreview name="magnetic-button" />
@@ -11,49 +11,14 @@ description: Button and wrapper that spring toward the cursor, with press and lo
 pnpm dlx shadcn@latest add http://localhost:3010/r/magnetic-button.json
 ```
 
-## Props
+## Animation
 
-`MagneticButton` (also accepts native button props)
+- The button moves up to 8 px toward a fine pointer within `radius` (120 px), on a gentle spring; the label moves half as far for depth.
+- A soft highlight follows the pointer inside the button.
+- **Tilt:** up to 8° in 3D toward the pointer.
+- Pressing releases the pull so the click lands on a still target; keyboard focus locks it still.
+- Every Animated Button skin, state and effect works here too.
 
-| Prop | Type | Default |
-|---|---|---|
-| strength / intensity | number (0–1) | 0.3 |
-| radius / range | number (px) | 120 |
-| actionArea | "self" \| "parent" \| "global" | "self" |
-| loading | boolean | false |
-| asChild | boolean | false |
-| variant | "solid" \| "outline" \| "ghost" | "solid" |
-| size | "sm" \| "md" \| "lg" | "md" |
+## Reduced motion
 
-`Magnetic` wraps any child. It takes `strength`/`intensity`, `radius`/`range`, `actionArea`, plus:
-
-| Prop | Type | Default |
-|---|---|---|
-| maxOffset | number (px) | 8 |
-| disabled | boolean | false |
-
-Movement is capped at 8px. With `asChild`, only the pull and press scale apply (no highlight, loading state or fixed hit area).
-
-## Examples
-
-```tsx
-<MagneticButton loading={saving} onClick={save}>Save changes</MagneticButton>
-```
-
-```tsx
-<Magnetic actionArea="parent" intensity={0.5}>
-  <a href="/changelog">Read the changelog</a>
-</Magnetic>
-```
-
-## Accessibility
-
-Native `<button>`. Keyboard focus holds the button still. `loading` sets `aria-busy` and `aria-disabled`, keeps focus and the accessible name, and blocks clicks.
-
-## Touch and reduced motion
-
-Touch: no magnet, press scale only. Reduced motion: no movement or scale, and the spinner is static.
-
-## Performance
-
-Cost: low. One shared pointer listener per page, flushed once per frame; off-screen instances unsubscribe.
+No pull, tilt or highlight; the button behaves like Animated Button under reduced motion. Touch input never moves it.

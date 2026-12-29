@@ -1,0 +1,8 @@
+{
+  "name": "features-tabs-screenshots",
+  "title": "Features C",
+  "description": " Tabs + Screenshots",
+  "category": "pro/features",
+  "tags": ["pro", "section", "features", "Tabbed features section with a framed screenshot per tab and an animated pill indicator.:tabs", "screenshots"],
+  "dependencies": ["motion"]
+}

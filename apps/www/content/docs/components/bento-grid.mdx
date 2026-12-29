@@ -68,3 +68,29 @@ Static cards: no spotlight, no movement, no background scale or animation. The C
 ## Performance
 
 Cost: low (medium with `spotlight`). Only transform and opacity animate; observers are shared.
+
+## Looks
+
+`look` restyles the whole grid. Japanese-inspired looks are marked (JP).
+
+| Look | What changes |
+| --- | --- |
+| `feature` | Gapped cards (default). |
+| `hairline` | No gaps; cards share 1px keylines. |
+| `ma` (JP) | Generous space, thin top keylines, no fill. Add `<BentoSpacer />` for intentional empty cells (hidden at one column). |
+| `washi` (JP) | Fine paper grain over a warmer surface. |
+| `seigaiha` (JP) | A faint wave pattern surfaces around the pointer (or the centre on focus). |
+| `editorial` (JP) | `index` numbers, a vertical `spine` label (tategaki), top rules, a larger anchor title. |
+| `transit` (JP) | `line` chips (code + colour), stacked `kicker` over the title for bilingual labels. |
+| `hanko` (JP) | Monochrome restraint; the featured card carries a red seal (`seal` to place it elsewhere). |
+
+## Expand, reorder and live content
+
+- **`details`:** the card becomes a button that morphs into a detail panel with shared layout. Escape, the backdrop or Close returns it, and focus goes back to the card.
+- **`sortable` + `onReorder`:** each card gets a handle. Drag it onto another card, or focus it, press Space, move with the arrow keys (up and down jump a row), Space to drop, Escape to cancel. Every step is announced. Children need stable keys.
+- **`lazy`** (default on): a card's `background` mounts the first time it scrolls into view. **`poster`** replaces it under reduced motion.
+- **Resizing:** cards animate to their new size and position on a gentle spring when spans or order change; text keeps its proportions.
+
+## Reduced motion (v2)
+
+No layout or reorder animation (cards jump), expansion crossfades, seigaiha does not follow the pointer, and `poster` stands in for live backgrounds.

@@ -1,0 +1,47 @@
+---
+title: "Auth D: Multi-step onboarding"
+description: "Four-step onboarding: account, workspace, goals and team invites, with per-step validation and a finish screen."
+---
+
+<ComponentPreview name="auth-onboarding" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/auth-onboarding.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| onComplete | (data) => Promise&lt;void \| string> | — |
+| onStepChange | (step) => void | — |
+| goals | \{ id, label, description? \}[] | 4 sample goals |
+| teamSizes | string[] | ["Just me", "2–10", "11–50", "51+"] |
+| slugPrefix | string | "" |
+| maxInvites | number | 5 |
+| logo | ReactNode | — |
+| initialStep | number (0-based) | 0 |
+| onDone | () => void | — |
+| copy | \{ doneTitle, doneDescription, doneAction \} | built-in |
+
+## Examples
+
+```tsx
+<Onboarding slugPrefix="acme.app/" onComplete={async (d) => { const r = await api.createWorkspace(d); if (!r.ok) return r.message; }} onDone={() => router.push("/app")} />
+```
+
+Data is collected across steps (Back keeps what was entered) and sent once to `onComplete`. No backend is bundled.
+
+## Components used
+
+Stepper, strength meter, option cards and invite list are built in, so the block installs on its own.
+
+## Accessibility
+
+Progress is an ordered list with `aria-current="step"`. Each step change focuses the new heading and announces "Step n of 4". Next validates only the current step and focuses the first invalid field. Goals are checkboxes, team size is a radio group, invites have labelled remove buttons.
+
+## Reduced motion
+
+Slides become a short fade and the stepper connectors snap.

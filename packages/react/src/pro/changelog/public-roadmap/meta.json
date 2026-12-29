@@ -1,0 +1,8 @@
+{
+  "name": "public-roadmap",
+  "title": "Changelog C: Public roadmap",
+  "description": "Public roadmap in status columns with tag filters and one-click voting.",
+  "category": "pro/changelog",
+  "tags": ["pro", "changelog", "roadmap", "voting", "kanban"],
+  "dependencies": ["motion"]
+}

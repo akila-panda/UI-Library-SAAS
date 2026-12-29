@@ -1,0 +1,46 @@
+---
+title: Logo Cloud
+description: Customer logos as a reveal-on-scroll grid or a pausable marquee, grayscale until hovered.
+---
+
+<ComponentPreview name="logo-cloud" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/logo-cloud.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| logos | `{ name, src?, logo?, href? }[]` | — |
+| title | ReactNode | — |
+| variant | "grid" \| "marquee" | "grid" |
+| speed | number (s per loop) | 40 |
+| pauseOnHover | boolean | true |
+| repeat | number | 2 |
+| fade | boolean | true |
+| className | string | — |
+
+Use `src` for an image or `logo` for an inline SVG. `name` is always the accessible name.
+
+## Examples
+
+```tsx
+<LogoCloud title="Trusted by teams at" logos={logos} />
+<LogoCloud variant="marquee" speed={30} logos={logos} />
+```
+
+## Accessibility
+
+The caption labels the section. Logos have alt text or an accessible name; links have visible focus and lose their grayscale on focus. The repeated half of the marquee is `aria-hidden` and not focusable. A pause button sits under the marquee, and it also stops while the tab is hidden or the row is off-screen.
+
+## Reduced motion
+
+The marquee becomes a static, keyboard-scrollable row. Grid logos fade in without moving.
+
+## RTL
+
+The marquee runs in the reading direction of the page.

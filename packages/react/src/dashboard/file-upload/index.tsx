@@ -106,6 +106,8 @@ export function FileUpload({
   const [errors, setErrors] = React.useState<string[]>([]);
   const [notice, setNotice] = React.useState("");
   const [over, setOver] = React.useState(false);
+  /** While dragging: does the dragged payload match `accept`? (types only; names are hidden until drop) */
+  const [reject, setReject] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
   const depth = React.useRef(0);
   const live = React.useRef<Item[]>([]);
@@ -163,6 +165,24 @@ export function FileUpload({
     );
   };
 
+  const retry = (item: Item) => {
+    if (!onUpload) return;
+    patch(item.file, { status: "uploading", progress: 0 });
+    setErrors([]);
+    onUpload([item.file], (file, percent) => patch(file, { progress: Math.max(0, Math.min(100, percent)) })).then(
+      () => (patch(item.file, { progress: 100, status: "done" }), setNotice(`${item.file.name} uploaded`)),
+      () => (patch(item.file, { status: "error" }), setErrors([`Upload failed for ${item.file.name}.`])),
+    );
+  };
+
+  // Paste files (screenshots, copied images) while the uploader or its button has focus.
+  const onPaste = (e: React.ClipboardEvent) => {
+    const files = [...e.clipboardData.files];
+    if (!files.length) return;
+    e.preventDefault();
+    add(files);
+  };
+
   const remove = (item: Item) => {
     if (item.preview) URL.revokeObjectURL(item.preview);
     setItems((list) => list.filter((i) => i !== item));
@@ -174,16 +194,23 @@ export function FileUpload({
       e.preventDefault();
       depth.current += 1;
       setOver(true);
+      const kinds = [...e.dataTransfer.items].filter((it) => it.kind === "file");
+      setReject(
+        (!many && kinds.length > 1) ||
+          // Extension rules (".pdf") can't be checked until drop, so only MIME rules can reject early.
+          (!!rules && !rules.includes(".") && kinds.some((it) => it.type && !accepts({ type: it.type, name: "" } as File, rules))),
+      );
     },
     onDragOver: (e: React.DragEvent) => e.preventDefault(),
     onDragLeave: () => {
       depth.current = Math.max(0, depth.current - 1);
-      if (!depth.current) setOver(false);
+      if (!depth.current) (setOver(false), setReject(false));
     },
     onDrop: (e: React.DragEvent) => {
       e.preventDefault();
       depth.current = 0;
       setOver(false);
+      setReject(false);
       add(e.dataTransfer.files);
     },
   };
@@ -291,12 +318,12 @@ export function FileUpload({
           <p id={hintId} className="mt-1.5 text-xs text-muted-foreground">{hintText}</p>
         </>
       ) : (
-        <div className="relative" {...drag}>
+        <div className="relative" {...drag} onPaste={onPaste}>
           <AnimatePresence>
             {over && (
               <motion.span
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-1 rounded-[calc(var(--radius)+0.25rem)] bg-ring/25 blur-md"
+                className={cn("pointer-events-none absolute -inset-1 rounded-[calc(var(--radius)+0.25rem)] blur-md", reject ? "bg-destructive/25" : "bg-ring/25")}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
@@ -310,16 +337,22 @@ export function FileUpload({
             aria-describedby={hintId}
             onClick={open}
             className={cn(
-              "relative flex w-full flex-col items-center gap-2 rounded-[var(--radius)] border border-dashed bg-card px-6 py-9 text-center transition-colors duration-(--duration-fast) hover:border-ring disabled:pointer-events-none disabled:opacity-50",
-              over ? "border-ring" : "border-border",
+              "relative flex w-full flex-col items-center gap-2 rounded-[var(--radius)] border border-dashed bg-card px-6 py-9 text-center transition-[border-color,transform] duration-(--duration-fast) hover:border-ring disabled:pointer-events-none disabled:opacity-50",
+              over ? (reject ? "border-destructive" : "scale-[1.01] border-ring motion-reduce:scale-100") : "border-border",
               focusRing,
             )}
           >
-            <span className="grid size-11 place-items-center rounded-full bg-muted text-muted-foreground"><UploadIcon /></span>
-            <span className="text-sm font-medium">
-              {label ?? (
+            <motion.span
+              className={cn("grid size-11 place-items-center rounded-full bg-muted text-muted-foreground", over && !reject && "text-ring", reject && "text-destructive")}
+              animate={over && !reducedMotion ? (reject ? { x: [0, -3, 3, 0] } : { y: -4 }) : { y: 0, x: 0 }}
+              transition={reject ? { duration: duration.base } : spring.snappy}
+            >
+              <UploadIcon />
+            </motion.span>
+            <span className="text-sm font-medium" aria-live="polite">
+              {over ? (reject ? "Some of these files can't be added" : "Release to add") : label ?? (
                 <>
-                  Drop files here or <span className="text-ring underline underline-offset-2">browse</span>
+                  Drop, paste or <span className="text-ring underline underline-offset-2">browse</span>
                 </>
               )}
             </span>
@@ -337,7 +370,7 @@ export function FileUpload({
               key={item.id}
               layout={!reducedMotion}
               {...reveal(item.order)}
-              className="flex items-center gap-3 rounded-[var(--radius)] border border-border bg-card p-2.5"
+              className={cn("flex items-center gap-3 rounded-[var(--radius)] border bg-card p-2.5", item.status === "error" ? "border-destructive/50" : "border-border")}
             >
               <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted text-[10px] font-semibold uppercase text-muted-foreground">
                 {item.preview ? <img src={item.preview} alt="" className="size-full object-cover" /> : item.file.name.split(".").pop()?.slice(0, 4)}
@@ -371,6 +404,15 @@ export function FileUpload({
                 >
                   <CheckIcon />
                 </motion.span>
+              )}
+              {item.status === "error" && onUpload && (
+                <button
+                  type="button"
+                  onClick={() => retry(item)}
+                  className={cn("h-8 shrink-0 rounded-lg px-2.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10", focusRing)}
+                >
+                  Retry
+                </button>
               )}
               <button
                 type="button"

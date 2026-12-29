@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Margin · contract review that shows its work (L2 prototype)</title>
+<meta name="description" content="Margin reviews contracts against your own playbook, marks up every clause that breaks it, and cites the exact line. When it isn't sure, it says so.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Margin","applicationCategory":"BusinessApplication","offers":{"@type":"Offer","price":"12","priceCurrency":"USD","description":"Per reviewed document, first 10 each month free"}}
+</script>
+<style>
+/* L2 prototype, concept: the page is a legal pad, the product writes in the margin.
+   shadcn variable names so the built template re-themes.
+   Template-only roles: --del (struck text), --ins (inserted text), --unsure, --rule (the pad's margin line). */
+:root {
+  --radius: 14px;
+  --background: oklch(0.91 0.13 98);
+  --foreground: oklch(0.2 0.02 260);
+  --card: oklch(0.995 0.003 98);
+  --card-foreground: oklch(0.2 0.02 260);
+  --muted: oklch(0.86 0.12 96);
+  --muted-foreground: oklch(0.36 0.05 90);
+  --border: oklch(0.78 0.1 95);
+  --primary: oklch(0.2 0.02 260);
+  --primary-foreground: oklch(0.95 0.1 98);
+  --ring: oklch(0.48 0.17 255);
+  --del: oklch(0.53 0.2 25);
+  --ins: oklch(0.46 0.17 255);
+  --unsure: oklch(0.5 0.15 300);
+  --rule: oklch(0.62 0.17 22 / 0.55);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --serif: "Source Serif 4", Georgia, serif;
+  --mono: "Martian Mono", ui-monospace, monospace;
+  --z-sticky: 10; --z-popover: 20; --z-toast: 40;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 16px/1.55 "Archivo", system-ui, sans-serif; font-stretch: 100%; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1, h2 { font-weight: 850; font-stretch: 112%; letter-spacing: -0.03em; line-height: 0.96; }
+h3 { font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; position: relative; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The pad's double margin rule: one page-level line, not a card accent */
+.pad-rule { position: absolute; top: 0; bottom: 0; left: 18px; width: 5px; pointer-events: none; background: linear-gradient(90deg, var(--rule) 0 1px, transparent 1px 4px, var(--rule) 4px 5px); }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--background); border-bottom: 1px solid var(--border); }
+.nav-in { height: 62px; display: flex; align-items: center; gap: 28px; }
+.logo { font: 900 23px/1 "Archivo"; font-stretch: 125%; letter-spacing: -0.04em; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.logo i { width: 10px; height: 22px; border-left: 2px solid var(--del); border-right: 2px solid var(--del); }
+.links { display: flex; gap: 22px; font-size: 15px; font-weight: 500; }
+.links a { text-decoration: none; opacity: 0.75; transition: opacity 0.15s; }
+.links a:hover { opacity: 1; }
+.nav-end { margin-left: auto; display: flex; gap: 8px; }
+.btn { height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--foreground); background: none; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; white-space: nowrap; transition: background-color 0.15s, color 0.15s, transform 0.1s; }
+.btn:active { transform: translateY(1px); }
+.btn:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary:hover { background: color-mix(in oklab, var(--primary) 85%, white); }
+.btn-sm { height: 34px; padding: 0 14px; font-size: 14px; }
+
+/* Hero */
+.hero { padding: 52px 0 0; }
+.hero-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px; align-items: end; }
+.hero h1 { font-size: clamp(48px, 7vw, 96px); }
+.hero h1 s { text-decoration: none; position: relative; color: color-mix(in oklab, var(--foreground) 45%, var(--background)); }
+.hero h1 s::after { content: ""; position: absolute; left: -2%; right: -2%; top: 52%; height: 0.09em; background: var(--del); transform: scaleX(1); transform-origin: left; animation: strike 0.9s var(--ease-out) 0.3s both; }
+.hero h1 ins { text-decoration: none; color: var(--ins); font-style: normal; }
+@keyframes strike { from { transform: scaleX(0); } }
+.hero-side p { font-size: 18px; max-width: 38ch; }
+.hero-cta { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-cta small { flex-basis: 100%; color: var(--muted-foreground); font-size: 13.5px; }
+
+/* The desk: playbook | contract + margin */
+.desk { margin-top: 40px; display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 28px; align-items: start; padding-bottom: 80px; }
+.playbook { position: sticky; top: 80px; background: var(--foreground); color: var(--primary-foreground); border-radius: 18px; padding: 18px; }
+.pb-h { display: flex; justify-content: space-between; align-items: baseline; }
+.pb-h h2 { font-size: 22px; font-stretch: 100%; letter-spacing: -0.02em; line-height: 1.1; }
+.pb-h small { font-size: 12px; opacity: 0.7; }
+.pb-sub { margin-top: 6px; font-size: 13.5px; color: oklch(0.85 0.08 98); }
+.rule-row { margin-top: 14px; padding: 12px; border-radius: 12px; background: oklch(1 0 0 / 0.06); transition: background-color 0.2s, box-shadow 0.2s; }
+.rule-row.lit { background: oklch(1 0 0 / 0.14); box-shadow: 0 0 0 2px var(--primary-foreground) inset; }
+.rule-row label, .rule-row .lab { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; }
+.rule-row .ref { font: 400 10.5px/1.6 var(--mono); opacity: 0.65; }
+.pseg { margin-top: 8px; display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: oklch(0 0 0 / 0.25); }
+.pseg button { flex: 1; border: 0; background: none; color: inherit; height: 28px; border-radius: 6px; font-size: 13px; font-weight: 600; opacity: 0.75; transition: background-color 0.15s, color 0.15s, opacity 0.15s; }
+.pseg button[aria-pressed="true"] { background: var(--primary-foreground); color: var(--foreground); opacity: 1; }
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 13px; cursor: pointer; }
+.sw input { appearance: none; width: 34px; height: 20px; border-radius: 99px; background: oklch(1 0 0 / 0.2); position: relative; margin: 0; cursor: pointer; flex: none; transition: background-color 0.15s; }
+.sw input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: white; transition: transform 0.2s var(--ease-out); }
+.sw input:checked { background: var(--primary-foreground); }
+.sw input:checked::after { transform: translateX(14px); background: var(--foreground); }
+.pb-foot { margin-top: 14px; font-size: 12.5px; color: oklch(0.85 0.08 98); }
+
+.doc-bar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.doc-bar .ttl { font-weight: 700; }
+.doc-bar .ttl small { display: block; font: 400 11px/1.5 var(--mono); color: var(--muted-foreground); }
+.tally { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.tally span { font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 99px; background: var(--card); white-space: nowrap; }
+.tally b { font-family: var(--mono); font-weight: 500; }
+.tally .t-del b { color: var(--del); } .tally .t-uns b { color: var(--unsure); } .tally .t-ins b { color: var(--ins); }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
+.cl { display: contents; }
+.cl-text { background: var(--card); color: var(--card-foreground); padding: 14px 44px; font: 400 16.5px/1.7 var(--serif); position: relative; }
+.cl:first-child .cl-text { border-radius: 6px 6px 0 0; padding-top: 44px; }
+.cl:last-child .cl-text { border-radius: 0 0 6px 6px; padding-bottom: 44px; }
+.cl-text .no { font: 600 13px/1 var(--serif); margin-right: 8px; }
+.cl-text .hd { font-weight: 600; }
+.doc-title { font: 600 22px/1.2 var(--serif); text-align: center; }
+.doc-parties { text-align: center; font: 400 14px/1.5 var(--serif); color: oklch(0.42 0.02 260); margin-top: 6px; }
+.mark { border-radius: 3px; padding: 1px 2px; margin: 0 -2px; background: color-mix(in oklab, var(--del) 14%, transparent); box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--del) 70%, transparent); transition: background-color 0.2s, box-shadow 0.2s; }
+.mark.uns { background: color-mix(in oklab, var(--unsure) 13%, transparent); box-shadow: inset 0 -2px 0 color-mix(in oklab, var(--unsure) 60%, transparent); }
+.mark.lit { background: color-mix(in oklab, var(--del) 30%, transparent); }
+.mark.uns.lit { background: color-mix(in oklab, var(--unsure) 28%, transparent); }
+del { color: var(--del); text-decoration-thickness: 2px; }
+ins { color: var(--ins); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.redline del, .redline ins { animation: inkIn 0.5s var(--ease-out) both; }
+.redline ins { animation-delay: 0.15s; }
+@keyframes inkIn { from { opacity: 0; filter: blur(2px); } }
+.cl-note { padding: 10px 0 10px 18px; align-self: start; }
+.note { position: relative; background: var(--card); color: var(--card-foreground); border-radius: 12px; padding: 12px 14px; font-size: 14px; box-shadow: 0 1px 0 oklch(0.5 0.1 90 / 0.25), 0 10px 24px -16px oklch(0.3 0.08 90 / 0.6); transition: transform 0.25s var(--ease-out), opacity 0.25s; animation: noteIn 0.4s var(--ease-out); }
+.note::before { content: ""; position: absolute; left: -18px; top: 20px; width: 18px; height: 1.5px; background: var(--del); }
+.note.uns::before { background: var(--unsure); }
+.note.done { opacity: 0.72; }
+.note.done::before { background: var(--ins); }
+.note:hover, .note:focus-within { transform: translateX(-3px); }
+@keyframes noteIn { from { opacity: 0; transform: translateX(10px); } }
+.n-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+.n-top .k { white-space: nowrap; flex: none; padding: 2px 7px; border-radius: 99px; background: color-mix(in oklab, var(--del) 14%, white); color: var(--del); }
+.note.uns .n-top .k { background: color-mix(in oklab, var(--unsure) 14%, white); color: var(--unsure); }
+.note.done .n-top .k { background: color-mix(in oklab, var(--ins) 14%, white); color: var(--ins); }
+.n-top .src { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: auto; font: 400 10.5px/1 var(--mono); color: oklch(0.45 0.02 260); border: 0; background: none; padding: 2px 0; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+.note p { margin-top: 6px; line-height: 1.45; }
+.n-act { display: flex; gap: 6px; margin-top: 10px; }
+.n-act button { height: 30px; padding: 0 12px; border-radius: 99px; border: 1.5px solid var(--card-foreground); background: none; font-size: 13px; font-weight: 700; }
+.n-act button.yes { background: var(--card-foreground); color: var(--card); }
+.n-act button:hover { background: color-mix(in oklab, var(--card-foreground) 10%, transparent); }
+.n-act button.yes:hover { background: color-mix(in oklab, var(--card-foreground) 85%, white); }
+.desk-hint { margin-top: 14px; font-size: 14px; color: var(--muted-foreground); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.desk-hint b { color: var(--foreground); }
+.linkish { border: 0; background: none; padding: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Sections */
+section { padding: 100px 0; }
+.sh { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: end; margin-bottom: 40px; }
+.sh h2 { font-size: clamp(38px, 5vw, 68px); }
+.sh p { font-size: 17px; max-width: 46ch; color: var(--muted-foreground); }
+
+/* Black band: unsure + test report */
+.black { background: var(--foreground); color: var(--primary-foreground); }
+.black .sh p { color: oklch(0.85 0.08 98); }
+.unsure-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: start; }
+.big-note { background: var(--card); color: var(--card-foreground); border-radius: 18px; padding: 22px; transform: rotate(-1.2deg); }
+.big-note .n-top { font-size: 13px; }
+.big-note blockquote { margin: 14px 0 0; font: 400 19px/1.55 var(--serif); }
+.big-note blockquote .mark { margin: 0; }
+.big-note p { margin-top: 12px; font-size: 15px; color: oklch(0.4 0.02 260); }
+.report { width: 100%; border-collapse: collapse; font-size: 15px; }
+.report caption { text-align: left; font-weight: 700; font-size: 18px; padding-bottom: 12px; }
+.report th, .report td { text-align: left; padding: 13px 0; border-top: 1px solid oklch(1 0 0 / 0.14); vertical-align: top; }
+.report th { font-weight: 500; color: oklch(0.85 0.08 98); width: 42%; padding-right: 16px; }
+.report td b { font: 800 22px/1 "Archivo"; font-stretch: 110%; }
+.report td small { display: block; color: oklch(0.85 0.08 98); font-size: 13px; margin-top: 4px; }
+.method { margin-top: 18px; display: inline-flex; gap: 8px; align-items: center; color: var(--primary-foreground); }
+.popnote { position: fixed; inset: auto; margin: 0; width: min(340px, calc(100vw - 24px)); border: 0; border-radius: 12px; padding: 16px; background: var(--card); color: var(--card-foreground); box-shadow: 0 30px 60px -20px oklch(0 0 0 / 0.5); font-size: 14px; z-index: var(--z-popover); }
+.popnote h4 { margin: 0; font-size: 15px; }
+.popnote p { margin-top: 6px; color: oklch(0.4 0.02 260); }
+
+/* Time study */
+.ts-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+.seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 99px; border: 1.5px solid var(--foreground); }
+.seg button { border: 0; background: none; height: 34px; padding: 0 16px; border-radius: 99px; font-weight: 700; font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--foreground); color: var(--primary-foreground); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.bars { display: grid; gap: 22px; }
+.bar-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 130px; gap: 18px; align-items: center; }
+.bar-row .who b { display: block; font-weight: 750; }
+.bar-row .who small { color: var(--muted-foreground); font-size: 13.5px; }
+.track { height: 46px; display: flex; gap: 3px; }
+.track { position: relative; }
+.track i { position: absolute; top: 0; left: 0; display: block; height: 100%; width: 100%; border-radius: 6px; background: var(--c); transform-origin: left; transform: translateX(var(--x, 0%)) scaleX(var(--s, 0)); transition: transform 0.7s var(--ease-out); }
+.track i:hover { filter: brightness(1.15); }
+.track i::after { content: attr(data-l); display: none; position: absolute; bottom: calc(100% + 6px); left: 0; white-space: nowrap; font-size: 12px; font-weight: 700; background: var(--foreground); color: var(--primary-foreground); padding: 4px 8px; border-radius: 6px; z-index: 2; }
+.bar-row .tot { white-space: nowrap; font: 850 28px/1 "Archivo"; font-stretch: 110%; text-align: right; }
+.ts-note { margin-top: 18px; font-size: 14px; color: var(--muted-foreground); max-width: 80ch; }
+
+/* Blind test */
+.blind { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 28px; align-items: start; }
+.drop { border: 2px dashed var(--foreground); border-radius: 18px; padding: 26px; text-align: center; display: grid; gap: 10px; justify-items: center; transition: background-color 0.2s; }
+.drop.over { background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.drop p { font-size: 15px; max-width: 30ch; }
+.samples { display: grid; gap: 6px; margin-top: 12px; }
+.sample { text-align: left; border: 1.5px solid var(--foreground); background: none; border-radius: 12px; padding: 12px 14px; font-weight: 650; display: flex; justify-content: space-between; gap: 10px; transition: background-color 0.15s, color 0.15s; }
+.sample[aria-pressed="true"] { background: var(--foreground); color: var(--primary-foreground); }
+.result { background: var(--card); border-radius: 18px; padding: 24px; min-height: 340px; }
+.result .score { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.result .score b { font: 850 clamp(40px, 5vw, 64px)/1 "Archivo"; font-stretch: 110%; letter-spacing: -0.03em; }
+.result .score span { font-size: 16px; color: oklch(0.4 0.02 260); }
+.rlist { list-style: none; margin: 18px 0 0; padding: 0; }
+.rlist li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid oklch(0.92 0.01 98); font-size: 14.5px; animation: rowIn 0.35s var(--ease-out) both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes rowIn { from { opacity: 0; transform: translateY(5px); } }
+.st { white-space: nowrap; font-size: 12px; font-weight: 750; padding: 2px 8px; border-radius: 99px; height: fit-content; width: fit-content; }
+.st.c { background: color-mix(in oklab, var(--ins) 13%, white); color: var(--ins); }
+.st.x { background: color-mix(in oklab, var(--unsure) 13%, white); color: var(--unsure); }
+.st.m { background: color-mix(in oklab, var(--del) 13%, white); color: var(--del); }
+.rlist small { display: block; color: oklch(0.45 0.02 260); font-size: 13px; }
+.empty-res { display: grid; place-items: center; text-align: center; min-height: 290px; color: oklch(0.45 0.02 260); }
+
+/* Our terms, as a contract */
+.terms-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; align-items: start; }
+.terms { background: var(--card); color: var(--card-foreground); border-radius: 6px; padding: 48px 52px; font: 400 17px/1.7 var(--serif); box-shadow: 0 30px 60px -40px oklch(0.3 0.08 90 / 0.8); }
+.terms h3 { font: 600 22px/1.2 var(--serif); text-align: center; }
+.terms .sub { text-align: center; font-size: 14px; color: oklch(0.45 0.02 260); margin-top: 4px; }
+.terms ol { margin: 26px 0 0; padding-left: 26px; display: grid; gap: 14px; }
+.terms li::marker { font-weight: 600; }
+.terms li b { font-weight: 600; }
+.sig { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; font: 400 13px/1.4 "Archivo"; color: oklch(0.45 0.02 260); }
+.sig div { border-top: 1.5px solid var(--card-foreground); padding-top: 8px; }
+.sig .ink { font: italic 400 24px/1 var(--serif); color: var(--ins); display: block; margin-bottom: 6px; height: 26px; }
+.wont { display: grid; gap: 10px; }
+.wont h3 { font-size: 22px; font-stretch: 105%; }
+.wont-item { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 14px 0; border-top: 1.5px solid var(--foreground); }
+.wont-item svg { margin-top: 3px; }
+.wont-item p { font-size: 14.5px; color: var(--muted-foreground); }
+.wont-item b { display: block; font-weight: 700; }
+
+/* Fees: fill in the blanks */
+.fees { background: var(--card); color: var(--card-foreground); border-radius: 6px; padding: 48px 52px; font: 400 clamp(19px, 2vw, 24px)/1.9 var(--serif); }
+.fees h3 { font: 600 15px/1 "Archivo"; letter-spacing: 0; margin-bottom: 18px; color: oklch(0.45 0.02 260); }
+.blank { font: inherit; width: 3.2em; border: 0; border-bottom: 2px solid var(--ins); background: color-mix(in oklab, var(--ins) 6%, transparent); color: var(--ins); text-align: center; padding: 0 2px; border-radius: 3px 3px 0 0; }
+.blank:focus { outline: none; background: color-mix(in oklab, var(--ins) 14%, transparent); }
+select.blank { width: auto; padding: 0 4px; cursor: pointer; }
+.fee-out { color: var(--ins); font-weight: 600; }
+.fees .cmp { margin-top: 18px; font-size: 0.8em; color: oklch(0.42 0.02 260); }
+.fees .cmp s { color: var(--del); }
+.fees-foot { margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap; font: 400 15px/1.5 "Archivo"; align-items: center; }
+.fees-foot .btn { border-color: var(--card-foreground); }
+
+/* Team, FAQ, CTA */
+.team { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.team span { font-weight: 700; margin-right: 6px; }
+.faq details { border-top: 1.5px solid var(--foreground); }
+.faq details:last-child { border-bottom: 1.5px solid var(--foreground); }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 0; font-size: 18px; font-weight: 700; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-weight: 400; font-size: 26px; line-height: 0.9; transition: transform 0.25s var(--ease-out); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 18px; max-width: 68ch; color: var(--muted-foreground); }
+.cta { background: var(--foreground); color: var(--primary-foreground); border-radius: 28px; padding: 64px 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; }
+.cta h2 { font-size: clamp(38px, 5vw, 66px); max-width: 15ch; }
+.cta h2 ins { color: var(--primary-foreground); text-decoration-color: var(--primary-foreground); }
+.cta p { margin-top: 14px; max-width: 46ch; color: oklch(0.85 0.08 98); }
+.cta .btn { border-color: var(--primary-foreground); color: var(--primary-foreground); }
+.cta .btn-primary { background: var(--primary-foreground); color: var(--foreground); }
+footer { padding: 40px 0; font-size: 14px; }
+.foot { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; border-top: 1.5px solid var(--foreground); padding-top: 24px; }
+.foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.foot a { text-decoration: none; }
+
+/* Dialog + toast */
+dialog.pack { border: 0; padding: 0; width: min(540px, calc(100% - 24px)); border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 40px 80px -30px oklch(0.2 0.05 90 / 0.6); }
+dialog.pack::backdrop { background: oklch(0.2 0.02 260 / 0.5); }
+dialog.pack[open] { animation: rowIn 0.25s var(--ease-out); }
+.pack-in { padding: 24px; }
+.pack-h { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+.pack-h h3 { font-size: 26px; font-stretch: 110%; letter-spacing: -0.02em; }
+.pack-body { margin-top: 14px; display: grid; gap: 10px; font-size: 15px; }
+.pack-body div { padding: 12px 14px; border-radius: 10px; background: oklch(0.96 0.03 98); }
+.pack-body b { display: block; }
+.pack-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.x { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--card-foreground); background: none; display: grid; place-items: center; flex: none; }
+.toast { position: fixed; z-index: var(--z-toast); bottom: 20px; left: 50%; translate: -50% 0; background: var(--foreground); color: var(--primary-foreground); padding: 12px 18px; border-radius: 99px; font-size: 14.5px; font-weight: 600; opacity: 0; transform: translateY(10px); transition: opacity 0.2s, transform 0.2s var(--ease-out); pointer-events: none; }
+.toast.on { opacity: 1; transform: none; }
+
+@media (max-width: 1100px) {
+  .hero-top, .sh, .unsure-grid, .blind, .terms-grid { grid-template-columns: minmax(0, 1fr); }
+  .desk { grid-template-columns: minmax(0, 1fr); }
+  .playbook { position: static; }
+  .pb-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 10px; }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px 0 26px; }
+  .pad-rule { left: 8px; }
+  .links, .nav-end .btn:not(.btn-primary) { display: none; }
+  .hero { padding-top: 32px; }
+  section { padding: 64px 0; }
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+  .cl-text { padding: 12px 18px; font-size: 15.5px; }
+  .cl:first-child .cl-text { padding-top: 26px; }
+  .cl:last-child .cl-text { padding-bottom: 26px; }
+  .cl-note { background: var(--card); padding: 0 12px 12px; }
+  .cl-note:empty { display: none; }
+  .note { background: oklch(0.97 0.03 98); box-shadow: none; }
+  .note::before { display: none; }
+  .tally { margin-left: 0; }
+  .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .bar-row .track { grid-column: 1 / -1; grid-row: 2; height: 34px; }
+  .terms, .fees { padding: 28px 20px; }
+  .sig { grid-template-columns: 1fr; }
+  .cta { padding: 40px 24px; grid-template-columns: minmax(0, 1fr); }
+  .rlist li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#" aria-label="Margin home"><i aria-hidden="true"></i>Margin</a>
+    <nav class="links" aria-label="Main"><a href="#unsure">Accuracy</a><a href="#time">Time</a><a href="#blind">Blind test</a><a href="#terms">Security</a><a href="#fees">Pricing</a></nav>
+    <div class="nav-end"><a class="btn btn-sm" href="#">Sign in</a><a class="btn btn-primary btn-sm" href="#">Start free</a></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap"><span class="pad-rule" aria-hidden="true"></span>
+  <section class="hero" aria-labelledby="h1" style="padding-bottom:0">
+    <div class="hero-top">
+      <h1 id="h1">Redlines that <s>sound sure</s> <ins>show their work.</ins></h1>
+      <div class="hero-side">
+        <p>Margin reviews contracts against <b>your</b> playbook, marks up every clause that breaks it, and cites the exact rule. When it isn’t sure, it says so and hands the clause to you.</p>
+        <div class="hero-cta"><a class="btn btn-primary" href="#">Review 10 contracts free</a><a class="btn" href="#blind">Run the blind test</a><small>Word and PDF · works with your playbook · no training on your documents</small></div>
+      </div>
+    </div>
+
+    <div class="desk">
+      <aside class="playbook" aria-labelledby="pbH" data-ui="Controls|controls">
+        <div class="pb-h"><h2 id="pbH">Your playbook</h2><small>change a rule</small></div>
+        <p class="pb-sub">The review on the right re-runs the moment you change one.</p>
+        <div class="pb-rules">
+          <div class="rule-row" data-rule="pay"><div class="lab"><span>Payment terms, at least</span><span class="ref">§1</span></div>
+            <div class="pseg" role="group" aria-label="Payment terms"><button type="button" data-v="30">Net 30</button><button type="button" data-v="45">Net 45</button><button type="button" data-v="60">Net 60</button></div></div>
+          <div class="rule-row" data-rule="cap"><div class="lab"><span>Liability cap, at least</span><span class="ref">§2</span></div>
+            <div class="pseg" role="group" aria-label="Liability cap"><button type="button" data-v="3">3 mo</button><button type="button" data-v="12">12 mo</button><button type="button" data-v="24">24 mo</button></div></div>
+          <div class="rule-row" data-rule="law"><div class="lab"><span>Governing law</span><span class="ref">§3</span></div>
+            <div class="pseg" role="group" aria-label="Governing law"><button type="button" data-v="Delaware">DE</button><button type="button" data-v="New York">NY</button><button type="button" data-v="California">CA</button></div></div>
+          <div class="rule-row" data-rule="renew"><label class="sw"><span>Accept auto-renewal <span class="ref">§4</span></span><input type="checkbox" id="rRenew"></label></div>
+          <div class="rule-row" data-rule="train"><label class="sw"><span>Let vendors use our data <span class="ref">§5</span></span><input type="checkbox" id="rTrain"></label></div>
+        </div>
+        <p class="pb-foot">Real playbooks are uploaded once as a Word file. These five are a sample.</p>
+      </aside>
+
+      <div>
+        <div class="doc-bar">
+          <span class="ttl">Halcyon_Brightwater_MSA_v3.docx<small>24 pages · reviewed in 41 seconds</small></span>
+          <span class="tally" aria-live="polite"><span class="t-del"><b id="nOpen">0</b> break a rule</span><span class="t-uns"><b id="nUns">0</b> need you</span><span class="t-ins"><b id="nDone">0</b> accepted</span></span>
+        </div>
+        <div class="sheet" id="sheet" data-ui="Text effects|text-effects" aria-label="Contract with margin notes"></div>
+        <div class="desk-hint"><span>Hover a note to see the clause and the rule it’s citing. Try <b>Net 30</b> or <b>CA</b> in the playbook.</span><button class="linkish" type="button" id="exportBtn">Export redline (.docx)</button></div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <section class="black" id="unsure" aria-labelledby="uH">
+    <div class="wrap">
+      <div class="sh"><h2 id="uH">It tells you when it isn’t sure.</h2><p>A confident wrong answer is the worst thing a reviewer can give you. So Margin has a third answer besides “fine” and “breaks a rule”.</p></div>
+      <div class="unsure-grid">
+        <div class="big-note">
+          <div class="n-top"><span class="k" style="background:color-mix(in oklab,var(--unsure) 14%,white);color:var(--unsure)">Needs you</span><span style="margin-left:auto;font:400 11px var(--mono)">§9.4 Indemnity</span></div>
+          <blockquote>Provider shall use <span class="mark uns">reasonable efforts</span> to defend Customer against third-party claims…</blockquote>
+          <p>“Reasonable efforts” isn’t defined in this contract or your playbook, and courts read it differently by state. Margin won’t guess, so this one is yours.</p>
+        </div>
+        <table class="report" data-ui="Data table|data-table">
+          <caption>Test report · November 2026</caption>
+          <tbody>
+            <tr><th scope="row">Test set</th><td><b>1,200</b><small>commercial contracts, reviewed independently by 14 lawyers</small></td></tr>
+            <tr><th scope="row">Flags the lawyers agreed with</th><td><b>96.4%</b><small>of 9,870 flags. The rest were mostly style preferences.</small></td></tr>
+            <tr><th scope="row">Issues it missed</th><td><b>2.9%</b><small>of the issues the lawyers found. Most were business terms, not legal ones.</small></td></tr>
+            <tr><th scope="row">Clauses marked “needs you”</th><td><b>4.1%</b><small>It asks instead of guessing. You can tune this per playbook.</small></td></tr>
+            <tr><th scope="row">Flags without a citation</th><td><b>0</b><small>Every flag links to a rule and a line. No exceptions.</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn method" type="button" popovertarget="methodPop" style="border-color:var(--primary-foreground)" data-ui="Tooltip|tooltip">How the test was run</button>
+      <div class="popnote" id="methodPop" popover><h4>Method</h4><p>Contracts from 31 companies, used with permission and anonymised. Each was reviewed by two lawyers who never saw Margin’s output; a third settled disagreements. Run by an outside firm, Ledgerline Research. Repeated every quarter.</p></div>
+    </div>
+  </section>
+
+  <div class="wrap"><span class="pad-rule" aria-hidden="true"></span>
+  <section id="time" aria-labelledby="tH">
+    <div class="sh"><h2 id="tH">Where the hours go</h2><p>A first-pass review, timed. Margin doesn’t take the lawyer out. It takes out the reading, comparing and retyping.</p></div>
+    <div class="ts-top">
+      <div class="seg" role="group" aria-label="Document type" id="docSeg"><button type="button" aria-pressed="false" data-d="nda">NDA</button><button type="button" aria-pressed="true" data-d="msa">MSA</button><button type="button" aria-pressed="false" data-d="dpa">DPA</button></div>
+      <div class="legend" aria-hidden="true"><span><i style="--c:var(--foreground)"></i>Reading</span><span><i style="--c:var(--del)"></i>Checking the playbook</span><span><i style="--c:var(--ins)"></i>Drafting redlines</span><span><i style="--c:oklch(0.62 0.1 90)"></i>Summary for the business</span></div>
+    </div>
+    <div class="bars" id="bars" data-ui="Charts|charts"></div>
+    <p class="ts-note" id="tsNote"></p>
+  </section>
+
+  <section id="blind" style="padding-top:0" aria-labelledby="bH">
+    <div class="sh"><h2 id="bH">Don’t trust us. Run the blind test.</h2><p>Give Margin a contract you’ve already negotiated. It reviews the original, then we compare its flags with your final redline.</p></div>
+    <div class="blind">
+      <div>
+        <div class="drop" id="drop" data-ui="File upload|file-upload">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14 3v4h4M12 11v6M9 14l3-3 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <b>Drop the original and your final version</b>
+          <p>Files stay in a sealed workspace and are deleted after 24 hours. Nothing is used for training.</p>
+        </div>
+        <div class="samples" role="group" aria-label="Or try a sample" id="samples">
+          <button class="sample" type="button" aria-pressed="false" data-s="msa">Try a sample: Logistics MSA, 2025 <span aria-hidden="true">→</span></button>
+          <button class="sample" type="button" aria-pressed="false" data-s="dpa">Try a sample: SaaS DPA, 2026 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="result" id="result" aria-live="polite"><div class="empty-res" data-ui="Empty state|empty-state"><div><b style="color:var(--card-foreground)">No contract yet</b><br>Drop your files, or try a sample to see how the comparison reads.</div></div></div>
+    </div>
+  </section>
+
+  <section id="terms" style="padding-top:0" aria-labelledby="trH">
+    <div class="sh"><h2 id="trH">Our terms, in the format you read all day</h2><p>Short enough to read before your coffee cools. The full agreement and DPA are in the trust centre.</p></div>
+    <div class="terms-grid">
+      <article class="terms" data-ui="Card effects|card-effects">
+        <h3>Data Handling Addendum</h3>
+        <p class="sub">between Margin, Inc. and You</p>
+        <ol>
+          <li><b>No training.</b> Margin will not use your documents, playbooks or edits to train any model, ours or anyone else’s.</li>
+          <li><b>Walls between matters.</b> Each matter has its own workspace. Nothing from one matter can appear in another.</li>
+          <li><b>Where it lives.</b> Your data stays in the US, EU or UK, as you choose, and never leaves that region.</li>
+          <li><b>Privilege.</b> Margin acts as your agent. We don’t read your documents except to fix a problem you report, and we log each time we do.</li>
+          <li><b>Proof.</b> SOC 2 Type II and ISO 27001, audited October 2026. Pen tested twice a year by an outside firm.</li>
+        </ol>
+        <div class="sig"><div><span class="ink">J. Okonkwo</span>For Margin, Inc. · General Counsel</div><div><span class="ink" id="yourSig"></span><button class="linkish" type="button" id="signBtn" style="font-size:13px">Sign here, if it reads right to you</button></div></div>
+      </article>
+      <div class="wont">
+        <h3>What Margin won’t do</h3>
+        <div class="wont-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="var(--del)" stroke-width="2.4" stroke-linecap="round"/></svg><span><b>Give legal advice</b><p>It applies your rules and explains them. Judgement stays with your lawyers.</p></span></div>
+        <div class="wont-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="var(--del)" stroke-width="2.4" stroke-linecap="round"/></svg><span><b>Send anything to the other side</b><p>Redlines go to you. A person decides what goes out.</p></span></div>
+        <div class="wont-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="var(--del)" stroke-width="2.4" stroke-linecap="round"/></svg><span><b>Review litigation documents</b><p>It’s built for commercial contracts. Discovery is a different job.</p></span></div>
+        <div class="wont-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="var(--del)" stroke-width="2.4" stroke-linecap="round"/></svg><span><b>Read handwriting, yet</b><p>Scanned PDFs work. Handwritten notes in the margin don’t, until mid-2027.</p></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fees" style="padding-top:0" aria-labelledby="fH">
+    <div class="sh"><h2 id="fH">Schedule A: Fees</h2><p>Priced per document, not per seat, so the whole legal team and the business can read the review. Fill in the blanks.</p></div>
+    <div class="fees" data-ui="Pricing calculator|pricing-seat-calculator">
+      <h3>Fill in the blue blanks</h3>
+      <p>Customer will review <input class="blank" id="fDocs" type="number" min="0" max="2000" value="40" aria-label="Documents per month"> documents a month on the
+        <select class="blank" id="fPlan" aria-label="Plan"><option value="12">Team plan</option><option value="8">Enterprise plan</option></select>.
+        The first <span id="fFree">10</span> are free and the rest cost <span id="fRate">$12</span> each, so the monthly fee is <span class="fee-out" id="fTotal" data-ui="Number ticker|number-ticker">$360</span>.</p>
+      <p class="cmp">For comparison, a first pass by outside counsel at <input class="blank" id="fRateH" type="number" min="100" max="2000" value="450" aria-label="Outside counsel hourly rate" style="width:3.6em">/hour, 1.5 hours a document, would be <s id="fCounsel">$27,000</s>.</p>
+      <div class="fees-foot"><a class="btn btn-primary" href="#">Start with 10 free</a><a class="btn" href="#">Enterprise: SSO, your region, volume</a></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0" aria-labelledby="qH">
+    <div class="team" id="team" data-ui="Dialog|dialog"><span>Send the short version to:</span><button class="btn btn-sm" type="button" data-role="gc">Your GC</button><button class="btn btn-sm" type="button" data-role="it">IT security</button><button class="btn btn-sm" type="button" data-role="fin">Finance</button></div>
+    <h2 id="qH" style="font-size:clamp(34px,4vw,52px);margin:56px 0 20px">Questions lawyers ask</h2>
+    <div class="faq" data-ui="FAQ|faq">
+      <details><summary>Does it work with our own playbook?</summary><p>Yes. Upload it as a Word file or a spreadsheet of positions. Margin turns it into rules you can read and edit, and every flag cites one of them.</p></details>
+      <details><summary>What if the other side uses unusual wording?</summary><p>Margin matches meaning, not keywords. If wording is genuinely ambiguous, it marks the clause “needs you” instead of guessing.</p></details>
+      <details><summary>Does it work inside Word?</summary><p>Yes. The Word add-in puts the same margin notes beside your document, as tracked changes you can accept or reject.</p></details>
+      <details><summary>Who can see our documents?</summary><p>Only people you invite to a matter. Margin staff can’t open them unless you ask us to fix a problem, and each access is logged and shown to you.</p></details>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="cta">
+      <div><h2>Your next contract, <ins>marked up</ins> before lunch.</h2><p>Upload one you’re working on today. If the review doesn’t save you an hour, you won’t have paid anything.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap" data-ui="Call to action|cta"><a class="btn btn-primary" href="#">Review 10 contracts free</a><a class="btn" href="#">Book a walkthrough</a></div>
+    </div>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Margin, Inc. · <button class="linkish" type="button" id="copyMd">Copy this page as Markdown for your AI</button></span>
+    <nav aria-label="Footer"><a href="#">Trust centre</a><a href="#">Word add-in</a><a href="#">Status</a><a href="#">Privacy</a></nav>
+  </div>
+</footer>
+
+<dialog class="pack" id="pack" aria-labelledby="packH">
+  <div class="pack-in">
+    <div class="pack-h"><h3 id="packH"></h3><button class="x" type="button" id="packX" aria-label="Close"><svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="pack-body" id="packBody"></div>
+    <div class="pack-actions"><button class="btn btn-primary btn-sm" type="button" id="packLink">Copy link to send</button><button class="btn btn-sm" type="button" id="packMd">Copy as Markdown</button></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" data-ui="Toast|toast"></div>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const tick = (el, v) => window.ticker ? window.ticker(el, String(v)) : (el.textContent = v);
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); };
+  const copy = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(msg), () => toast(msg));
+
+  // ---------- Contract + playbook ----------
+  const WORDS = { 3: 'three (3)', 12: 'twelve (12)', 24: 'twenty-four (24)', 30: 'thirty (30)', 45: 'forty-five (45)', 60: 'sixty (60)' };
+  const pb = { pay: 45, cap: 12, law: 'Delaware', renew: false, train: false };
+  const CLAUSES = [
+    { head: true },
+    { no: '4.2', hd: 'Payment.', pre: 'Customer shall pay each undisputed invoice within ', hit: 'thirty (30) days', post: ' of receipt. Late amounts accrue interest at one percent (1%) per month.', rule: 'pay',
+      check: () => pb.pay > 30 && { why: `Your playbook asks for net ${pb.pay} or longer. This says net 30.`, ins: `${WORDS[pb.pay]} days`, src: '§1 · Payment' } },
+    { no: '6.2', hd: 'Use of data.', pre: 'Provider ', hit: 'may use Customer Data to improve its services', post: ', including to train machine learning models, provided such data is aggregated.', rule: 'train',
+      check: () => !pb.train && { why: 'Your playbook doesn’t allow vendors to use your data beyond the service, aggregated or not.', ins: 'shall not use Customer Data for any purpose other than providing the Services', src: '§5 · Data use' } },
+    { no: '7.1', hd: 'Confidentiality.', pre: 'Each party shall protect the other’s Confidential Information with at least the care it uses for its own, and no less than reasonable care.', ok: true },
+    { no: '8.1', hd: 'Limitation of liability.', pre: 'Except for breach of Section 7, Provider’s total liability shall not exceed the fees paid in the ', hit: 'three (3) months', post: ' preceding the claim.', rule: 'cap',
+      check: () => pb.cap > 3 && { why: `Your floor is ${pb.cap} months of fees. Three months is below it.`, ins: `${WORDS[pb.cap]} months`, src: '§2 · Liability' } },
+    { no: '9.4', hd: 'Indemnity.', pre: 'Provider shall use ', hit: 'reasonable efforts', post: ' to defend Customer against third-party claims arising from the Services.', unsure: true,
+      check: () => ({ unsure: true, why: '“Reasonable efforts” isn’t defined here or in your playbook, and courts read it differently by state. Margin won’t guess.', src: 'No matching rule' }) },
+    { no: '11.3', hd: 'Governing law.', pre: 'This Agreement is governed by the laws of the ', hit: 'State of California', post: ', without regard to its conflict-of-laws rules.', rule: 'law',
+      check: () => pb.law !== 'California' && { why: `Your playbook requires ${pb.law} law.`, ins: `State of ${pb.law}`, src: '§3 · Governing law' } },
+    { no: '12.1', hd: 'Term.', pre: 'After the Initial Term, this Agreement ', hit: 'shall automatically renew for successive one-year terms', post: ' unless either party gives notice ninety (90) days before renewal.', rule: 'renew',
+      check: () => !pb.renew && { why: 'Your playbook doesn’t accept auto-renewal. A 90-day notice window is easy to miss.', ins: 'shall renew only if both parties agree in writing', src: '§4 · Renewal' } }
+  ];
+  const state = {}; // clause no -> 'accepted' | 'dismissed' | 'reviewed'
+  const lastKey = {};
+  const sheet = $('#sheet');
+  function render(fresh) {
+    let open = 0, uns = 0, done = 0, h = '';
+    CLAUSES.forEach((c, i) => {
+      if (c.head) { h += `<div class="cl"><div class="cl-text"><p class="doc-title">Master Services Agreement</p><p class="doc-parties">Halcyon Freight, Inc. (“Customer”) and Brightwater Data, LLC (“Provider”)</p></div><div class="cl-note"></div></div>`; return; }
+      const r = c.check ? c.check() : null;
+      const key = r ? (r.ins || 'u') : 'ok';
+      if (lastKey[c.no] !== undefined && lastKey[c.no] !== key) delete state[c.no];
+      lastKey[c.no] = key;
+      const st = state[c.no];
+      let body = c.pre;
+      if (c.hit) {
+        if (r && !r.unsure && st === 'accepted') body += `<span class="redline"><del>${c.hit}</del> <ins>${r.ins}</ins></span>`;
+        else if (r && st !== 'dismissed' && st !== 'reviewed') body += `<span class="mark${r.unsure ? ' uns' : ''}" data-m="${c.no}">${c.hit}</span>`;
+        else body += c.hit;
+        body += c.post;
+      }
+      let note = '';
+      if (r && st !== 'dismissed' && st !== 'reviewed') {
+        if (r.unsure) uns++; else if (st === 'accepted') done++; else open++;
+        const kind = st === 'accepted' ? 'Accepted' : r.unsure ? 'Needs you' : 'Breaks a rule';
+        const acts = st === 'accepted' ? `<button type="button" data-undo="${c.no}">Undo</button>`
+          : r.unsure ? `<button class="yes" type="button" data-rev="${c.no}">Mark reviewed</button><button type="button" data-add="${c.no}">Add a rule</button>`
+          : `<button class="yes" type="button" data-acc="${c.no}">Accept redline</button><button type="button" data-dis="${c.no}">Keep as is</button>`;
+        note = `<div class="note${r.unsure ? ' uns' : ''}${st === 'accepted' ? ' done' : ''}" data-n="${c.no}" data-r="${c.rule || ''}" tabindex="0">
+          <div class="n-top"><span class="k">${kind}</span><button class="src" type="button" data-src="${c.no}">${r.src}</button></div>
+          <p>${r.why}</p><div class="n-act">${acts}</div></div>`;
+      }
+      h += `<div class="cl"><div class="cl-text"><span class="no">${c.no}</span><span class="hd">${c.hd}</span> ${body}</div><div class="cl-note">${note}</div></div>`;
+    });
+    sheet.innerHTML = h;
+    $('#nOpen').textContent = open; $('#nUns').textContent = uns; $('#nDone').textContent = done;
+  }
+  function light(no, on) {
+    const n = sheet.querySelector(`[data-n="${no}"]`); if (!n) return;
+    const m = sheet.querySelector(`[data-m="${no}"]`); m && m.classList.toggle('lit', on);
+    const r = n.dataset.r && document.querySelector(`.rule-row[data-rule="${n.dataset.r}"]`); r && r.classList.toggle('lit', on);
+  }
+  sheet.addEventListener('pointerover', e => { const n = e.target.closest('.note'); if (n) light(n.dataset.n, true); });
+  sheet.addEventListener('pointerout', e => { const n = e.target.closest('.note'); if (n && !n.contains(e.relatedTarget)) light(n.dataset.n, false); });
+  sheet.addEventListener('focusin', e => { const n = e.target.closest('.note'); if (n) light(n.dataset.n, true); });
+  sheet.addEventListener('focusout', e => { const n = e.target.closest('.note'); if (n && !n.contains(e.relatedTarget)) light(n.dataset.n, false); });
+  sheet.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.acc) state[d.acc] = 'accepted';
+    else if (d.dis) { state[d.dis] = 'dismissed'; toast('Kept as written. Logged with your name.'); }
+    else if (d.undo) delete state[d.undo];
+    else if (d.rev) { state[d.rev] = 'reviewed'; toast('Marked reviewed by you.'); }
+    else if (d.add) { toast('Drafting a playbook rule for “reasonable efforts”. Your GC approves it first.'); return; }
+    else if (d.src) { light(d.src, true); setTimeout(() => light(d.src, false), 1400); return; }
+    else return;
+    render(false);
+    const nn = sheet.querySelector(`[data-n="${d.acc || d.undo}"] button`); nn && nn.focus();
+  });
+  // Playbook controls
+  document.querySelectorAll('.rule-row .pseg').forEach(g => {
+    const key = g.closest('.rule-row').dataset.rule;
+    const sync = () => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(pb[key]) === b.dataset.v));
+    g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pb[key] = key === 'law' ? b.dataset.v : +b.dataset.v; sync(); render(false); });
+    sync();
+  });
+  $('#rRenew').addEventListener('change', e => { pb.renew = e.target.checked; render(false); });
+  $('#rTrain').addEventListener('change', e => { pb.train = e.target.checked; render(false); });
+  $('#exportBtn').addEventListener('click', () => toast('Redline exported as tracked changes, with notes as Word comments.'));
+  render(true);
+
+  // ---------- Time study ----------
+  const TS = {
+    nda: { alone: [12, 10, 8, 5], withM: [2, 1, 3, 1], note: 'Mutual NDA, 4 pages. Lawyer time with Margin is checking its notes and accepting redlines.' },
+    msa: { alone: [70, 45, 50, 25], withM: [8, 4, 10, 4], note: 'Master services agreement, 24 pages. Timed across 40 reviews by in-house lawyers at 6 companies, October 2026.' },
+    dpa: { alone: [40, 35, 30, 15], withM: [6, 3, 8, 3], note: 'Data processing agreement, 11 pages, against a GDPR playbook.' }
+  };
+  const COLS = ['var(--foreground)', 'var(--del)', 'var(--ins)', 'oklch(0.62 0.1 90)'], LABS = ['Reading', 'Checking the playbook', 'Drafting redlines', 'Summary'];
+  const fmt = m => m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m} min`;
+  const bars = $('#bars');
+  bars.innerHTML = ['Lawyer alone', 'Lawyer with Margin'].map((w, k) => `<div class="bar-row"><span class="who"><b>${w}</b><small>${k ? 'checks, decides, sends' : 'reads every page'}</small></span><div class="track" data-k="${k}">${COLS.map((c, i) => `<i style="--c:${c}"></i>`).join('')}</div><span class="tot" data-t="${k}">0 min</span></div>`).join('');
+  function study(d) {
+    const s = TS[d], max = 190;
+    [s.alone, s.withM].forEach((arr, k) => {
+      const tr = bars.querySelector(`[data-k="${k}"]`);
+      let acc = 0; tr.querySelectorAll('i').forEach((el, i) => { el.style.setProperty('--x', `${acc / max * 100}%`); el.style.setProperty('--s', Math.max(0, arr[i] / max - 0.004)); acc += arr[i]; el.title = `${LABS[i]}: ${arr[i]} min`; });
+      bars.querySelector(`[data-t="${k}"]`).textContent = fmt(arr.reduce((a, b) => a + b, 0));
+    });
+    $('#tsNote').textContent = s.note;
+    $('#docSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d));
+  }
+  $('#docSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) study(b.dataset.d); });
+  requestAnimationFrame(() => study('msa'));
+  
+
+  // ---------- Blind test ----------
+  const BLIND = {
+    msa: { mine: 12, caught: 11, extra: 2, rows: [['c', 'Liability cap raised to 12 months', 'You changed it; Margin flagged it under §2'], ['c', 'Net 30 → net 45', 'Flagged under §1'], ['c', 'Auto-renewal removed', 'Flagged under §4'], ['c', '8 more of your changes', 'All flagged, each with a rule'], ['m', 'New notice address', 'Missed. Not a playbook issue, so it had no rule to apply'], ['x', 'Uncapped data-breach indemnity', 'Margin caught this; your final version didn’t change it'], ['x', 'Assignment without consent', 'Also caught by Margin, also unchanged in your final']] },
+    dpa: { mine: 9, caught: 9, extra: 1, rows: [['c', 'Sub-processor notice: 30 days', 'Flagged under §5'], ['c', 'EU data stays in the EU', 'Flagged under §5'], ['c', '7 more of your changes', 'All flagged'], ['x', 'Breach notice “without undue delay”', 'Margin suggested 48 hours; your final kept the vague wording']] }
+  };
+  const result = $('#result');
+  function blind(k) {
+    $('#samples').querySelectorAll('.sample').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === k));
+    const b = BLIND[k], L = { c: 'Caught', m: 'Missed', x: 'Extra find' };
+    result.innerHTML = `<div class="score"><b>${b.caught} of ${b.mine}</b><span>of your changes caught, plus <b style="font:inherit;font-weight:700;color:var(--unsure)">${b.extra}</b> issue${b.extra > 1 ? 's' : ''} you didn’t change</span></div>
+      <ul class="rlist">${b.rows.map((r, i) => `<li style="--i:${i}"><span class="st ${r[0]}">${L[r[0]]}</span><span>${r[1]}<small>${r[2]}</small></span></li>`).join('')}</ul>`;
+  }
+  $('#samples').addEventListener('click', e => { const b = e.target.closest('.sample'); if (b) blind(b.dataset.s); });
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', () => { toast('In the real product, your files go to a sealed workspace. Showing a sample here.'); blind('msa'); });
+
+  // ---------- Sign the terms ----------
+  $('#signBtn').addEventListener('click', () => {
+    const sig = $('#yourSig'), name = 'Your name';
+    $('#signBtn').textContent = 'Signed. The full DPA is in the trust centre.';
+    $('#signBtn').disabled = true;
+    if (reduce) { sig.textContent = name; return; }
+    let i = 0; const id = setInterval(() => { sig.textContent = name.slice(0, ++i); if (i >= name.length) clearInterval(id); }, 70);
+  });
+
+  // ---------- Fees ----------
+  const fDocs = $('#fDocs'), fPlan = $('#fPlan'), fRateH = $('#fRateH');
+  const money = v => '$' + Math.round(v).toLocaleString('en-US');
+  function fees() {
+    const n = Math.max(0, Math.min(2000, +fDocs.value || 0)), rate = +fPlan.value, free = rate === 12 ? 10 : 0;
+    $('#fFree').textContent = free ? '10' : '0'; $('#fRate').textContent = '$' + rate;
+    tick($('#fTotal'), money(Math.max(0, n - free) * rate));
+    $('#fCounsel').textContent = money(n * 1.5 * (+fRateH.value || 0));
+  }
+  [fDocs, fPlan, fRateH].forEach(x => x.addEventListener('input', fees)); fees();
+
+  // ---------- Team pack ----------
+  const PACK = {
+    gc: ['For your General Counsel', [['What it does', 'Reviews commercial contracts against our playbook and cites the rule for every flag.'], ['Accuracy', '96.4% of flags agreed by independent lawyers; marks unclear clauses “needs you” instead of guessing.'], ['Control', 'Nothing goes to the other side. Every accept, reject and edit is logged with a name.']]],
+    it: ['For IT security', [['Data', 'Never used for training. Separate workspace per matter. US, EU or UK hosting.'], ['Access', 'SSO and SCIM on Enterprise. Staff access only on request, logged and visible to us.'], ['Assurance', 'SOC 2 Type II and ISO 27001 (Oct 2026). Outside pen test twice a year.']]],
+    fin: ['For finance', [['Cost model', '$12 per document on Team, first 10 a month free. Enterprise $8. No seats.'], ['Example', '40 documents a month is $360, against about $27,000 of outside-counsel first passes.'], ['Risk', 'Cancel any month. No annual commitment on Team.']]]
+  };
+  const pack = $('#pack'); let role = 'gc';
+  $('#team').addEventListener('click', e => {
+    const b = e.target.closest('[data-role]'); if (!b) return; role = b.dataset.role;
+    $('#packH').textContent = PACK[role][0];
+    $('#packBody').innerHTML = PACK[role][1].map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+    pack.showModal();
+  });
+  $('#packX').addEventListener('click', () => pack.close());
+  pack.addEventListener('click', e => { if (e.target === pack) pack.close(); });
+  $('#packLink').addEventListener('click', () => copy(location.href.split('#')[0] + '#for-' + role, 'Link copied. It opens their short version.'));
+  $('#packMd').addEventListener('click', () => copy(`# Margin: ${PACK[role][0].toLowerCase()}\n\n` + PACK[role][1].map(([k, v]) => `- **${k}:** ${v}`).join('\n'), 'Copied as Markdown'));
+  $('#copyMd').addEventListener('click', () => copy(['# Margin', 'AI contract review against your own playbook. Every flag cites a rule and a line; unclear clauses are marked “needs you”.', '', '## Accuracy (Nov 2026, 1,200 contracts, independent lawyers)', '- 96.4% of flags agreed', '- 2.9% of issues missed', '- 0 flags without a citation', '', '## Pricing', '- $12 per document (Team), first 10 a month free', '- Enterprise $8, no seats', '', '## Data', '- No training on your documents', '- Separate workspace per matter; US, EU or UK', '- SOC 2 Type II, ISO 27001'].join('\n'), 'Page copied as Markdown. Paste it into your AI.'));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "text-animate",
+  "title": "Text Animate",
+  "description": "Animate text per character, word or line with nine presets or your own variants: in view or on mount, exit, stagger, speed and a completion callback.",
+  "category": "text",
+  "tags": [
+    "text",
+    "typography",
+    "animation"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

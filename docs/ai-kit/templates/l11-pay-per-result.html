@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settle · AI support that bills $0.40 per resolved ticket (L11 prototype)</title>
+<meta name="description" content="Settle answers your customers and only bills for tickets it actually resolves: $0.40 each. Nothing for hand-offs, reopens or spam. No seats, no platform fee, a hard monthly cap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Xanh+Mono:ital@0;1&family=Azeret+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Settle","applicationCategory":"BusinessApplication","offers":{"@type":"UnitPriceSpecification","price":"0.40","priceCurrency":"USD","unitText":"resolved support ticket"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Who decides a ticket is resolved?","acceptedAnswer":{"@type":"Answer","text":"The customer does. A ticket is billed when the customer confirms the answer worked, or when they don't reply within 72 hours of the answer. If they reopen within 72 hours, the charge is refunded automatically."}},{"@type":"Question","name":"Is there a minimum?","acceptedAnswer":{"@type":"Answer","text":"No. The first 100 resolutions are free and there is no monthly minimum."}}]}]}
+</script>
+<style>
+/* L11 prototype. Organising object: a running bill.
+   Navigation is a sticky running total, top right (a torn receipt stub listing the bill's lines).
+   Hero is the meter at zero, starting to tick as tickets resolve.
+   The page is one centred thermal receipt that prints as you scroll; every section ends in a line item.
+   Footer is the final total: "pay only for this". Thermal-paper white on a violet counter, one violet ink.
+   Xanh Mono (display) + Azeret Mono (everything else). */
+:root {
+  --radius: 2px;
+  --background: oklch(0.26 0.07 295);       /* the counter */
+  --foreground: oklch(0.95 0.012 295);
+  --card: oklch(0.985 0 0);                 /* thermal paper */
+  --card-foreground: oklch(0.2 0.015 295);
+  --muted: oklch(0.94 0.004 295);
+  --muted-foreground: oklch(0.44 0.015 295);
+  --border: oklch(0.8 0.01 295);
+  --primary: oklch(0.5 0.24 295);           /* the one violet */
+  --primary-foreground: oklch(0.99 0 0);
+  --display: "Xanh Mono", ui-monospace, monospace;
+  --mono: "Azeret Mono", ui-monospace, SFMono-Regular, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --paper-w: 680px;
+  --z-paper: 1; --z-staple: 2; --z-stub: 10; --z-toast: 20;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font: 400 15px/1.65 var(--mono); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: -0.01em; line-height: 1.02; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Counter furniture ---------- */
+.logo { position: fixed; z-index: var(--z-stub); top: 18px; left: 22px; display: flex; align-items: baseline; gap: 10px; font: italic 400 32px/1 var(--display); text-decoration: none; color: var(--foreground); }
+.logo small { font: 400 12px/1.3 var(--mono); color: oklch(0.82 0.03 295); max-width: 15ch; }
+.stub { position: fixed; z-index: var(--z-stub); top: 14px; right: 18px; width: 236px; padding: 12px 14px 20px; background: var(--card); color: var(--card-foreground); filter: drop-shadow(0 14px 22px oklch(0.12 0.06 295 / 0.55)); }
+.stub::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: conic-gradient(from 135deg at top, var(--card) 90deg, transparent 0) 50% / 14px 100%; }
+.stub-h { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted-foreground); }
+.stub-t { display: block; margin: 2px 0 6px; font: 400 34px/1.1 var(--display); color: var(--primary); }
+.stub-b { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+.stub-b button { padding: 4px 8px; border: 1px solid var(--card-foreground); background: none; font-size: 12px; }
+.stub-b button:hover { background: var(--card-foreground); color: var(--card); }
+.lines { position: fixed; inset: auto; margin: 0; width: 280px; padding: 14px 16px 18px; border: 0; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 50px -20px oklch(0.1 0.06 295 / 0.7); }
+.lines h2 { font-size: 22px; margin-bottom: 8px; }
+.lines ol { list-style: none; margin: 0; padding: 0; }
+.lines a { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px dashed var(--border); text-decoration: none; font-size: 13px; }
+.lines a:hover { color: var(--primary); }
+.lines a .p { color: var(--muted-foreground); }
+.lines a.done .p { color: var(--card-foreground); }
+
+/* ---------- The receipt ---------- */
+.paper { position: relative; z-index: var(--z-paper); width: min(var(--paper-w), calc(100% - 28px)); margin: 96px auto 0; padding: 34px clamp(20px, 4vw, 48px) 40px; background-color: var(--card); color: var(--card-foreground); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.18 0 0 0 0 0.3 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); box-shadow: 0 40px 80px -40px oklch(0.1 0.06 295 / 0.8); }
+.paper::before, .paper::after { content: ""; position: absolute; left: 0; right: 0; height: 12px; }
+.paper::before { top: -11px; background: conic-gradient(from -45deg at bottom, var(--card) 90deg, transparent 0) 50% / 16px 100%; }
+.paper::after { bottom: -11px; background: conic-gradient(from 135deg at top, var(--card) 90deg, transparent 0) 50% / 16px 100%; }
+.cut { border: 0; border-top: 2px dashed var(--card-foreground); margin: 34px 0; opacity: 0.85; }
+.head { text-align: center; }
+.head .brand { font: italic 400 44px/1 var(--display); }
+.head p { font-size: 13px; color: var(--muted-foreground); }
+.head .meta { display: flex; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--card-foreground); font-size: 12.5px; }
+.ln { display: flex; align-items: baseline; gap: 8px; }
+.ln .f { flex: 1; min-width: 12px; height: 1px; background-image: radial-gradient(circle, currentColor 1px, transparent 1.3px); background-size: 7px 3px; background-repeat: repeat-x; align-self: center; opacity: 0.55; }
+.ln b { font-weight: 500; }
+.item { margin-top: 26px; padding: 10px 0; border-top: 2px solid var(--card-foreground); border-bottom: 2px solid var(--card-foreground); font-weight: 700; text-transform: uppercase; font-size: 14px; }
+.item .v { color: var(--primary); }
+.item.pre { clip-path: inset(0 100% 0 0); }
+.item.printing { animation: print 0.9s steps(26) forwards; }
+@keyframes print { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.sec h2 { font-size: clamp(30px, 4.4vw, 42px); font-style: italic; text-align: center; }
+.sec > p.lede { margin: 12px auto 0; max-width: 52ch; text-align: center; color: var(--muted-foreground); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 2px solid var(--primary); background: var(--primary); color: var(--primary-foreground); font-weight: 500; font-size: 15px; text-decoration: none; border-radius: 0 14px 0 14px; transition: transform 0.2s var(--ease), background-color 0.2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn.line { background: transparent; color: var(--card-foreground); border-color: var(--card-foreground); }
+.btn small { font-size: 12px; opacity: 0.85; font-weight: 400; }
+
+/* Hero: the meter */
+.hero { text-align: center; padding-top: 6px; }
+.hero h1 { margin-top: 18px; font-size: clamp(46px, 8vw, 80px); }
+.hero h1 em { font-style: italic; color: var(--primary); }
+.hero .sub { margin: 16px auto 0; max-width: 46ch; font-size: 15.5px; }
+.meter { margin: 22px auto 0; padding: 18px 0 8px; border-top: 1px solid var(--card-foreground); border-bottom: 1px solid var(--card-foreground); }
+.meter-k { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted-foreground); }
+.meter-v { display: block; font: 400 clamp(54px, 11vw, 96px)/1.05 var(--display); color: var(--primary); margin: 4px 0 2px; }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; text-align: left; font-size: 13px; }
+.vs div { padding: 10px 12px; background: var(--muted); }
+.vs > div > b { display: block; font: 400 26px/1.15 var(--display); }
+.vs .h b { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--muted-foreground); }
+.feed { list-style: none; margin: 14px 0 0; padding: 0; text-align: left; font-size: 13px; min-height: 11em; }
+.feed li { display: grid; grid-template-columns: 5.2em 1fr auto; gap: 10px; padding: 4px 0; border-top: 1px dashed var(--border); animation: feedIn 0.5s var(--ease); }
+.feed li:first-child { border-top: 0; }
+.feed .s { color: var(--muted-foreground); }
+.feed .c { font-weight: 500; }
+.feed .c.b { color: var(--primary); }
+@keyframes feedIn { from { opacity: 0; transform: translateY(-6px); } }
+.doors { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 26px; }
+.doors .btn { flex: 1 1 230px; flex-direction: column; gap: 0; padding: 8px 20px; line-height: 1.25; }
+
+/* Calculator */
+.calc { margin-top: 26px; display: grid; gap: 22px; }
+.field label { display: flex; justify-content: space-between; gap: 12px; font-weight: 500; }
+.field output { color: var(--primary); font-weight: 700; }
+.field small { display: block; font-size: 12.5px; color: var(--muted-foreground); }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 6px 0 0; background: transparent; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: repeating-linear-gradient(90deg, var(--card-foreground) 0 2px, transparent 2px 8px); }
+input[type="range"]::-moz-range-track { height: 2px; background: repeating-linear-gradient(90deg, var(--card-foreground) 0 2px, transparent 2px 8px); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -10px; border-radius: 0 8px 0 8px; background: var(--primary); border: 2px solid var(--card); box-shadow: 0 0 0 1.5px var(--primary); }
+input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 0 8px 0 8px; background: var(--primary); border: 2px solid var(--card); }
+.bill { display: grid; gap: 6px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--card-foreground); font-size: 14px; }
+.bill .muted { color: var(--muted-foreground); }
+.bill .tot { margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--card-foreground); font-weight: 700; font-size: 16px; }
+.note { margin-top: 10px; font-size: 12.5px; color: var(--muted-foreground); }
+
+/* What counts explorer */
+.sorter { margin-top: 24px; }
+.pile { display: flex; flex-wrap: wrap; gap: 8px; min-height: 60px; }
+.case { padding: 7px 11px; border: 1px solid var(--card-foreground); background: var(--card); font-size: 13px; line-height: 1.35; text-align: left; transition: background-color 0.2s; }
+.case:hover, .case[aria-pressed="true"] { background: var(--card-foreground); color: var(--card); }
+.bins { display: none; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sorted .bins { display: grid; }
+.sorted .pile.all { display: none; }
+.bin h3 { display: flex; justify-content: space-between; align-items: baseline; font: italic 400 24px/1.1 var(--display); padding-bottom: 6px; margin-bottom: 10px; border-bottom: 2px solid var(--card-foreground); }
+.bin h3 span { font: 700 13px/1 var(--mono); }
+.bin.yes h3 span { color: var(--primary); }
+.bin .pile { flex-direction: column; }
+.bin.no .case { border-style: dashed; }
+.rule { margin-top: 14px; min-height: 3.3em; padding: 10px 12px; background: var(--muted); font-size: 13.5px; }
+.rule b { color: var(--primary); }
+.sort-btn { margin-top: 16px; }
+
+/* Caps */
+.capui { margin-top: 24px; padding: 18px; border: 1px solid var(--card-foreground); }
+.capbar { position: relative; height: 28px; margin: 14px 0 6px; background: repeating-linear-gradient(90deg, var(--muted) 0 6px, transparent 6px 8px); }
+.capbar i { position: absolute; inset: 0; background: var(--primary); transform-origin: left; transform: scaleX(0); transition: transform 0.5s var(--ease); }
+.capbar s { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--card-foreground); text-decoration: none; }
+.capbar s span { position: absolute; top: -18px; left: 50%; translate: -50% 0; font-size: 11px; white-space: nowrap; }
+.caprow { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted-foreground); }
+.opts { display: grid; gap: 10px; margin-top: 18px; }
+.chk { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.chk input { accent-color: var(--primary); width: 17px; height: 17px; margin: 0; }
+fieldset { margin: 16px 0 0; padding: 0; border: 0; }
+legend { font-weight: 500; margin-bottom: 8px; }
+.alert { position: relative; z-index: var(--z-staple); display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; width: min(340px, 100%); margin: 22px 0 0 auto; padding: 14px 16px; background: var(--card-foreground); color: var(--card); border-radius: 14px; box-shadow: 0 20px 40px -18px oklch(0.1 0.06 295 / 0.7); translate: 64px 0; rotate: 1.2deg; }
+.alert .ic { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: var(--primary); font: italic 400 22px/1 var(--display); }
+.alert b { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 500; }
+.alert b span { font-weight: 400; opacity: 0.7; }
+.alert p { font-size: 13.5px; line-height: 1.45; margin-top: 2px; }
+
+/* Comparison */
+.bars { margin-top: 24px; display: grid; gap: 14px; font-size: 13px; }
+.bar-k { display: flex; justify-content: space-between; gap: 10px; }
+.bar-v { display: block; overflow: hidden; white-space: nowrap; letter-spacing: -0.05em; color: var(--card-foreground); line-height: 1.2; font-size: 15px; }
+.bar.us .bar-v { color: var(--primary); }
+.cmp { width: 100%; margin-top: 24px; border-collapse: collapse; font-size: 13px; }
+.cmp th, .cmp td { padding: 9px 6px; text-align: left; vertical-align: top; border-bottom: 1px dashed var(--border); }
+.cmp thead th { font-weight: 500; border-bottom: 2px solid var(--card-foreground); }
+.cmp td.lose { background: var(--muted); }
+.cmp td.win { color: var(--primary); font-weight: 700; }
+.cmp tbody th { font-weight: 400; color: var(--muted-foreground); width: 34%; }
+
+/* Invoice (stapled sheet) */
+.invoice { position: relative; z-index: var(--z-staple); margin: 26px -86px 40px -86px; padding: 28px 32px; background: oklch(0.995 0 0); color: var(--card-foreground); font-size: 13px; box-shadow: 0 30px 60px -30px oklch(0.1 0.06 295 / 0.6), 0 0 0 1px var(--border); rotate: -0.8deg; }
+.invoice::before { content: ""; position: absolute; top: -8px; left: 42px; width: 46px; height: 14px; border: 3px solid oklch(0.62 0.01 295); border-bottom: 0; }
+.inv-h { display: flex; justify-content: space-between; gap: 20px; align-items: start; padding-bottom: 14px; border-bottom: 2px solid var(--card-foreground); }
+.inv-h h3 { font: italic 400 34px/1 var(--display); }
+.inv-h dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 14px; font-size: 12px; }
+.inv-h dt { color: var(--muted-foreground); }
+.inv-h dd { margin: 0; text-align: right; }
+.inv { width: 100%; border-collapse: collapse; margin-top: 14px; }
+.inv th, .inv td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+.inv th { font-weight: 500; font-size: 12px; color: var(--muted-foreground); }
+.inv td.r, .inv th.r { text-align: right; }
+.inv tbody tr { cursor: pointer; }
+.inv tbody tr:hover td, .inv tbody tr.on td { background: var(--muted); }
+.inv tfoot td { font-weight: 700; font-size: 15px; border-bottom: 0; border-top: 2px solid var(--card-foreground); }
+.dispute { margin-top: 12px; min-height: 2.8em; font-size: 12.5px; color: var(--muted-foreground); }
+.dispute b { color: var(--primary); font-weight: 500; }
+
+/* FAQ */
+.faq { margin-top: 22px; }
+.faq details { border-top: 1px dashed var(--card-foreground); }
+.faq details:last-child { border-bottom: 1px dashed var(--card-foreground); }
+.faq summary { display: flex; justify-content: space-between; gap: 14px; padding: 13px 0; font-weight: 500; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 400 22px/1 var(--display); color: var(--primary); transition: rotate 0.25s var(--ease); }
+.faq details[open] summary::after { rotate: 45deg; }
+.faq details p { padding: 0 0 14px; color: var(--muted-foreground); font-size: 14px; }
+
+/* Total */
+.total { text-align: center; }
+.total .grand { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 10px; border-top: 4px double var(--card-foreground); border-bottom: 4px double var(--card-foreground); }
+.total .grand > span { font-weight: 700; font-size: 16px; }
+.total .grand b { font: 400 clamp(40px, 8vw, 68px)/1 var(--display); color: var(--primary); }
+.total h2 { margin-top: 26px; font-size: clamp(34px, 6vw, 56px); font-style: italic; }
+.total .doors { margin-top: 22px; }
+.barcode { display: block; width: 260px; max-width: 100%; height: 56px; margin: 30px auto 6px; }
+.thanks { font-size: 12.5px; color: var(--muted-foreground); }
+.foot { width: min(var(--paper-w), calc(100% - 28px)); margin: 46px auto 0; padding: 0 0 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 30px; font-size: 13px; color: oklch(0.86 0.03 295); }
+.foot nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.foot a { text-decoration: none; } .foot a:hover { text-decoration: underline; }
+
+
+/* Printer the receipt feeds from, and the people-only receipt beside it */
+.printer { position: relative; z-index: var(--z-staple); width: min(calc(var(--paper-w) + 44px), calc(100% - 8px)); height: 30px; margin: 74px auto 0; border-radius: 10px 10px 4px 4px; background: oklch(0.15 0.04 295); box-shadow: inset 0 -6px 0 oklch(0.1 0.03 295), 0 10px 24px -8px oklch(0.08 0.05 295 / 0.8); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 11px; color: oklch(0.8 0.03 295); }
+.printer i { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.82 0.17 150); box-shadow: 0 0 8px oklch(0.82 0.17 150); }
+.printer.busy i { animation: led 0.25s steps(2) 3; }
+@keyframes led { 50% { opacity: 0.2; } }
+.paper { margin-top: -8px; }
+.paper::before { display: none; }
+.ghost { position: absolute; z-index: 0; top: 180px; right: calc(50% + var(--paper-w) / 2 + 36px); width: 250px; padding: 18px 16px 22px; background: oklch(0.9 0.008 295); color: var(--card-foreground); font-size: 12px; rotate: -3deg; box-shadow: 0 30px 60px -30px oklch(0.08 0.06 295 / 0.9); }
+.ghost::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: conic-gradient(from 135deg at top, oklch(0.9 0.008 295) 90deg, transparent 0) 50% / 14px 100%; }
+.ghost h2 { font: italic 400 22px/1.1 var(--display); text-align: center; }
+.ghost > p { text-align: center; color: var(--muted-foreground); font-size: 11.5px; margin-top: 2px; }
+.ghost ol { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--card-foreground); }
+.ghost li { display: flex; gap: 6px; padding: 4px 0; border-bottom: 1px dashed oklch(0.72 0.01 295); animation: feedIn 0.5s var(--ease); }
+.ghost li span:nth-child(2) { flex: 1; color: var(--muted-foreground); }
+.ghost .gt { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding-top: 8px; border-top: 2px solid var(--card-foreground); font-weight: 700; }
+.ghost .gt b { font: 400 30px/1 var(--display); }
+.ghost .gn { margin-top: 8px; font-size: 11.5px; color: var(--muted-foreground); }
+@media (min-width: 1240px) { .vs { grid-template-columns: 1fr; } .vs .h { display: none; } }
+@media (max-width: 1239px) { .ghost { display: none; } }
+.toast { position: fixed; z-index: var(--z-toast); left: 50%; bottom: 24px; translate: -50% 20px; max-width: calc(100vw - 32px); padding: 12px 16px; background: var(--card); color: var(--card-foreground); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s, translate 0.35s var(--ease); box-shadow: 0 20px 40px -16px oklch(0.1 0.06 295 / 0.7); }
+.toast.on { opacity: 1; translate: -50% 0; }
+
+@media (max-width: 1100px) {
+  .invoice { margin-left: -24px; margin-right: -24px; }
+  .alert { translate: 0 0; }
+}
+@media (max-width: 760px) {
+  .logo small { display: none; }
+  .logo { position: absolute; }
+  .item { font-size: 12.5px; }
+  .item > span:first-child { flex: 0 1 auto; }
+  .stub { top: 10px; right: 10px; width: auto; display: flex; align-items: center; gap: 10px; padding: 6px 8px 10px 12px; }
+  .stub-h, #runN { display: none; }
+  .stub-t { font-size: 22px; margin: 0; }
+  .inv { font-size: 12px; }
+  .inv th, .inv td { padding: 7px 3px; }
+  .inv td.r { white-space: nowrap; }
+  .printer { margin-top: 108px; }
+  .invoice { margin-left: -8px; margin-right: -8px; padding: 20px 16px; rotate: 0deg; }
+  .inv-h { flex-direction: column; gap: 10px; }
+  .inv-h dl { width: 100%; }
+}
+@media (max-width: 520px) {
+  .vs { grid-template-columns: 1fr; }
+  .bins { grid-template-columns: 1fr; }
+  .feed li { grid-template-columns: 1fr auto; }
+  .feed .s { display: none; }
+  .cmp { font-size: 12px; }
+  .cmp tbody th { width: 30%; }
+  .total .grand { flex-direction: column; align-items: center; gap: 6px; }
+  .head .meta { flex-direction: column; align-items: center; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+  .item.pre { clip-path: none; }
+}
+</style>
+<!-- ui-library: shared by the template prototypes. Number ticker + "Show library components" X-ray. -->
+<style id="ui-shared">
+.tk { display: inline-flex; height: 1.1em; line-height: 1.1; overflow: hidden; }
+.tk-c { display: flex; flex-direction: column; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+.tk-c > span, .tk-s { height: 1.1em; line-height: 1.1; }
+.ui-x-btn { position: fixed; left: 16px; bottom: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 8px; border-radius: 999px; border: 1px solid oklch(1 0 0 / 0.12); background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 600 13px/1 system-ui, sans-serif; box-shadow: 0 10px 30px -10px oklch(0 0 0 / 0.5); cursor: pointer; transition: background-color 0.2s; }
+.ui-x-btn:hover { background: oklch(0.27 0.03 285); }
+.ui-x-btn i { width: 22px; height: 22px; border-radius: 7px; background: oklch(0.55 0.23 293); display: grid; place-items: center; }
+.ui-x-btn[aria-pressed="true"] { background: oklch(0.5 0.22 293); }
+html.ui-x [data-ui] { outline: 1.5px dashed oklch(0.6 0.22 293); outline-offset: 4px; }
+.ui-x-layer { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+.ui-x-tag { position: absolute; pointer-events: auto; display: inline-flex; gap: 6px; align-items: center; transform: translateY(calc(-100% - 6px)); padding: 4px 8px; border-radius: 6px; background: oklch(0.5 0.22 293); color: oklch(0.99 0 0); font: 600 11.5px/1.2 system-ui, sans-serif; border: 0; cursor: copy; white-space: nowrap; box-shadow: 0 4px 12px -4px oklch(0.3 0.2 293 / 0.6); }
+.ui-x-tag small { opacity: 0.8; font-weight: 500; font-size: 11px; }
+.ui-x-tag:hover { background: oklch(0.42 0.2 293); }
+.ui-x-note { position: fixed; left: 16px; bottom: 62px; z-index: 50; background: oklch(0.2 0.02 285); color: oklch(0.98 0 0); font: 500 12.5px/1.4 system-ui, sans-serif; padding: 8px 12px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+.ui-x-note.on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tk-c { transition: none; } }
+</style>
+<script>
+window.ticker = (el, val) => {
+  val = String(val);
+  el.setAttribute('aria-label', val);
+  const sig = val.replace(/\d/g, '0');
+  if (el._sig !== sig) {
+    el.textContent = '';
+    el.classList.add('tk');
+    el._cols = [...val].map(ch => {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      if (/\d/.test(ch)) { s.className = 'tk-c'; s.innerHTML = '0123456789'.split('').map(d => `<span>${d}</span>`).join(''); }
+      else { s.className = 'tk-s'; s.textContent = ch; }
+      el.append(s);
+      return s;
+    });
+    el._sig = sig;
+  }
+  [...val].forEach((ch, i) => { if (/\d/.test(ch)) el._cols[i].style.transform = `translateY(${-ch * 1.1}em)`; });
+};
+addEventListener('DOMContentLoaded', () => {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'ui-x-btn'; btn.setAttribute('aria-pressed', 'false');
+  btn.innerHTML = '<i aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="1" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="1" y="7" width="4" height="4" rx="1" stroke="#fff" stroke-width="1.4"/><rect x="7" y="7" width="4" height="4" rx="1" fill="#fff"/></svg></i><span></span>';
+  const layer = Object.assign(document.createElement('div'), { className: 'ui-x-layer', hidden: true });
+  const note = Object.assign(document.createElement('div'), { className: 'ui-x-note' });
+  note.setAttribute('role', 'status');
+  document.body.append(layer, note, btn);
+  const tags = new Map();
+  let on = false, queued = false;
+  const label = () => { const t = on ? 'Hide components' : `Show library components (${document.querySelectorAll('[data-ui]').length})`; if (btn.lastChild.textContent !== t) btn.lastChild.textContent = t; };
+  function place() {
+    queued = false;
+    if (!on) return;
+    const els = [...document.querySelectorAll('[data-ui]')];
+    for (const [el, t] of tags) if (!els.includes(el)) { t.remove(); tags.delete(el); }
+    els.forEach(el => {
+      let t = tags.get(el);
+      if (!t) {
+        const [name, slug] = el.dataset.ui.split('|');
+        t = document.createElement('button');
+        t.type = 'button'; t.className = 'ui-x-tag';
+        t.innerHTML = `${name}<small>@ui-library/${slug}</small>`;
+        t.title = 'Copy the install command';
+        t.addEventListener('click', () => {
+          const cmd = `npx shadcn@latest add @ui-library/${slug}`;
+          navigator.clipboard?.writeText(cmd).catch(() => {});
+          note.textContent = 'Copied: ' + cmd; note.classList.add('on');
+          clearTimeout(note._t); note._t = setTimeout(() => note.classList.remove('on'), 2200);
+        });
+        layer.append(t); tags.set(el, t);
+      }
+      const r = el.getBoundingClientRect();
+      const visible = r.width > 0 && r.bottom > 30 && r.top < innerHeight;
+      t.hidden = !visible;
+      if (visible) { t.style.left = Math.max(4, Math.min(r.left, innerWidth - 220)) + 'px'; t.style.top = Math.max(34, r.top) + 'px'; }
+    });
+  }
+  const queue = () => { if (on) place(); };
+  addEventListener('scroll', queue, { passive: true, capture: true });
+  addEventListener('resize', queue);
+  new MutationObserver(ms => { if (ms.every(m => btn.contains(m.target) || layer.contains(m.target) || note.contains(m.target))) return; label(); queue(); }).observe(document.body, { childList: true, subtree: true });
+  btn.addEventListener('click', () => {
+    on = !on;
+    document.documentElement.classList.toggle('ui-x', on);
+    layer.hidden = !on; btn.setAttribute('aria-pressed', on); label();
+    if (on) place();
+  });
+  label();
+});
+</script>
+
+</head>
+<body>
+<a class="logo" href="#top">settle<small>AI support, billed per fix</small></a>
+
+<div class="stub" data-ui="Usage billing meter|usage-billing-meter" aria-label="Running total">
+  <div class="stub-h"><span>Running total</span><span>this page</span></div>
+  <b class="stub-t num" id="run">$0.00</b>
+  <div class="stub-b"><span id="runN">0/7 lines</span><button type="button" popovertarget="lines">Lines</button></div>
+</div>
+<div popover class="lines" id="lines">
+  <h2>Your bill, so far</h2>
+  <ol id="lineList"></ol>
+</div>
+
+<div class="printer" id="printer" aria-hidden="true"><span>SETTLE · METER</span><i></i></div>
+<aside class="ghost" aria-label="The same tickets, handled by people only">
+  <h2>People only</h2>
+  <p>Same tickets, no Settle</p>
+  <ol id="ghostList"></ol>
+  <div class="gt"><span>Total</span><b class="num" id="ghostT">$0.00</b></div>
+  <p class="gn">Agent time at $13.40 a ticket, the median for e-commerce support teams we've onboarded.</p>
+</aside>
+<main class="paper" id="top">
+  <header class="head">
+    <div class="brand">settle</div>
+    <p>AI support agent · billed per resolved ticket<br>Works inside Zendesk, Intercom, Gorgias and Front</p>
+    <div class="meta"><span>Receipt 4471-A</span><span>Tue 22 Dec 2026, 14:32</span><span>Cashier: nobody</span></div>
+  </header>
+
+  <!-- Hero: the meter -->
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1"><em>$0.40</em> per resolved ticket.</h1>
+    <p class="sub">Nothing for tickets it hands to your team. Nothing for the ones that come back. No seats and no platform fee, and a hard monthly cap you set.</p>
+    <div class="meter" data-ui="Number ticker|number-ticker">
+      <div class="meter-k"><span>Billed while you read</span><span id="mN">0 tickets</span></div>
+      <b class="meter-v num" id="mV">$0.00</b>
+      <div class="vs">
+        <div><span>Handed to your team</span><b class="num" id="mH">0</b><span>billed $0.00</span></div>
+        <div class="h"><span>Same tickets, people only</span><b class="num" id="mP">$0.00</b><span>at $13.40 a ticket</span></div>
+      </div>
+      <ol class="feed" id="feed" aria-live="polite" aria-label="Tickets just handled"></ol>
+    </div>
+    <div class="doors" data-ui="CTA|cta">
+      <a class="btn" href="#total">Start with 100 free resolutions<small>Connect your help desk, about 8 min</small></a>
+      <a class="btn line" href="#invoice">See a sample invoice<small>Built from your numbers</small></a>
+    </div>
+    <div class="item ln" data-line="setup" data-href="#top"><span>Setup fee</span><span class="f"></span><span class="v num">$0.00</span></div>
+  </section>
+
+  <hr class="cut">
+
+  <!-- Calculator -->
+  <section class="sec" id="calc" aria-labelledby="hCalc">
+    <h2 id="hCalc">What would a month cost you?</h2>
+    <p class="lede">Move the numbers to match your help desk. The receipt below, the invoice and the final total all follow.</p>
+    <div class="calc" data-ui="Pricing|pricing-seat-calculator">
+      <div class="field"><label for="iT">Tickets a month <output id="oT">4,000</output></label><input type="range" id="iT" min="500" max="60000" step="500" value="4000"><small>All channels: email, chat, contact form.</small></div>
+      <div class="field"><label for="iR">Share Settle resolves <output id="oR">65%</output></label><input type="range" id="iR" min="30" max="85" value="65"><small>Our customers' median is 64%. Shops with lots of order-status questions run higher.</small></div>
+      <div class="field"><label for="iH">What a ticket costs you with people <output id="oH">$13.40</output></label><input type="range" id="iH" min="4" max="30" step="0.2" value="13.4"><small>Salary, tools and overhead, divided by tickets handled.</small></div>
+      <div class="bill" aria-live="polite">
+        <div class="ln"><span>Resolved by Settle</span><span class="f"></span><span class="num" id="bR">2,600 × $0.40</span></div>
+        <div class="ln"><span>First 100 each month</span><span class="f"></span><span class="num" id="bF">−$40.00</span></div>
+        <div class="ln muted"><span>Handed to your team</span><span class="f"></span><span class="num" id="bE">1,400 × $0.00</span></div>
+        <div class="ln tot"><span>Settle bills you</span><span class="f"></span><span class="num" id="bT">$1,000.00</span></div>
+        <div class="ln muted"><span>Your team's cost for the rest</span><span class="f"></span><span class="num" id="bP">$18,760.00</span></div>
+        <div class="ln muted"><span>Saved against people only</span><span class="f"></span><span class="num" id="bS">$33,840.00</span></div>
+      </div>
+      <p class="note">The rate drops to $0.32 for every resolution past 20,000 in a month. It's the same for everyone; there's nothing to negotiate.</p>
+    </div>
+    <div class="item ln" data-line="resolved" data-href="#calc"><span id="liR">Resolved 2,600 × $0.40</span><span class="f"></span><span class="v num" id="liRv">$1,040.00</span></div>
+  </section>
+
+  <hr class="cut">
+
+  <!-- What counts -->
+  <section class="sec" id="counts" aria-labelledby="hCounts">
+    <h2 id="hCounts">What counts as a result</h2>
+    <p class="lede">The customer decides, not us. Here are twelve real kinds of ticket. Pick one to see the rule, or sort the lot.</p>
+    <div class="sorter" id="sorter">
+      <div class="pile all" id="pileAll"></div>
+      <div class="bins">
+        <div class="bin yes"><h3>Billed <span id="nYes">$0.40 each</span></h3><div class="pile" id="pileYes"></div></div>
+        <div class="bin no"><h3>Not billed <span id="nNo">$0.00</span></h3><div class="pile" id="pileNo"></div></div>
+      </div>
+      <p class="rule" id="rule" aria-live="polite">A ticket is billed when the customer says the answer worked, or doesn't reply for 72 hours after it. Pick a case.</p>
+      <button class="btn line sort-btn" type="button" id="sortBtn" aria-pressed="false">Sort them into billed and not billed</button>
+    </div>
+    <div class="item ln" data-line="free" data-href="#counts"><span id="liN">Not billed: 1,400 hand-offs, 96 reopens</span><span class="f"></span><span class="v num">$0.00</span></div>
+  </section>
+
+  <hr class="cut">
+
+  <!-- Caps -->
+  <section class="sec" id="caps" aria-labelledby="hCaps">
+    <h2 id="hCaps">A cap that actually stops the bill</h2>
+    <p class="lede">Set it once. Settle tells you before you get close, and at the cap it stops billing. You choose what happens to tickets after that.</p>
+    <div class="capui">
+      <div class="field"><label for="iC">Monthly cap <output id="oC">$1,500</output></label><input type="range" id="iC" min="200" max="20000" step="100" value="1500"></div>
+      <div class="capbar" aria-hidden="true"><i id="capFill"></i><s style="left:50%"><span>50%</span></s><s style="left:80%"><span>80%</span></s></div>
+      <div class="caprow"><span id="capProj">Projected $1,000 · 67% of cap</span><span>Resets on the 1st</span></div>
+      <div class="opts">
+        <label class="chk"><input type="checkbox" checked> Email me at 50%</label>
+        <label class="chk"><input type="checkbox" checked id="a80"> Slack the team at 80%</label>
+        <label class="chk"><input type="checkbox"> Text the account owner at 100%</label>
+      </div>
+      <fieldset>
+        <legend>At the cap</legend>
+        <label class="chk"><input type="radio" name="atcap" value="route" checked> Route new tickets to your team</label>
+        <label class="chk"><input type="radio" name="atcap" value="raise"> Ask the account owner to raise it</label>
+      </fieldset>
+    </div>
+    <div class="alert" role="img" aria-label="Example Slack alert" id="alert">
+      <span class="ic" aria-hidden="true">s</span>
+      <div><b>settle <span>#support-ops · 9:41</span></b><p id="alertP">You've used 80% of December's cap: $1,200 of $1,500, with 9 days left. At this pace you'll land at $1,390.</p></div>
+    </div>
+    <div class="item ln" data-line="cap" data-href="#caps"><span id="liC">Cap $1,500 · you'd use 67%</span><span class="f"></span><span class="v num">$0.00</span></div>
+  </section>
+
+  <hr class="cut">
+
+  <!-- Comparison -->
+  <section class="sec" id="compare" aria-labelledby="hCmp">
+    <h2 id="hCmp">Against seat pricing, including where we lose</h2>
+    <p class="lede">Total monthly cost of support at your volume, AI vendor plus your team. A seat-priced AI copilot is cheaper to buy and costs more to run.</p>
+    <div class="bars" id="bars" data-ui="Charts|charts" role="img" aria-label="Monthly support cost by pricing model"></div>
+    <table class="cmp" data-ui="Data table|data-table">
+      <thead><tr><th scope="col"></th><th scope="col">Settle</th><th scope="col">Seat copilot</th><th scope="col">People only</th></tr></thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+    <p class="note">Seat copilot: $60 per agent a month, unlimited use, agents about 15% faster. One agent handles about 550 tickets a month. The grey cells are where Settle loses.</p>
+    <div class="item ln" data-line="seats" data-href="#compare"><span>Seats 0 × $0.00</span><span class="f"></span><span class="v num">$0.00</span></div>
+  </section>
+
+  <hr class="cut">
+
+  <!-- Invoice -->
+  <section class="sec" id="invoice" aria-labelledby="hInv">
+    <h2 id="hInv">Your invoice, before you sign</h2>
+    <p class="lede">This is the invoice your numbers would produce. Every billed line opens the tickets behind it, and any line can be disputed for 60 days.</p>
+    <div class="invoice">
+      <div class="inv-h">
+        <h3>Invoice</h3>
+        <dl><dt>Number</dt><dd>STL-2026-1204</dd><dt>Period</dt><dd>1 to 31 Dec 2026</dd><dt>Cap</dt><dd id="invCap">$1,500.00</dd><dt>Due</dt><dd>15 Jan 2027</dd></dl>
+      </div>
+      <table class="inv">
+        <thead><tr><th>Line</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead>
+        <tbody id="invBody"></tbody>
+        <tfoot><tr><td colspan="3">Total due</td><td class="r num" id="invTot">$1,000.00</td></tr></tfoot>
+      </table>
+      <p class="dispute" id="dispute">Select a line to see what's behind it.</p>
+    </div>
+    <div class="item ln" data-line="platform" data-href="#invoice"><span>Platform fee</span><span class="f"></span><span class="v num">$0.00</span></div>
+  </section>
+
+  <hr class="cut">
+
+  <!-- FAQ -->
+  <section class="sec" id="faq" aria-labelledby="hFaq">
+    <h2 id="hFaq">Billing questions</h2>
+    <div class="faq" data-ui="FAQ|faq">
+      <details><summary>Who decides a ticket is resolved?</summary><p>The customer. A ticket is billed when they confirm the answer worked, or when they don't reply within 72 hours of it. If they reopen it within 72 hours, the charge is refunded automatically and shows as a credit line.</p></details>
+      <details><summary>What if Settle gives a wrong answer?</summary><p>If the customer replies that it didn't help, the ticket goes to your team and isn't billed. If you find a billed ticket you think was wrong, dispute the line on the invoice and we refund it without arguing; we review the transcript afterwards.</p></details>
+      <details><summary>Is there a minimum or a contract?</summary><p>No minimum, no contract. The first 100 resolutions every month are free. Annual plans exist only if your finance team wants a fixed invoice; they cost the same per resolution.</p></details>
+      <details><summary>Do you bill for drafts my agents edit and send?</summary><p>No. In assist mode Settle writes drafts for your agents at no charge. You pay only when Settle resolves a ticket on its own.</p></details>
+      <details><summary>Can I see every ticket I paid for?</summary><p>Yes. The billing page lists every billed ticket with its transcript, the customer's confirmation and the price. You can export it as CSV for your finance team.</p></details>
+      <details><summary>What happens when you change the price?</summary><p>You get 90 days' notice by email, and the price you signed up at holds until then. We've changed it once, in 2025, downwards.</p></details>
+    </div>
+    <div class="item ln" data-line="hidden" data-href="#faq"><span>Hidden fees</span><span class="f"></span><span class="v num">$0.00</span></div>
+  </section>
+
+  <hr class="cut">
+
+  <!-- Total -->
+  <section class="total" id="total" aria-labelledby="hTot">
+    <div class="grand"><span>Total a month</span><b class="num" id="grand">$1,000.00</b></div>
+    <h2 id="hTot">Pay only for this.</h2>
+    <p class="sub" style="margin:10px auto 0;max-width:44ch">That's every charge your numbers produce. If Settle resolves nothing, the bill is $0.00.</p>
+    <div class="doors">
+      <a class="btn" href="#top" data-toast="Connecting your help desk opens in a new tab. The first 100 resolutions are on us.">Start with 100 free resolutions<small>About 8 minutes</small></a>
+      <a class="btn line" href="#top" data-toast="We'll email a 20-minute slot with someone from billing, not sales.">Talk to billing<small>20 minutes</small></a>
+    </div>
+    <svg class="barcode" id="barcode" viewBox="0 0 260 56" aria-hidden="true"></svg>
+    <p class="thanks">Thank you for reading. Keep this receipt.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Settle Labs, Inc. · Portland, Oregon · © 2026</span>
+  <nav aria-label="Footer"><a href="#faq">Billing FAQ</a><a href="#counts">Resolution rules</a><a href="#invoice">Sample invoice</a><a href="#top">Status</a><a href="#top">Security</a></nav>
+</footer>
+<div class="toast" id="toast" role="status" data-ui="Toast|toast"></div>
+
+<script>
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = s => document.querySelector(s);
+  const usd = n => (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd0 = n => '$' + Math.round(n).toLocaleString('en-US');
+  const int = n => Math.round(n).toLocaleString('en-US');
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2800); };
+  const hash = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+  // ================= Model =================
+  const PRICE = 0.4, PRICE2 = 0.32, TIER = 20000, FREE = 100, SEAT = 60, PER_AGENT = 550;
+  const st = { T: 4000, R: 0.65, H: 13.4, C: 1500 };
+  function model() {
+    const res = Math.round(st.T * st.R), esc = st.T - res, reopen = Math.round(res * 0.037);
+    const tier1 = Math.min(res, TIER), tier2 = Math.max(0, res - TIER);
+    const gross = tier1 * PRICE + tier2 * PRICE2, free = Math.min(res, FREE) * PRICE, bill = Math.max(0, gross - free);
+    const capped = Math.min(bill, st.C);
+    const team = esc * st.H, people = st.T * st.H, saved = people - team - capped;
+    const agents = Math.max(1, Math.ceil(st.T / PER_AGENT)), seatVendor = agents * SEAT, seatTeam = people * 0.85;
+    return { res, esc, reopen, tier1, tier2, gross, free, bill, capped, team, people, saved, agents, seatVendor, seatTeam };
+  }
+
+  // ================= Hero meter =================
+  const TICKETS = [
+    ['Where is my order?', 1, 'resolved in 41 s'], ['Change delivery address', 1, 'resolved in 1 min'], ['Item arrived damaged, want refund', 0, 'to Maya, refund over $200'],
+    ['How do I return shoes?', 1, 'label sent'], ['Discount code not working', 1, 'code reissued'], ['Charged twice', 0, 'to Dev, needs a bank check'],
+    ['Size guide for the Alder jacket', 1, 'resolved in 38 s'], ['Cancel my subscription', 1, 'cancelled, confirmed'], ['Wholesale enquiry', 0, 'to sales'],
+    ['Is this in stock in blue?', 1, 'resolved in 22 s'], ['Package says delivered, not here', 0, 'to Maya, carrier claim'], ['Reset my password', 1, 'resolved in 30 s']
+  ];
+  let mi = 0, billed = 0, handed = 0, count = 0;
+  const feed = $('#feed');
+  function tick() {
+    const [q, ok, how] = TICKETS[mi % TICKETS.length], id = 48213 + mi; mi++; count++;
+    if (ok) billed += PRICE; else handed++;
+    ticker($('#mV'), usd(billed)); ticker($('#mP'), usd(count * 13.4)); $('#mH').textContent = handed; $('#mN').textContent = `${count} ticket${count > 1 ? 's' : ''}`;
+    const li = document.createElement('li'); li.innerHTML = `<span class="s">#${id}</span><span>${q} <span class="s">· ${how}</span></span><span class="c${ok ? ' b' : ''}">${ok ? '$0.40' : '$0.00'}</span>`;
+    feed.prepend(li); while (feed.children.length > 5) feed.lastChild.remove();
+    const g = document.createElement('li'); g.innerHTML = `<span>#${id}</span><span>${ok ? 'agent, 9 min' : 'agent, 24 min'}</span><span>$13.40</span>`;
+    $('#ghostList').prepend(g); while ($('#ghostList').children.length > 14) $('#ghostList').lastChild.remove();
+    ticker($('#ghostT'), usd(count * 13.4));
+    const pr = $('#printer'); pr.classList.remove('busy'); void pr.offsetWidth; pr.classList.add('busy');
+  }
+  if (RM.matches) { for (let i = 0; i < 7; i++) tick(); }
+  else {
+    let timer = null, vis = true;
+    const run = () => { clearInterval(timer); if (vis && !document.hidden) timer = setInterval(tick, 1700); };
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe($('.meter'));
+    document.addEventListener('visibilitychange', run);
+    setTimeout(tick, 700);
+  }
+
+  // ================= Calculator + everything that follows it =================
+  const iT = $('#iT'), iR = $('#iR'), iH = $('#iH'), iC = $('#iC');
+  const lineAmt = { setup: () => 0, resolved: () => model().capped, free: () => 0, cap: () => 0, seats: () => 0, platform: () => 0, hidden: () => 0 };
+  function render() {
+    st.T = +iT.value; st.R = iR.value / 100; st.H = +iH.value; st.C = +iC.value;
+    const m = model();
+    $('#oT').textContent = int(st.T); $('#oR').textContent = iR.value + '%'; $('#oH').textContent = usd(st.H); $('#oC').textContent = usd0(st.C);
+    $('#bR').textContent = m.tier2 ? `${int(m.tier1)} × $0.40 + ${int(m.tier2)} × $0.32` : `${int(m.res)} × $0.40`;
+    $('#bF').textContent = usd(-m.free); $('#bE').textContent = `${int(m.esc)} × $0.00`;
+    $('#bT').textContent = usd(m.bill); $('#bP').textContent = usd(m.team); $('#bS').textContent = usd(Math.max(0, m.saved));
+    $('#liR').textContent = `Resolved ${int(m.res)}, after free 100`; $('#liRv').textContent = usd(m.capped);
+    $('#liN').textContent = `Not billed: ${int(m.esc)} hand-offs, ${int(m.reopen)} reopens`;
+    const pct = m.bill / st.C;
+    $('#capFill').style.transform = `scaleX(${Math.min(1, pct)})`;
+    $('#capProj').textContent = pct > 1 ? `Projected ${usd0(m.bill)} · cap hit, ${usd0(m.bill - st.C)} not billed` : `Projected ${usd0(m.bill)} · ${Math.round(pct * 100)}% of cap`;
+    $('#liC').textContent = pct > 1 ? `Cap ${usd0(st.C)} · reached, billing stops` : `Cap ${usd0(st.C)} · you'd use ${Math.round(pct * 100)}%`;
+    $('#alertP').textContent = `December is at 80% of its cap: ${usd0(st.C * 0.8)} of ${usd0(st.C)}, with 9 days left. At this pace you'll land at ${usd0(st.C * 0.93)}, under the cap.`;
+    // comparison
+    const rows = [['Settle', m.capped + m.team, 'us'], ['Seat copilot', m.seatVendor + m.seatTeam, ''], ['People only', m.people, '']];
+    const max = Math.max(...rows.map(r => r[1])), w = Math.max(16, Math.floor(($('#bars').clientWidth || 300) / 8.4));
+    $('#bars').innerHTML = rows.map(([k, v, c]) => `<div class="bar ${c}"><div class="bar-k"><span>${k}</span><b class="num">${usd0(v)}</b></div><span class="bar-v" aria-hidden="true">${'█'.repeat(Math.max(1, Math.round(v / max * w)))}${'░'.repeat(w - Math.max(1, Math.round(v / max * w)))}</span></div>`).join('');
+    const halfS = (Math.min(Math.max(0, Math.round(st.T / 2 * st.R) * PRICE - FREE * PRICE), st.C)), halfSeat = Math.max(1, Math.ceil(st.T / 2 / PER_AGENT)) * SEAT;
+    const body = [
+      ['Bill from the AI vendor', usd0(m.capped), usd0(m.seatVendor), '$0', m.capped > m.seatVendor ? 1 : 0],
+      ['Tickets your team handles', int(m.esc), int(st.T), int(st.T), -1],
+      ['Total cost of support', usd0(m.capped + m.team), usd0(m.seatVendor + m.seatTeam), usd0(m.people), -1],
+      ['Vendor bill if volume halves', usd0(halfS), usd0(halfSeat), '$0', halfS > halfSeat ? 1 : 0],
+      ['Same bill every month', 'No, follows volume', 'Yes', 'Mostly', 1]
+    ];
+    $('#cmpBody').innerHTML = body.map(([k, a, b, c, lose]) => `<tr><th scope="row">${k}</th><td class="${lose === 1 ? 'lose' : lose === -1 ? 'win' : ''}">${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
+    // invoice
+    const inv = [
+      ['Resolutions, first 20,000', m.tier1, '$0.40', m.tier1 * PRICE, `${int(m.tier1)} tickets where the customer confirmed or didn't reply for 72 h. Click through to any transcript.`],
+      ...(m.tier2 ? [['Resolutions past 20,000', m.tier2, '$0.32', m.tier2 * PRICE2, 'Volume rate, applied automatically.']] : []),
+      ['Free monthly allowance', Math.min(m.res, FREE), '−$0.40', -m.free, 'The first 100 resolutions every month.'],
+      ['Reopened within 72 h, refunded', m.reopen, '$0.00', 0, `${int(m.reopen)} tickets were billed, reopened, then credited back automatically.`],
+      ['Handed to your team', m.esc, '$0.00', 0, 'Shown so you can check them. Never billed.'],
+      ...(m.bill > st.C ? [['Over your cap, not billed', '', '', -(m.bill - st.C), 'Billing stopped when you reached the cap.']] : [])
+    ];
+    $('#invBody').innerHTML = inv.map((r, i) => `<tr tabindex="0" data-i="${i}"><td>${r[0]}</td><td class="r num">${r[1] === '' ? '' : int(r[1])}</td><td class="r num">${r[2]}</td><td class="r num">${usd(r[3])}</td></tr>`).join('');
+    $('#invBody')._d = inv;
+    $('#invTot').textContent = usd(m.capped); $('#invCap').textContent = usd(st.C);
+    ticker($('#grand'), usd(m.capped));
+    [iT, iR, iH, iC].forEach(i => i.style.setProperty('--p', ((i.value - i.min) / (i.max - i.min) * 100) + '%'));
+    updateRun();
+  }
+  const pickLine = tr => { if (!tr) return; document.querySelectorAll('#invBody tr').forEach(r => r.classList.toggle('on', r === tr)); const d = $('#invBody')._d[tr.dataset.i]; $('#dispute').innerHTML = `${d[4]} <b>Dispute this line</b> and we refund first, review after.`; };
+  $('#invBody').addEventListener('click', e => pickLine(e.target.closest('tr')));
+  $('#invBody').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickLine(e.target.closest('tr')); } });
+
+  // ================= Running total (the sticky stub) =================
+  const items = [...document.querySelectorAll('.item')];
+  const printed = new Set();
+  const LABEL = { setup: 'Setup fee', resolved: 'Resolved tickets', free: 'Not billed', cap: 'Spend cap', seats: 'Seats', platform: 'Platform fee', hidden: 'Hidden fees' };
+  $('#runN').textContent = `0/${items.length} lines`;
+  function updateRun() {
+    let sum = 0; printed.forEach(k => sum += lineAmt[k]());
+    ticker($('#run'), usd(sum));
+    $('#runN').textContent = `${printed.size}/${items.length} lines`;
+    $('#lineList').innerHTML = items.map(it => { const k = it.dataset.line; return `<li><a href="${it.dataset.href}" class="${printed.has(k) ? 'done' : ''}"><span>${LABEL[k]}</span><span class="p num">${printed.has(k) ? usd(lineAmt[k]()) : 'not yet'}</span></a></li>`; }).join('');
+  }
+  $('#lines').addEventListener('click', e => { if (e.target.closest('a')) $('#lines').hidePopover(); });
+  $('#lines').addEventListener('toggle', e => { if (e.newState !== 'open') return; const r = $('.stub').getBoundingClientRect(), p = $('#lines'); p.style.top = (r.bottom + 14) + 'px'; p.style.left = Math.max(10, r.right - p.offsetWidth) + 'px'; });
+  items.forEach(it => { if (!RM.matches && it.getBoundingClientRect().top > innerHeight) it.classList.add('pre'); });
+  function printDue() {
+    let changed = false;
+    items.forEach(it => {
+      const k = it.dataset.line; if (printed.has(k) || it.getBoundingClientRect().top > innerHeight * 0.88) return;
+      printed.add(k); changed = true;
+      if (it.classList.contains('pre')) { it.classList.add('printing'); it.addEventListener('animationend', () => it.classList.remove('pre', 'printing'), { once: true }); }
+    });
+    if (changed) updateRun();
+  }
+  let rq = 0; addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; printDue(); }); }, { passive: true });
+
+  // ================= What counts =================
+  const CASES = [
+    ['“That fixed it, thanks!”', 1, 'The customer confirmed the answer worked.'],
+    ['Order status answered, no reply for 3 days', 1, 'No reply for 72 hours after the answer counts as resolved.'],
+    ['Return label created and sent', 1, 'The task was completed and the customer didn’t come back.'],
+    ['Password reset, customer logged in', 1, 'Confirmed by the login event in your app.'],
+    ['Subscription cancelled on request', 1, 'Completed and confirmed by the customer.'],
+    ['Handed to a person on your team', 0, 'Anything Settle hands over is never billed, even if it drafted the reply.'],
+    ['Customer reopens it the next day', 0, 'Reopened within 72 hours: the charge is refunded automatically.'],
+    ['“That didn’t help”', 0, 'The customer said no. It goes to your team, unbilled.'],
+    ['Spam or a duplicate ticket', 0, 'Filtered out before Settle answers. Never billed.'],
+    ['Customer rates the answer 1 or 2 stars', 0, 'A low rating cancels the charge, even if the ticket closed.'],
+    ['Ticket caused by our own outage', 0, 'If Settle was down or wrong because of us, it’s on us.'],
+    ['Your team’s test tickets', 0, 'Anything from your own domain is free.']
+  ];
+  const mk = (c, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'case'; b.textContent = c[0]; b.setAttribute('aria-pressed', 'false'); b.dataset.i = i; return b; };
+  const order = [0, 5, 1, 6, 2, 7, 3, 8, 9, 4, 10, 11];
+  order.forEach(i => $('#pileAll').append(mk(CASES[i], i)));
+  CASES.forEach((c, i) => (c[1] ? $('#pileYes') : $('#pileNo')).append(mk(c, i)));
+  $('#sorter').addEventListener('click', e => {
+    const b = e.target.closest('.case'); if (!b) return; const c = CASES[b.dataset.i];
+    document.querySelectorAll('.case').forEach(x => x.setAttribute('aria-pressed', x.dataset.i === b.dataset.i ? 'true' : 'false'));
+    $('#rule').innerHTML = `<b>${c[1] ? 'Billed, $0.40.' : 'Not billed, $0.00.'}</b> ${c[2]}`;
+  });
+  $('#sortBtn').addEventListener('click', e => {
+    const s = $('#sorter'), on = !s.classList.contains('sorted'), btn = e.currentTarget;
+    const go = () => { s.classList.toggle('sorted', on); btn.setAttribute('aria-pressed', on); btn.textContent = on ? 'Mix them up again' : 'Sort them into billed and not billed'; };
+    if (document.startViewTransition && !RM.matches && !document.hidden) { const t = document.startViewTransition(go); t.ready.catch(() => {}); t.finished.catch(() => {}); } else go();
+  });
+
+  // ================= Barcode =================
+  let bars = '', x = 6; for (let i = 0; x < 254; i++) { const w = 1 + Math.floor(hash(i, 3) * 3.2); if (i % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="56"/>`; x += w; }
+  $('#barcode').innerHTML = `<g fill="oklch(0.2 0.015 295)">${bars}</g>`;
+
+  document.querySelectorAll('[data-toast]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(a.dataset.toast); }));
+  [iT, iR, iH, iC].forEach(i => i.addEventListener('input', render));
+  addEventListener('resize', () => { clearTimeout(render._t); render._t = setTimeout(render, 150); });
+  render();
+  printDue();
+})();
+</script>
+</body>
+</html>

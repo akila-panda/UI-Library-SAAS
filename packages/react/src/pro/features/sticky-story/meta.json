@@ -1,0 +1,8 @@
+{
+  "name": "features-sticky-story",
+  "title": "Features D",
+  "description": " Sticky Scroll Story",
+  "category": "pro/features",
+  "tags": ["pro", "section", "features", "Features section where steps scroll beside a pinned visual that changes with the step in view.:sticky", "screenshots"],
+  "dependencies": ["motion"]
+}

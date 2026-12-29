@@ -1,0 +1,8 @@
+{
+  "name": "careers-jobs",
+  "title": "Team C: Careers / jobs",
+  "description": "Open roles grouped by team, with search and team filters.",
+  "category": "pro/team",
+  "tags": ["pro", "team", "careers", "jobs", "list"],
+  "dependencies": ["motion"]
+}

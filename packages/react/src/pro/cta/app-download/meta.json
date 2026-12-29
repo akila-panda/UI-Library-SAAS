@@ -1,0 +1,8 @@
+{
+  "name": "cta-app-download",
+  "title": "CTA: App Download",
+  "description": "Call-to-action with store buttons, an optional QR code and rating, beside a phone mock that rises into view.",
+  "category": "pro",
+  "tags": ["cta", "app", "download", "mobile", "landing", "pro"],
+  "dependencies": []
+}

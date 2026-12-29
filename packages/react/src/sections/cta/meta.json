@@ -1,0 +1,8 @@
+{
+  "name": "cta",
+  "title": "CTA",
+  "description": "Call-to-action section as a banner or a card, with a dot or wave backdrop and a magnetic primary button.",
+  "category": "sections",
+  "tags": ["section","cta","banner","marketing"],
+  "dependencies": ["motion"]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "stats",
+  "title": "Stats",
+  "description": "Stats section with count-up numbers and trend badges, as an open row or as cards.",
+  "category": "sections",
+  "tags": ["section", "stats", "metrics", "number", "kpi"],
+  "dependencies": ["motion"]
+}

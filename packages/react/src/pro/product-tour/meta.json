@@ -1,0 +1,16 @@
+{
+  "name": "product-tour",
+  "title": "Product tour",
+  "description": "Guided in-app tour: a spotlight that glides between elements with a step card, progress and keyboard control.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "tour",
+    "onboarding",
+    "spotlight",
+    "walkthrough"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "cta-split-image",
+  "title": "CTA: Split + Image",
+  "description": "Call-to-action card with copy and actions on one side and a photo on the other, on a neutral or brand surface.",
+  "category": "pro",
+  "tags": ["cta", "split", "image", "landing", "pro"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

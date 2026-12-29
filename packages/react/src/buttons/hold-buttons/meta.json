@@ -1,0 +1,12 @@
+{
+  "name": "hold-buttons",
+  "title": "Hold Buttons",
+  "description": "Press-and-hold and slide-to-confirm buttons: fill, radial, danger with growing shake, icon ring, and slide to confirm. Plus a useHold hook.",
+  "category": "buttons",
+  "tags": [
+    "button"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

@@ -1,0 +1,43 @@
+---
+title: Settings Page
+description: Settings page with profile, account and notification tabs, in a tab-bar or sidebar layout. Includes avatar, password and delete-account flows.
+---
+
+<ComponentPreview name="settings" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/settings.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| variant | `"tabs" \| "sidebar"` | `"tabs"` |
+| title / description | `ReactNode` | `"Settings"` / — |
+| profile | `{ name, email, bio?, avatarUrl? }` | — |
+| notifications | `{ product, security, marketing, digest }` | sensible defaults |
+| onSaveProfile | `(values: { name, email, bio, avatar?: File \| null }) => void \| Promise<void>` | — |
+| onChangePassword | `({ current, next }) => void \| Promise<void>` | — |
+| onSaveNotifications | `(values) => void \| Promise<void>` | — |
+| onDeleteAccount | `() => void \| Promise<void>` | — |
+| labels | `Partial<SettingsLabels>` (every UI string) | English |
+
+Handlers are yours; no backend is bundled. Throwing from a handler shows the save-error message. Forms use react-hook-form and zod. Components used: [Dialog](/docs/components/dialog) for delete confirmation. The avatar uses a built-in picker until the File Upload component ships.
+
+## Examples
+
+```tsx
+<SettingsPage profile={user} onSaveProfile={saveProfile} onDeleteAccount={remove} />
+<SettingsPage variant="sidebar" profile={user} labels={{ save: "Enregistrer" }} />
+```
+
+## Accessibility
+
+Radix Tabs: ← → (↑ ↓ in the vertical sidebar) move between tabs, Home / End jump, and each panel is labelled by its tab. Save buttons stay disabled until something changes and results are announced politely. Toggles are `role="switch"`. Deleting requires typing a confirmation word inside a focus-trapped dialog that returns focus when closed.
+
+## Reduced motion
+
+Panels fade without moving, the tab indicator and toggle thumb snap, and nothing loops. The sidebar variant becomes a horizontal tab strip below `md`; everything mirrors in RTL.

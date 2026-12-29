@@ -1,0 +1,19 @@
+{
+  "name": "team",
+  "title": "Team",
+  "description": "Team section as a responsive grid or an auto-scrolling carousel, with social links revealed on hover or focus.",
+  "category": "sections",
+  "tags": [
+    "team",
+    "people",
+    "section",
+    "marquee",
+    "avatar"
+  ],
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "marquee"
+  ]
+}

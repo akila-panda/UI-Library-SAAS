@@ -1,0 +1,8 @@
+{
+  "name": "waitlist",
+  "title": "Newsletter / Waitlist",
+  "description": "Email sign-up as an inline card or a full page, with validation, a rolling counter and confetti on success.",
+  "category": "sections",
+  "tags": ["section", "waitlist", "newsletter", "form", "signup", "confetti"],
+  "dependencies": ["motion", "react-hook-form", "zod", "canvas-confetti"]
+}

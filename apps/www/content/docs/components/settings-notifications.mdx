@@ -1,0 +1,51 @@
+---
+title: "Settings E: Notifications"
+description: Notification preferences matrix with switches per channel, a pause-all switch and an optional save bar.
+---
+
+<ComponentPreview name="settings-notifications" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/settings-notifications.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| channels | \{ id, label \}[] | — |
+| groups | \{ id, title, description?, items: \{ id, label, description?, channels? \}[] \}[] | — |
+| value / defaultValue | Record&lt;itemId, Record&lt;channelId, boolean>> | \{\} |
+| onValueChange | (next, change) => void | — |
+| onSave | (value) => void \| Promise&lt;void> | — |
+| pausable | boolean | true |
+| paused / defaultPaused / onPausedChange | boolean / boolean / (paused) => void | false |
+| title / description | ReactNode | — |
+| labels | Partial&lt;NotificationLabels> | English |
+| className | string | — |
+
+With `onSave`, edits are a draft and a save bar appears; without it, every toggle calls `onValueChange` straight away.
+
+## Examples
+
+```tsx
+import { SettingsNotifications } from "@/components/pro/settings-notifications";
+
+<SettingsNotifications
+  title="Notifications"
+  channels={[{ id: "email", label: "Email" }, { id: "push", label: "Push" }]}
+  groups={[{ id: "activity", title: "Activity", items: [{ id: "mentions", label: "Mentions" }] }]}
+  value={saved}
+  onSave={async (next) => { await api.save(next); setSaved(next); }}
+/>
+```
+
+## Accessibility
+
+Each switch is `role="switch"` named "&lt;notification> &lt;channel>". Groups are labelled `group`s. Pausing disables every switch. Save results are announced in a polite live region and errors use `role="alert"`. The thumb moves the other way in RTL.
+
+## Reduced motion
+
+The thumb jumps (colour fades only), groups appear without travel and the save bar fades in.

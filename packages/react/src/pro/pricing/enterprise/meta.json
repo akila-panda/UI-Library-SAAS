@@ -1,0 +1,8 @@
+{
+  "name": "pricing-enterprise",
+  "title": "Pricing: Enterprise / Contact Sales",
+  "description": "Enterprise pricing section with benefits, trust badges and a validated contact-sales form that has a success state.",
+  "category": "pro",
+  "tags": ["pricing", "enterprise", "contact", "sales", "form", "pro"],
+  "dependencies": ["motion"]
+}

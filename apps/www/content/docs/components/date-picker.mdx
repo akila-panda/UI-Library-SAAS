@@ -48,3 +48,11 @@ The popover scale-in and the month slide become a 150 ms opacity fade.
 ## RTL
 
 The grid, week order, chevrons and arrow keys follow the trigger's direction.
+
+## Typed and natural-language dates (v2)
+
+In single mode, a text box at the top of the calendar accepts typed dates: `tomorrow`, `next fri`, `in 2 weeks`, `3 days ago`, `12 mar`, `2026-03-12`, and numeric dates in the locale's order. The calendar jumps to the parsed date while you type, and Enter picks it. Turn the box off with `typeable={false}`. The parser is exported as `parseNaturalDate(text, now, locale)`.
+
+## Forms
+
+With `name`, the picker submits ISO dates in hidden inputs: `name`, `name.from` and `name.to` for a range, or one `name` input per date in multiple mode.

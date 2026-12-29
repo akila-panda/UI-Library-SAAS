@@ -1,0 +1,8 @@
+{
+  "name": "comparison",
+  "title": "Comparison Table",
+  "description": "Feature comparison as us-vs-them or a plan matrix, with check and cross icons and a sticky header.",
+  "category": "sections",
+  "tags": ["section", "comparison", "table", "pricing", "features"],
+  "dependencies": ["motion"]
+}

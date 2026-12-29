@@ -24,6 +24,11 @@
       ],
       "@/components/ui/*": [
         "./src/landing/*/index.tsx",
+        "./src/buttons/*/index.tsx",
+        "./src/text/*/index.tsx",
+        "./src/backgrounds/*/index.tsx",
+        "./src/cards/*/index.tsx",
+        "./src/forms/*/index.tsx",
         "./src/dashboard/*/index.tsx",
         "./src/sections/*/index.tsx",
         "./src/pages/*/index.tsx"

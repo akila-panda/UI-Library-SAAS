@@ -1,0 +1,17 @@
+{
+  "name": "pro-faq-searchable",
+  "title": "FAQ C: Searchable",
+  "description": "FAQ with a live search box that filters and ranks questions, highlights matches and announces the result count.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "faq",
+    "accordion",
+    "section"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-accordion"
+  ],
+  "registryDependencies": []
+}

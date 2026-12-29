@@ -1,0 +1,47 @@
+---
+title: Transactions list
+description: Transactions grouped by day with summary totals, search, type and category filters, expandable details and load more.
+---
+
+<ComponentPreview name="transactions-list" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/transactions-list.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| transactions | \{ id, name, amount, date, category?, status?, method?, reference?, note?, icon? \}[] | — |
+| title / description | ReactNode | — |
+| currency / locale | string | "USD" / browser |
+| pageSize | number | 10 |
+| hasMore / onLoadMore | boolean / () => void \| Promise&lt;void> | — |
+| onTransactionClick | (transaction) => void | — |
+| emptyState / loading | ReactNode / boolean | — / false |
+
+## Examples
+
+```tsx
+<TransactionsList title="Transactions" transactions={rows} currency="EUR" locale="de-DE" />
+
+// server paging
+<TransactionsList transactions={rows} hasMore={cursor != null} onLoadMore={() => fetchNext()} />
+```
+
+`amount` is signed: negative is money out. Failed transactions are listed but excluded from the totals.
+
+## Components used
+
+Summary cards, filters, day groups and the expandable row are built in, so the block installs on its own.
+
+## Accessibility
+
+Each day is a labelled section with a list. Rows are disclosure buttons (`aria-expanded`, `aria-controls`). Direction of money and status are stated in text, not only by colour. Filters use `aria-pressed`, search is labelled, and the result count is announced politely.
+
+## Reduced motion
+
+Rows and details fade without moving, rows do not glide on filter changes, totals show their final value.

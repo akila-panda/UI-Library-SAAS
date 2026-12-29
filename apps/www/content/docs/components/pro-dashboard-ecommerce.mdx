@@ -1,0 +1,53 @@
+---
+title: "Dashboard C: E-commerce admin"
+description: E-commerce admin overview with KPI cards, a revenue chart, filterable orders, top products and low-stock alerts.
+---
+
+<ComponentPreview name="pro-dashboard-ecommerce" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pro-dashboard-ecommerce.json
+```
+
+## Spec
+
+A store overview page body (place it inside the Dashboard Shell). Four KPI cards count up and draw a sparkline; a revenue chart switches between ranges and shows a point tooltip on hover or arrow keys; a recent-orders table filters by status; top products show a share bar; low-stock items offer a restock action. It is presentational: you pass already-computed data and handle `onOrderClick`, `onRestock` and `onRangeChange` yourself. Amounts and dates (other than chart values) are passed pre-formatted.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| kpis | \{ id, label, value, format?, delta?, series? \}[] | — (required) |
+| revenue | \{ id, label, points: \{ label, value \}[] \}[] (one per range) | — (required) |
+| formatRevenue | (n) => string | toLocaleString |
+| orders | \{ id, customer, total, status, date, items? \}[] | — (required) |
+| topProducts | \{ id, name, sold, revenue \}[] | [] |
+| lowStock | \{ id, name, stock, threshold \}[] | [] |
+| onOrderClick / onRestock | (id) => void | — |
+| range / onRangeChange | string / (id) => void (controlled range) | first range |
+| actions | ReactNode | — |
+| labels | Partial&lt;EcommerceDashboardLabels> | English |
+
+Order `status` is `"paid" | "pending" | "shipped" | "refunded" | "failed"`.
+
+## Examples
+
+```tsx
+<EcommerceDashboard
+  kpis={[{ id: "rev", label: "Revenue", value: 48250, format: usd.format, delta: 12.4, series }]}
+  revenue={[{ id: "7d", label: "7 days", points }, { id: "30d", label: "30 days", points: more }]}
+  formatRevenue={usd.format}
+  orders={orders}
+  onOrderClick={(id) => router.push(`/orders/${id}`)}
+/>
+```
+
+## Accessibility
+
+KPI numbers are read once in full (the animated count is `aria-hidden`) and deltas say "up" or "down" in text, not only by colour. The range switch is a roving-tabindex radio group. The chart is a focusable group with arrow/Home/End keys, a live readout of the active point and a hidden data table with every value. In right-to-left pages the series is mirrored (oldest on the right). Status badges and stock levels carry text. Order IDs are buttons named "Open order &lt;id>"; restock buttons are named "Restock &lt;product>". Filtering announces when nothing matches.
+
+## Reduced motion
+
+Numbers show their final value, sparklines and the chart fade in (150 ms) instead of drawing, bars jump to their value and rows fade without travel or stagger. Nothing loops.

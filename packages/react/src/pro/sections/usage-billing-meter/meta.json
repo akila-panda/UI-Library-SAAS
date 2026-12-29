@@ -1,0 +1,8 @@
+{
+  "name": "usage-billing-meter",
+  "title": "Usage & Billing Meter",
+  "description": "Plan summary with animated usage meters, limit warnings, pace forecast, overage costs and an estimated next invoice. Money maths use whole minor units.",
+  "category": "pro",
+  "tags": ["usage", "billing", "meter", "quota", "limits", "overage", "plan", "pro"],
+  "dependencies": []
+}

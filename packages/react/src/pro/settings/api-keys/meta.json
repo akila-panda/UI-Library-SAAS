@@ -1,0 +1,8 @@
+{
+  "name": "settings-api-keys",
+  "title": "Settings F",
+  "description": " API Keys",
+  "category": "pro/settings",
+  "tags": ["pro", "settings", "API key list with create, one-time secret with copy, and two-step revoke.:api-keys", "page"],
+  "dependencies": ["motion"]
+}

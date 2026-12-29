@@ -1,0 +1,41 @@
+---
+title: Selection Controls
+description: "Checkbox, RadioGroup, Switch, Slider, SegmentedControl, ToggleGroup, Rating and ColorPicker. Each is built on a native input or the matching ARIA pattern, with springy, tokenised motion."
+---
+
+<ComponentPreview name="controls" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/controls.json
+```
+
+## Components
+
+| Component | Highlights |
+| --- | --- |
+| `Checkbox` | The check draws itself, indeterminate morphs to a dash, the box squashes when pressed. Five skins: default, round, brutal, ink, soft. |
+| `RadioGroup` | Native radios. `dot`, `card` (outline glides between cards) or `list` (highlight slides). |
+| `Switch` | The thumb stretches while pressed and springs across. Optional thumb icons. Async `onCheckedChange` shows a spinner and stays switched; if it fails, it rolls back and shakes. Six skins: default, ios, glass, brutal, retro, hanko. |
+| `Slider` | One native range per thumb (single or range). Spring-following thumb and fill, value bubble, `ticks`, `onValueCommit` on release, `feel="weighted"` for a heavier, lagging thumb. |
+| `SegmentedControl` | Radio semantics. Gliding pill you can drag on fine pointers. Skins: pill, glass (the lens grows while dragged), underline, brutal. |
+| `ToggleGroup` | Toolbar pattern: one Tab stop, arrow keys, `aria-pressed`, single or multiple selection. |
+| `Rating` | Slider semantics with half steps. Hover previews without committing, and the chosen item pops. Shapes: star, heart, emoji, dot, hanko. |
+| `ColorPicker` | Saturation/brightness area (keyboard: arrows, Shift for big steps), hue and alpha sliders, hex input, native EyeDropper, swatches, and a live WCAG contrast readout with AA/AAA badges. |
+
+## Feedback
+
+Inside `<FeedbackProvider haptics sound>` (from Field), toggles and slider steps tick, and failures thud. It is opt-in and never the only signal.
+
+## Animation
+
+Toggles and indicators use `spring.snappy`. Dots and rating pops use `spring.playful`, and checks draw with `ease.enter` over `duration.base`. Everything follows `MotionProvider` tempo.
+
+## Reduced motion
+
+Indicators jump to their final position. Nothing squashes, pops or shakes.
+
+## Accessibility
+
+Every control uses a native element or the matching ARIA pattern, so form values, the keyboard and screen readers work without extra code. Hit areas are at least 24 px. In forced-colors mode, the decorative layers hide and the native control shows.

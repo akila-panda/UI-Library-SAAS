@@ -1,0 +1,52 @@
+---
+title: "Changelog C: Public roadmap"
+description: Public roadmap in status columns with tag filters and one-click voting.
+---
+
+<ComponentPreview name="public-roadmap" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/public-roadmap.json
+```
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| items | `RoadmapItem[]` | — |
+| columns | `RoadmapColumn[]` | Planned, In progress, Shipped |
+| title / description | ReactNode | — |
+| filterable | boolean | true |
+| locale | string (BCP 47) | browser |
+| labels | `{ all, filter, empty, items(n), votes(n, title), voted(title), unvoted(title) }` | English |
+| onVote | `(id, voted) => void` | — |
+| as | "h1"–"h4" | "h2" |
+| className | string | — |
+
+- `RoadmapItem`: `{ id, title, description?, status, tags?, votes?, voted?, date?, href? }`. `status` is a column id. `votes` is the total including the visitor's vote when `voted` is true.
+- `RoadmapColumn`: `{ id, label, description?, votable? }`. Set `votable: false` to show the count without a button (the default for Shipped).
+- Votes are kept in the component. Save them with `onVote`.
+
+## Examples
+
+```tsx
+<PublicRoadmap
+  title="What we are building"
+  items={items}
+  onVote={(id, voted) => fetch(`/api/votes/${id}`, { method: voted ? "POST" : "DELETE" })}
+/>
+```
+
+## Accessibility
+
+Each column is a labelled section. The vote button is a toggle named "12 votes for Dark mode". A polite status line announces votes added or removed. The column dot is decoration.
+
+## Reduced motion
+
+Cards fade in without rising and the count does not bump.
+
+## RTL
+
+Columns and spacing follow the page direction.

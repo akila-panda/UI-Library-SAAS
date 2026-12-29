@@ -1,0 +1,67 @@
+---
+title: Invoice Page
+description: Printable invoice view with parties, dates, status, a line-item table, exact totals and Pay, Download and Print actions.
+---
+
+<ComponentPreview name="invoice-page" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/invoice-page.json
+```
+
+No extra dependencies. The block shows an invoice; creating, storing and charging for it is your backend's job.
+
+## Components used
+
+None.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| invoice | `InvoiceData` (see below) | — |
+| onPay | `() => void \| Promise<void>` | — |
+| onDownload | `() => void` | — |
+| onPrint | `() => void` | `window.print` |
+| actions | ReactNode | — |
+| locale | string | browser |
+| labels | `Partial<InvoiceLabels>` | English |
+| headingLevel | 1 \| 2 | 1 |
+
+`InvoiceData`: `number`, `status` (`draft`, `open`, `paid`, `overdue`, `void`), `issueDate`, `dueDate`, `paidAt?`, `currency` (ISO 4217), `from` and `to` (`{ name, address?, email?, taxId? }`), `items` (`{ id, description, detail?, quantity, unitPrice, taxRate? }[]`), `discount?`, `notes?`, `terms?`, `payment?`.
+
+Pay appears only while `status` is `open` or `overdue` and `onPay` is given. Throw from `onPay` to show an error; resolve to mark the invoice paid.
+
+## How totals are calculated
+
+You never pass totals. Each line is `quantity × unitPrice`, rounded to the currency's smallest unit. Tax is `taxRate` percent of each line, before the discount. `total = subtotal − discount + tax`. Everything is summed in whole minor units, so `0.1 × 3` is exactly `0.30`. The same maths is exported as `calculateInvoice` if you need the numbers elsewhere.
+
+## Examples
+
+```tsx
+import { InvoicePage } from "@/components/blocks/invoice-page";
+
+<InvoicePage
+  invoice={invoice}
+  onPay={() => api.payInvoice(invoice.number)}
+  onDownload={() => window.open(`/invoices/${invoice.number}.pdf`)}
+/>
+```
+
+## Accessibility
+
+The invoice is an `article` labelled by its title. Line items are a real table with a caption, column headers and a row header per item; on narrow screens it scrolls inside a focusable, labelled region. Status is written out beside a symbol, never colour alone. Amounts and numbers stay left-to-right and use tabular figures. Payment errors are announced as alerts, and a successful payment as a status message.
+
+## Printing
+
+Actions and the card chrome are hidden with `print:` variants, so the browser's print dialog gives a clean page.
+
+## Reduced motion
+
+The paper fades up once on entry; with reduced motion it does not move.
+
+## RTL
+
+Layout mirrors; amounts, dates' numerals and invoice numbers stay left-to-right.

@@ -1,0 +1,31 @@
+---
+title: Stat Cards
+description: "Eight data cards for dashboards and fintech: KPI, breakdown, goal ring, comparison, balance, payout countdown, threshold and stat group."
+---
+
+<ComponentPreview name="stat-cards" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/stat-cards.json
+```
+
+Every card accepts the Card props (`skin`, `interaction`, `state`, `flash`), so loading, empty and error states come free. Also exported: `DeltaBadge`, `Spark`, `GoalMeter` and `RangeSwitch` to build your own.
+
+## Animation
+
+- **Values** roll per digit with the odometer (1.2 s, staggered from the right) on view and whenever they change. Formats with Intl (currency, percent, units, compact).
+- **DeltaBadge:** the arrow turns to match the sign on a snappy spring; colour follows good or bad, and `invert` flips it for churn, latency or refunds.
+- **Spark:** the line draws in (900 ms, emphasis easing) and the area fades in after it; new data morphs the path (400 ms). Pointer or arrow keys scrub a crosshair, and the KPI headline rolls to the scrubbed value.
+- **RangeSwitch:** the highlight glides between 7D / 30D / 90D.
+- **GoalMeter / GoalRingCard:** fill toward the goal (1.1–1.2 s); reaching it switches to the success colour, and the ring pops once.
+- **BreakdownCard:** segments grow in from the left 80 ms apart; hovering or focusing a segment dims the others and rolls the headline to its amount.
+- **CompareCard:** this period and last grow on view, 120 ms apart; the delta is computed for you.
+- **BalanceCard:** switching currency rolls the amount; the eye toggle draws a slash and blurs the amount.
+- **PayoutCard:** a ring empties toward settlement while a countdown ticks.
+- **ThresholdCard:** the bar shifts colour through healthy, warning and critical; crossing into warning pulses once, critical keeps pulsing. The level is announced.
+
+## Reduced motion
+
+Numbers jump to their value, lines and bars appear complete, rings and meters show their final fill, and pulses do not play. Scrubbing and range switching still work.

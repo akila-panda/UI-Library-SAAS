@@ -1,0 +1,61 @@
+---
+title: Blog Index
+description: Article listing with an optional featured post, category filter and Load more. Whole-card links with one real link per post, announced result count and focus handling.
+---
+
+<ComponentPreview name="blog-index" layout="full" copyAll />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/blog-index.json
+```
+
+Dependency: `tw-animate-css` (for the enter animation).
+
+## Components used
+
+None.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| posts | `{ id, title, excerpt?, href, date, category?, author?, readTime?, image?, featured? }[]` | — |
+| categories | string[] | derived from posts |
+| pageSize | number | 6 |
+| locale | string | browser |
+| eyebrow / title / description | ReactNode | — |
+| renderLink | `({ href, className, children }) => ReactNode` | `<a>` |
+| labels | `Partial<BlogIndexLabels>` | English |
+| headingLevel | 2 \| 3 \| 4 \| 5 | 2 |
+
+`image` is either `{ src, alt }` or any node. Posts without one get a soft placeholder.
+
+## Examples
+
+```tsx
+import Link from "next/link";
+import { BlogIndex } from "@/components/blocks/blog-index";
+
+<BlogIndex
+  title="Notes from the team"
+  posts={posts}
+  pageSize={6}
+  renderLink={({ href, className, children }) => (
+    <Link href={href} className={className}>{children}</Link>
+  )}
+/>
+```
+
+## Accessibility
+
+Each post is an `<article>` whose title is its only link; the link stretches over the whole card, so the card is clickable without nesting links. Dates use `<time dateTime>`. Filters are a labelled group of buttons with `aria-pressed`. The number of results is announced politely. "Load more" moves focus to the first new post, and an empty state appears when nothing matches.
+
+## Reduced motion
+
+Posts appear without movement.
+
+## RTL
+
+Layout and text alignment use logical properties and mirror with `dir`.

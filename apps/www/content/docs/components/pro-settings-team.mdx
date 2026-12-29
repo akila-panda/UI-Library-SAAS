@@ -1,0 +1,50 @@
+---
+title: "Settings D: Team members"
+description: Team settings with an invite form, seat counter, per-member role select, pending invites and a confirmed remove flow.
+---
+
+<ComponentPreview name="pro-settings-team" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/pro-settings-team.json
+```
+
+## Spec
+
+A team tab body: invite form (email, role, send) with a seat counter, and a member list with avatar or initials, an "Invited" badge for pending members, a role select per member, resend and remove actions. Owners (`locked`) show a static role and cannot be removed. The component is controlled: update `members` in your handlers. Role changes show the chosen value while pending and revert with an inline error if the handler throws. Adds and removes animate; the list slides into place.
+
+## Props
+
+| Prop | Type | Default |
+|---|---|---|
+| members | \{ id, name, email, role, avatar?, status?, lastActive?, locked? \}[] | — (required) |
+| roles | \{ value, label \}[] | — (required) |
+| defaultInviteRole | string | last role |
+| seatLimit | number (omit for unlimited) | — |
+| onInvite | (email, role) => void \| Promise&lt;void> | — |
+| onChangeRole | (id, role) => void \| Promise&lt;void> | — |
+| onRemove | (id) => void \| Promise&lt;void> (button hidden when omitted) | — |
+| onResendInvite | (id) => void \| Promise&lt;void> | — |
+| labels | Partial&lt;SettingsTeamLabels> | English |
+
+## Examples
+
+```tsx
+<SettingsTeam
+  members={members}
+  roles={[{ value: "admin", label: "Admin" }, { value: "viewer", label: "Viewer" }]}
+  seatLimit={6}
+  onInvite={async (email, role) => { await api.invite(email, role); refetch(); }}
+  onRemove={async (id) => { await api.remove(id); refetch(); }}
+/>
+```
+
+## Accessibility
+
+Native form controls with visible labels; each role select is named "Role for &lt;name>"; remove buttons are named "Remove &lt;name>". Validation, success and seat messages share one polite live region on a reserved line, so nothing shifts. Rows are `aria-busy` while saving and show failures with `role="alert"`. Removal uses a Radix alert dialog (focus trap, Escape, focus return).
+
+## Reduced motion
+
+Rows fade (150 ms) without travel and the list does not slide. The dialog fades only. Nothing loops.

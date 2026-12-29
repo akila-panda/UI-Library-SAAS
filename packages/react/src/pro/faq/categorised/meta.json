@@ -1,0 +1,17 @@
+{
+  "name": "pro-faq-categorised",
+  "title": "FAQ D: Categorised",
+  "description": "FAQ grouped into categories with an animated tab list, per-category counts and an optional All tab.",
+  "category": "pro",
+  "tags": [
+    "pro",
+    "faq",
+    "accordion",
+    "section"
+  ],
+  "dependencies": [
+    "motion",
+    "@radix-ui/react-accordion"
+  ],
+  "registryDependencies": []
+}

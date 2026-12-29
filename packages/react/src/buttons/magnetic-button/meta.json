@@ -1,0 +1,8 @@
+{
+  "name": "magnetic-button",
+  "title": "Magnetic Button",
+  "description": "Button and wrapper that spring toward the cursor, with press and loading states.",
+  "category": "buttons",
+  "tags": ["button", "cursor", "hover", "spring"],
+  "dependencies": ["motion", "@radix-ui/react-slot"]
+}

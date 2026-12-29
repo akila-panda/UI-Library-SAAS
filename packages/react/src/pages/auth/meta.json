@@ -1,0 +1,19 @@
+{
+  "name": "auth",
+  "title": "Login + Signup",
+  "description": "Login and signup page with OAuth buttons, validation and a password strength meter. Card or split-screen layout.",
+  "category": "pages",
+  "tags": [
+    "auth",
+    "login",
+    "signup",
+    "forms",
+    "page"
+  ],
+  "dependencies": [
+    "motion",
+    "react-hook-form",
+    "zod",
+    "@hookform/resolvers"
+  ]
+}

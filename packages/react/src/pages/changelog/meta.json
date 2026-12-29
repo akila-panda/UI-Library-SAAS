@@ -1,0 +1,15 @@
+{
+  "name": "changelog",
+  "title": "Changelog",
+  "description": "Release notes as a timeline or cards, with version badges, change-type chips and a type filter.",
+  "category": "pages",
+  "tags": [
+    "page",
+    "changelog",
+    "releases",
+    "timeline"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

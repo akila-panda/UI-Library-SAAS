@@ -15,6 +15,14 @@ def fix_line(line):
         if not part.startswith(TICK):
             part = re.sub(r"(?<!\\)([{}])", r"\\\1", part)
             part = re.sub(r"<(?![A-Z/])", "&lt;", part)
+            # Type generics (Promise<Slot[]>) and quoted placeholders ("<Name>") outside inline code.
+            part = re.sub(r'(?<=[\w\]"])<', "&lt;", part)
+            # Mid-line placeholders such as "on <Label>" that have no closing tag.
+            part = re.sub(
+                r"(?<=\s)<([A-Z]\w*)>",
+                lambda m: m.group(0) if "</" + m.group(1) + ">" in line else "&lt;" + m.group(1) + ">",
+                part,
+            )
         out.append(part)
     return "".join(out)
 

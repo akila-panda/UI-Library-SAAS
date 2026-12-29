@@ -1,0 +1,14 @@
+{
+  "name": "background",
+  "title": "Background",
+  "description": "The shell for animated section backgrounds: stack any layers, one fade mask, pointer tracking, quality levels, and automatic pause off-screen and under reduced motion.",
+  "category": "backgrounds",
+  "tags": [
+    "background",
+    "hero",
+    "canvas"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

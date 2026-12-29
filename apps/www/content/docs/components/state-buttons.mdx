@@ -1,0 +1,25 @@
+---
+title: State Buttons
+description: "Nineteen ready-made stateful buttons built on Animated Button, from copy and like to upload, subscribe and undo-delete."
+---
+
+<ComponentPreview name="state-buttons" />
+
+## Install
+
+```bash
+pnpm dlx shadcn@latest add http://localhost:3010/r/state-buttons.json
+```
+
+## Animation
+
+- Every label change uses the shared **Swap**: out up and blurred (150 ms), in from below (250 ms), width glides on a snappy spring.
+- **Like:** heart scales [1, 1.3, 1] with an overshoot on like and [1, 0.85, 1] on unlike; liking bursts 6 particles from the top. Count rolls up or down with the direction of change.
+- **Bookmark / Notify:** drop or ring on, a small press-in on off.
+- **Progress / Upload:** the fill follows reported progress (250 ms per step) and drains after success.
+- **Undo delete:** a ring counts down the undo window linearly.
+- Every state is announced to screen readers through a polite live region.
+
+## Reduced motion
+
+Swaps crossfade only; icons do not pop, ring or drop; particles do not play; spinners stop. Progress fills still move because they carry information.

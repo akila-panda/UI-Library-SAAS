@@ -1,0 +1,13 @@
+{
+  "name": "field",
+  "title": "Field & Form",
+  "description": "Field wrapper with reward-early, punish-late validation, async checks, an error summary, drafts, an unsaved-changes guard and opt-in haptic and sound feedback.",
+  "category": "forms",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "dependencies": [
+    "motion"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "cart-drawer",
+  "title": "Cart drawer + checkout",
+  "description": "Slide-over cart with quantity controls, undo, promo code, free-shipping progress and a checkout form.",
+  "category": "pro/cart",
+  "tags": ["pro", "cart", "checkout", "drawer", "e-commerce"],
+  "dependencies": ["motion", "@radix-ui/react-dialog"]
+}
